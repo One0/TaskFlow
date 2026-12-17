@@ -1,6 +1,6 @@
 """Database model and shared task enums."""
 
-from datetime import UTC, date, datetime, timezone
+from datetime import UTC, date, datetime
 from enum import StrEnum
 
 from sqlalchemy import Date, DateTime, Enum, String, Text
