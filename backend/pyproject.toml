@@ -10,7 +10,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "httpx>=0.28,<1", "ruff>=0.11,<1"]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=8,<10",
+    "ruff>=0.11,<1",
+]
 
 [build-system]
 requires = ["setuptools>=75"]
@@ -27,3 +31,9 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = [
+    "build",
+    "dist",
+    ".venv",
+    "*.egg-info",
+]

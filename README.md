@@ -5,6 +5,12 @@
 <p align="center">A minimal full-stack personal task manager built with Next.js, React, Tailwind CSS, FastAPI and MySQL.</p>
 
 <p align="center">
+<a href="https://github.com/One0/taskflow/actions/workflows/ci.yml">
+<img
+    src="https://github.com/One0/taskflow/actions/workflows/ci.yml/badge.svg?branch=main"
+    alt="CI status"
+  />
+</a>
   <img src="https://img.shields.io/badge/Next.js-16-black" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19-61DAFB" alt="React 19" />
   <img src="https://img.shields.io/badge/Python-3.13-3776AB" alt="Python 3.13" />
