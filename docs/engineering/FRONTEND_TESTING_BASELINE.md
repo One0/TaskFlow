@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001 and TEST-002.
+Scope: TEST-001, TEST-002 and TEST-003.
 
 ## Baseline
 
@@ -27,6 +27,7 @@ Establish a repeatable frontend testing environment before introducing architect
 | React Testing Library | Component behavior verification |
 | DOM Testing Library | DOM queries |
 | jest-dom | DOM-specific assertions |
+| Testing Library user-event | User interaction simulation |
 
 Exact dependency versions are maintained in package.json and package-lock.json.
 
@@ -49,6 +50,49 @@ Future refactoring must be protected by regression tests.
 | UT-005 | Nullable due date preservation |
 | CT-001 | Empty dashboard rendering |
 | CT-002 | Backend unavailability handling |
+| CT-003 | Keyboard navigation and editor opening |
+| CT-004 | Task creation cancellation |
+| CT-005 | Whitespace-only title validation |
+| CT-006 | Task creation with priority and due date |
+| CT-007 | Existing task editing |
+| CT-008 | Task completion, reopening and progress |
+| CT-009 | Task deletion cancellation |
+| CT-010 | Confirmed task deletion |
+| CT-011 | Failed save and successful retry |
+| CT-012 | Combined search and filtering |
+| CT-013 | Task list refresh |
+
+## User Interaction Testing
+
+The interaction suite uses Testing Library user-event to simulate keyboard and pointer input against the existing dashboard.
+
+Each test follows the Arrange–Act–Assert pattern and uses a separate user-event session.
+
+Test data is generated through a reusable task fixture factory.
+
+Tests verify both observable interface behavior and HTTP request contracts. Network responses are mocked, and real application databases are not required.
+
+## Node.js Compatibility
+
+Supported frontend development runtime versions:
+
+- Node.js 22.22.2 or newer within the Node 22 major version.
+- Node.js 24.15.0 or newer within the Node 24 major version.
+
+The supported ranges reflect the engine requirements of jsdom and its dependencies.
+
+Dependency installation must use strict peer dependency and engine validation.
+
+## Test Inventory
+
+- Unit tests: 5.
+- Dashboard baseline component tests: 2.
+- Dashboard interaction tests: 11.
+- Total frontend test cases: 18.
+
+Execution results must be recorded after local verification.
+
+These tests use a simulated DOM and do not replace browser-based end-to-end testing.
 
 ## Test Isolation
 

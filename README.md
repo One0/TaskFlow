@@ -29,7 +29,7 @@
 
 ## Quick start — native MySQL (recommended for local development)
 
-**Prerequisites:** Node.js 22+ (Node 22 or 24 LTS recommended), npm, Python 3.13, MySQL 8.4 LTS and Git. The backend declares Python 3.12–3.15 compatibility; only Python 3.13 has been tested in the supplied environment. Commands below target macOS/Linux shells. For Windows, use PowerShell equivalents or WSL.
+**Prerequisites:** Node.js 22.22.2+ within the Node 22 LTS line or Node.js 24.15.0+ within the Node 24 LTS line, npm, Python 3.13, MySQL 8.4 LTS and Git. The backend declares Python 3.12–3.15 compatibility; only Python 3.13 has been tested in the supplied environment. Commands below target macOS/Linux shells. For Windows, use PowerShell equivalents or WSL.
 
 ### 1. Create a dedicated database
 
