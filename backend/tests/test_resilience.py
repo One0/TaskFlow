@@ -21,10 +21,12 @@ def test_health_returns_503_when_database_is_unavailable(tmp_path):
     }
 
 
-def test_asgi_application_startup(monkeypatch):
+def test_asgi_application_startup(monkeypatch, tmp_path):
+    database = tmp_path / "startup.db"
+
     monkeypatch.setenv(
         "DATABASE_URL",
-        "sqlite:///:memory:",
+        f"sqlite:///{database}",
     )
 
     namespace = runpy.run_module(

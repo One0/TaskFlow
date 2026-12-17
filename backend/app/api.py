@@ -19,8 +19,10 @@ def create_app(url: str | URL) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        yield
-        engine.dispose()
+        try:
+            yield
+        finally:
+            engine.dispose()
 
     app = FastAPI(title="TaskFlow API", version="0.1.0", lifespan=lifespan)
 
