@@ -1,0 +1,14 @@
+name: Bug report
+description: Report a reproducible defect.
+title: '[Bug]: '
+body:
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: Include version, environment, expected and actual behavior. Remove secrets.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Relevant logs
+      description: Redact passwords, tokens and personal information.
