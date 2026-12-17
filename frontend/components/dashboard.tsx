@@ -86,7 +86,7 @@ export default function Dashboard() {
     <header className="flex items-center justify-between border-b border-slate-800 py-5">
       <div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-indigo-400 text-xl font-black text-slate-950">✓</span>
         <div><p className="text-lg font-bold tracking-tight">TaskFlow<span className="text-indigo-300">.</span></p><p className="text-xs text-slate-400">PERSONAL WORKSPACE</p></div></div>
-      <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">v0.1.0</span>
+      <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">v0.1.1</span>
     </header>
     <main className="pt-9">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">

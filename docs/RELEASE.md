@@ -1,22 +1,51 @@
-# Release checklist
+# Release Process
 
-Before publishing a tagged release:
+TaskFlow follows Semantic Versioning and uses signed Git tags.
 
-- [ ] Review the MIT copyright notice and decide the GitHub repository visibility.
-- [ ] Install frontend dependencies, review the npm lockfile and commit it.
-- [ ] Generate a reviewed Python dependency lock for reproducible release environments.
-- [ ] Run backend SQLite and MySQL tests, lint, frontend typecheck and build.
-- [ ] Complete the manual browser checklist in VERIFICATION.md.
-- [ ] Review dependency audit findings and confirm no secrets are staged.
-- [ ] Push to GitHub and confirm all CI jobs pass; configure branch protection and security alerts.
-- [ ] Update CHANGELOG.md and ensure package/API/UI version strings agree.
-- [ ] Tag and publish the release only after checks pass.
+## Release prerequisites
 
-Example after all checks pass:
+- [ ] Select an unused release version.
+- [ ] Verify package, API, UI and lockfile version consistency.
+- [ ] Update CHANGELOG.md.
+- [ ] Verify backend and frontend dependency lockfiles.
+- [ ] Run all automated quality checks.
+- [ ] Complete manual browser smoke tests.
+- [ ] Review dependency vulnerabilities.
+- [ ] Complete the Gitleaks history scan.
+- [ ] Review repository security settings.
+- [ ] Merge the signed release preparation pull request.
+- [ ] Verify post-merge CI on main.
 
-```bash
-git tag -a v0.1.0 -m "TaskFlow initial release"
-git push origin v0.1.0
-```
+## Tag policy
 
-Use a signed tag (`git tag -s`) if signing is configured. Create the GitHub Release from the verified tag.
+Release tags are annotated and cryptographically signed.
+
+Published tags must not be silently moved, overwritten or reused. A corrected release normally receives a new version.
+
+Verify the release commit and ensure the selected tag does not already exist before creating it.
+
+## Publication
+
+1. Synchronize the local main branch.
+2. Select the verified release commit.
+3. Create a signed annotated tag.
+4. Verify the tag signature locally.
+5. Push only the intended release tag.
+6. Verify the remote tag object and target commit.
+7. Create a GitHub Release from the existing tag.
+8. Publish accurate release notes and known limitations.
+9. Verify the published release and source archives.
+
+## Release scope
+
+TaskFlow is a local, single-user task management application.
+
+It does not currently implement authentication, authorization, multi-user isolation or complete production operational security.
+
+GitHub automatically generated source archives are not standalone application binaries.
+
+## Post-release verification
+
+Confirm the release URL, tag signature, commit identity, CI results and downloadable source archives.
+
+Document any outstanding technical debt in the project roadmap.

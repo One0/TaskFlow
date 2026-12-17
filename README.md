@@ -46,40 +46,63 @@ The local development user has schema migration privileges only within `taskflow
 
 ### 2. Run the backend
 
+Install uv and ensure Python 3.13 is available.
+
 From the repository root:
 
 ```bash
 cd backend
-python3.13 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-cp .env.example .env
+
+uv sync --locked --extra dev --python 3.13
+
+test -f .env || cp .env.example .env
 ```
 
-Edit `backend/.env` and set `DB_PASSWORD` to the password from step 1. Adjust `DB_PORT` if your instance is not on port 3306. Passwords are escaped automatically by SQLAlchemy when using individual DB variables. A `DATABASE_URL` can override these settings (URL-encode special characters when using a URL).
+Configure the database credentials in `backend/.env`.
+Never commit this file.
 
 ```bash
-python -m alembic upgrade head
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv run --locked alembic upgrade head
+
+uv run --locked uvicorn app.main:app \
+  --reload --host 127.0.0.1 --port 8000
 ```
 
-API documentation: <http://127.0.0.1:8000/docs>  
-Health check: <http://127.0.0.1:8000/health>
+API documentation: http://127.0.0.1:8000/docs
+
+Health check: http://127.0.0.1:8000/health
 
 ### 3. Run the frontend
 
-In a second terminal, from the repository root:
+In a separate terminal:
 
 ```bash
 cd frontend
-cp .env.example .env.local
-npm install
+
+test -f .env.local || cp .env.example .env.local
+
+npm ci --strict-peer-deps
+
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open <http://localhost:3000>. Create your first task and reload the page to verify persistence. The Next.js server forwards `/api/tasks` to the Python API; no CORS configuration is needed for this topology.
+Open http://localhost:3000. Create your first task and reload the page to verify persistence. The Next.js server forwards `/api/tasks` to the Python API; no CORS configuration is needed for this topology.
 
-**Dependency locking:** the initial archive contains version ranges and no npm lockfile because the npm registry was inaccessible in the authoring environment. After `npm install`, review and commit `frontend/package-lock.json`. Subsequent installs should use `npm ci`. Python dependencies are also range-based; for reproducible deployment, generate and review a Python lockfile using your preferred package manager. See [verification](docs/VERIFICATION.md).
+## Dependency Management
+
+TaskFlow includes committed dependency lockfiles:
+
+- `backend/uv.lock` — Python dependencies.
+- `frontend/package-lock.json` — frontend dependencies.
+
+Use `uv sync --locked` and `npm ci` for reproducible
+application dependency installation.
+
+GitHub Actions are pinned to full commit SHAs.
+CI also runs dependency vulnerability audits.
+
+Docker base images and all build-time dependencies
+are not yet fully pinned.
 
 ## Quick start — Docker Compose (optional)
 
@@ -103,19 +126,44 @@ The named MySQL volume persists across ordinary shutdowns. **Do not run `docker 
 
 ## Quality checks
 
+### Backend
+
 ```bash
-# Backend, in its activated virtual environment
 cd backend
-ruff check .
-pytest -q
-# Frontend, in a separate terminal at the repository root
+uv lock --check
+uv audit --locked
+uv run --locked --extra dev ruff check .
+
+(
+  unset TEST_DATABASE_URL
+  uv run --locked --extra dev pytest -q -W error \
+    --cov=app --cov-branch \
+    --cov-report=term-missing \
+    --cov-fail-under=80
+)
+```
+
+### Frontend
+
+```bash
 cd frontend
+npm ci --strict-peer-deps
+npm audit --audit-level=high
 npm run lint
 npm run typecheck
 npm run build
 ```
 
-The default backend tests use temporary SQLite databases and execute real Alembic migrations. CI also runs the same tests against a dedicated MySQL 8.4 service. Never set `TEST_DATABASE_URL` to a production or personal database. Tests create, change and delete test tasks.
+### Repository security
+
+```bash
+python3 scripts/check_tracked_files.py
+actionlint
+gitleaks git --redact --log-opts="--all" .
+```
+
+See [CI Hardening](docs/CI_HARDENING.md) and
+[Verification Report](docs/VERIFICATION.md).
 
 ## Architecture
 
@@ -148,25 +196,16 @@ flowchart LR
 
 See [API reference](docs/API.md), [architecture](docs/ARCHITECTURE.md) and [product scope](docs/PRODUCT.md).
 
-## Publish to GitHub
+## Releases
 
-Create an **empty** repository named `taskflow` in your account (without adding an initial README or license). Generate the npm lockfile as described above, then from the repository root:
+See [GitHub Releases](https://github.com/One0/TaskFlow/releases)
+and the [Release Checklist](docs/RELEASE.md).
 
-```bash
-git init -b main
-git add .
-git status
-git diff --cached --stat
-git commit -m "feat: initialize TaskFlow full-stack task manager"
-git remote add origin git@github.com:YOUR_USERNAME/taskflow.git
-git push -u origin main
-```
-
-Verify the staged files before committing; no `.env`, passwords, database dumps or dependency folders should be included. If your Git SSH signing is configured, use `git commit -S` or automatic signing. Check the Actions tab before tagging a release. See [release checklist](docs/RELEASE.md).
+Official release tags are cryptographically signed.
 
 ## Security and scope
 
-TaskFlow v0.1.0 is a **single-user, local-development application with no authentication**. Anyone able to reach it can manage its tasks. Keep it on loopback or a trusted isolated network; do not expose it directly to the internet. This release has no authorization, multi-user isolation, rate limiting, or production backup automation. See [SECURITY.md](SECURITY.md).
+TaskFlow v0.1.1 is a **single-user, local-development application with no authentication**. Anyone able to reach it can manage its tasks. Keep it on loopback or a trusted isolated network; do not expose it directly to the internet. This release has no authorization, multi-user isolation, rate limiting, or production backup automation. See [SECURITY.md](SECURITY.md).
 
 ## Contributing and license
 
