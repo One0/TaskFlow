@@ -1,8 +1,79 @@
 # Changelog
 
-All notable changes are documented here. This project follows Semantic Versioning.
+All notable changes to TaskFlow are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.1] - 2026-12-17
+
+First official GitHub Release, including CI hardening, repository security improvements and release preparation.
+
+### Added
+
+- Automated Python and npm dependency vulnerability audits.
+- Committed Python and npm dependency lockfiles.
+- Backend statement and branch coverage reporting.
+- Minimum backend coverage quality gate of 80%.
+- Fourteen additional backend tests, bringing the total to 27.
+- Automated tracked-file security policy.
+- Repository security verification documentation.
+- Documented signed release process.
+- Manual browser smoke test verification report.
+
+### Changed
+
+- Upgraded GitHub Actions to Node.js 24-based releases.
+- Pinned external GitHub Actions to full commit SHAs.
+- Pinned uv to version 0.13.17 in CI.
+- Enforced zero ESLint warnings.
+- Enabled strict pytest warning handling.
+- Enabled strict npm peer dependency resolution.
+- Migrated Dependabot configuration from pip to uv.
+- Updated installation instructions to use locked dependencies.
+- Aligned backend, frontend, API, UI and package versions with 0.1.1.
+
+### Fixed
+
+- Backend linting and dependency installation failures.
+- PostCSS ESLint configuration warning.
+- SQLite connection cleanup in application startup tests.
+- SQLAlchemy engine disposal during application shutdown.
+- ESLint dependency compatibility.
+- GitHub Actions multiline command formatting.
+- Workflow trailing whitespace.
+- Outdated installation and verification documentation.
+
+### Security
+
+- Disabled GitHub Actions checkout credential persistence.
+- Strengthened branch protection and signed commit requirements.
+- Extended gitignore rules to protect private keys and database exports.
+- Added repository file protection checks.
+- Established dependency auditing and secret-scanning procedures.
+
+### Verification
+
+- 27 backend test cases passed in both SQLite and MySQL CI jobs.
+- 100% backend statement and branch coverage.
+- All 14 manual browser smoke test scenarios passed.
+- Frontend lint, TypeScript checks and production build passed.
+- Dependency audits reported no known vulnerabilities.
+- CodeQL analysis passed.
+
+### Known limitations
+
+- Local, single-user application without authentication or authorization.
+- ESLint 10 migration remains deferred due to upstream plugin compatibility.
+- The uv audit command remains experimental.
+- Docker images and all build-time dependencies are not fully pinned.
+- Docker Compose runtime verification remains a follow-up task.
+- Comprehensive automated frontend testing is planned.
 
 ## [0.1.0] - 2026-12-17
+
+Historical initial project tag, created before CI stabilization and hardening. No official GitHub Release was published for this version.
 
 ### Added
 
@@ -18,80 +89,6 @@ All notable changes are documented here. This project follows Semantic Versionin
 - Frontend build, MySQL integration and Docker runtime await verification in a dependency-enabled environment.
 - Initial dependency lockfiles must be generated before a reproducible release.
 
-## [Unreleased]
-
-### Added
-
-- Automated Python and npm dependency vulnerability audits.
-- Backend statement and branch coverage reporting.
-- Minimum backend coverage quality gate of 80%.
-- Fourteen additional backend tests.
-- Automated tracked-file security policy.
-- Repository security verification documentation.
-
-### Changed
-
-- Upgraded GitHub Actions to Node.js 24-based versions.
-- Pinned external GitHub Actions to full commit SHAs.
-- Pinned uv to version 0.13.17 in CI.
-- Enforced zero ESLint warnings.
-- Enabled strict pytest warning handling.
-- Migrated Dependabot configuration from pip to uv.
-
-### Fixed
-
-- Resolved the PostCSS ESLint configuration warning.
-- Fixed SQLite connection cleanup in application startup tests.
-- Ensured SQLAlchemy engine disposal through application lifespan cleanup.
-- Restored compatible ESLint dependencies after evaluating ESLint 10.
-
-### Security
-
-- Disabled GitHub Actions checkout credential persistence.
-- Extended gitignore rules to protect private keys and database exports.
-- Added repository file protection checks.
-
-## [0.1.1] - 2026-12-17
-
-First official GitHub Release, including CI hardening and repository security improvements.
-
-### Added
-
-- Automated Python and npm dependency vulnerability audits.
-- Reproducible application dependency lockfiles.
-- Backend statement and branch coverage reporting.
-- Fourteen additional backend tests, bringing the total to 27.
-- Automated tracked-file security checks.
-- Documented release and security verification procedures.
-
-### Changed
-
-- Upgraded GitHub Actions to Node.js 24-based releases.
-- Pinned external actions to full commit SHAs.
-- Pinned uv to version 0.13.17 in CI.
-- Enforced strict ESLint and pytest quality gates.
-- Enabled strict npm peer dependency resolution.
-- Migrated Dependabot from pip to uv.
-
-### Fixed
-
-- Backend linting and dependency installation failures.
-- PostCSS configuration warning.
-- SQLite connection cleanup.
-- SQLAlchemy application lifespan resource management.
-- ESLint dependency compatibility.
-- GitHub Actions command formatting.
-
-### Security
-
-- Disabled checkout credential persistence.
-- Strengthened branch protection and signed commit requirements.
-- Extended private-file and database export protection.
-- Added automated dependency audits.
-
-### Known limitations
-
-- Local, single-user application without authentication or authorization.
-- ESLint 10 migration remains deferred due to upstream compatibility.
-- Docker images and all build-time dependencies are not fully pinned.
-- Automated frontend end-to-end testing is planned.
+[Unreleased]: https://github.com/One0/TaskFlow/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/One0/TaskFlow/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/One0/TaskFlow/tree/v0.1.0
