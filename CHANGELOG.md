@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Vitest-based frontend testing infrastructure.
+- React Testing Library and jsdom integration.
+- Initial unit tests for task defaults and input conversion.
+- Dashboard component tests for empty and error states.
+- Frontend test execution and watch-mode scripts.
+- Network request mocking for isolated frontend tests.
+- Frontend testing baseline documentation.
+
 ## [0.1.1] - 2026-12-17
 
 First official GitHub Release, including CI hardening, repository security improvements and release preparation.
