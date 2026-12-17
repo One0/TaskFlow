@@ -1,6 +1,6 @@
 """Database model and shared task enums."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, timezone
 from enum import StrEnum
 
 from sqlalchemy import Date, DateTime, Enum, String, Text
@@ -25,7 +25,7 @@ class Priority(StrEnum):
 
 def utc_now() -> datetime:
     # Store UTC without timezone information for MySQL DATETIME portability.
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def enum_values(enum_class):

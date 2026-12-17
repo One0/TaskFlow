@@ -1,26 +1,51 @@
+
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     defaults:
       run:
         working-directory: backend
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
-      - run: python -m pip install '.[dev]'
-      - run: ruff check .
-      - run: pytest -q
+          python-version: "3.13"
+
+      - name: Install uv
+        run: python -m pip install uv
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev --python 3.13
+
+      - name: Lint
+        run: uv run --locked --extra dev ruff check .
+
+      - name: Run tests
+        run: uv run --locked --extra dev pytest -q
+
   mysql-integration:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     services:
       mysql:
         image: mysql:8.4
@@ -33,30 +58,58 @@ jobs:
           - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
-          --health-interval=10s --health-timeout=5s --health-retries=15
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+
     env:
       TEST_DATABASE_URL: mysql+pymysql://taskflow_test:ci-test-only@127.0.0.1:3306/taskflow_test
+
     defaults:
       run:
         working-directory: backend
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
-      - run: python -m pip install '.[dev]'
-      - run: pytest -q
+          python-version: "3.13"
+
+      - name: Install uv
+        run: python -m pip install uv
+
+      - name: Install dependencies
+        run: uv sync --locked --extra dev --python 3.13
+
+      - name: MySQL integration tests
+        run: uv run --locked --extra dev pytest -q
+
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     defaults:
       run:
         working-directory: frontend
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run build

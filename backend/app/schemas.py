@@ -1,6 +1,6 @@
 """API request and response schemas."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, field_serializer
@@ -30,4 +30,4 @@ class TaskOutput(TaskInput):
 
     @field_serializer("created_at", "updated_at")
     def serialize_utc(self, value: datetime) -> str:
-        return value.replace(tzinfo=timezone.utc).isoformat()
+        return value.replace(tzinfo=UTC).isoformat()
