@@ -19,12 +19,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Reusable task fixture factory for frontend tests.
 - Eleven dashboard interaction regression tests covering
   CRUD, keyboard input, validation, filters and error recovery.
+- Fourteen unit tests for task selectors and statistics.
+- Dashboard regression test for global statistics under active filters.
+- Automatic Vitest execution in the existing frontend CI job.
 
 ### Changed
 
 - Aligned supported Node.js versions with the frontend
   testing dependencies and jsdom engine requirements.
 - Updated frontend testing documentation and prerequisites.
+- Extracted pure task filtering and statistics functions from the dashboard.
+- Enabled strict Node.js engine validation during CI installation.
 
 ## [0.1.1] - 2026-12-17
 

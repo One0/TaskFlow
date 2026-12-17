@@ -24,7 +24,7 @@
 - Three task states, searchable list, status and priority filters, completion dashboard.
 - Responsive dark interface, accessible controls, empty/loading/error states.
 - Typed API contracts, SQLAlchemy ORM, versioned Alembic migrations and MySQL persistence.
-- Interactive OpenAPI documentation and automated backend tests.
+- Interactive OpenAPI documentation and automated backend and frontend tests.
 - Optional Docker Compose, GitHub Actions CI and contribution guidelines.
 
 ## Quick start — native MySQL (recommended for local development)
@@ -81,7 +81,7 @@ cd frontend
 
 test -f .env.local || cp .env.example .env.local
 
-npm ci --strict-peer-deps
+npm ci --strict-peer-deps --engine-strict
 
 npm run dev -- --hostname 127.0.0.1
 ```
@@ -147,10 +147,11 @@ uv run --locked --extra dev ruff check .
 
 ```bash
 cd frontend
-npm ci --strict-peer-deps
+npm ci --strict-peer-deps --engine-strict
 npm audit --audit-level=high
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
@@ -163,7 +164,8 @@ gitleaks git --redact --log-opts="--all" .
 ```
 
 See [CI Hardening](docs/CI_HARDENING.md) and
-[Verification Report](docs/VERIFICATION.md).
+[Verification Report](docs/VERIFICATION.md). See also the
+[Frontend Testing Baseline](docs/engineering/FRONTEND_TESTING_BASELINE.md).
 
 ## Architecture
 

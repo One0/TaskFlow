@@ -131,7 +131,7 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Install dependencies
-        run: npm ci --no-audit --strict-peer-deps
+        run: npm ci --no-audit --strict-peer-deps --engine-strict
 
       - name: Lint
         run: npm run lint
@@ -139,8 +139,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Production build
-        run: npm run build
-
       - name: Run frontend tests
         run: npm test
+
+      - name: Production build
+        run: npm run build

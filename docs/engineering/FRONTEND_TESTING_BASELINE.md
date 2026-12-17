@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001, TEST-002 and TEST-003.
+Scope: TEST-001 through TEST-004, including TEST-FIX-001 through TEST-FIX-003.
 
 ## Baseline
 
@@ -27,6 +27,7 @@ Establish a repeatable frontend testing environment before introducing architect
 | React Testing Library | Component behavior verification |
 | DOM Testing Library | DOM queries |
 | jest-dom | DOM-specific assertions |
+| Testing Library user-event | User interaction simulation |
 
 Exact dependency versions are maintained in package.json and package-lock.json.
 
@@ -34,9 +35,15 @@ Exact dependency versions are maintained in package.json and package-lock.json.
 
 The existing dashboard combines presentation, task state management, API communication, filtering and completion statistics.
 
-The initial testing foundation intentionally preserves the production application architecture.
+The initial testing foundation preserved the production application architecture.
+TEST-004 extracts filtering and global statistics into pure functions in
+`frontend/lib/task-selectors.ts` and `frontend/lib/task-statistics.ts`.
+The dashboard retains rendering, state and API orchestration.
 
-Future refactoring must be protected by regression tests.
+Filtering preserves input order, combines criteria using AND, and matches title
+and description with trimmed, case-insensitive search. Statistics always use
+the full task collection and preserve integer rounding and zero for empty input.
+Neither function mutates the input collection.
 
 ## Initial Test Inventory
 
@@ -49,6 +56,65 @@ Future refactoring must be protected by regression tests.
 | UT-005 | Nullable due date preservation |
 | CT-001 | Empty dashboard rendering |
 | CT-002 | Backend unavailability handling |
+| CT-003 | Keyboard navigation and editor opening |
+| CT-004 | Task creation cancellation |
+| CT-005 | Whitespace-only title validation |
+| CT-006 | Task creation with priority and due date |
+| CT-007 | Existing task editing |
+| CT-008 | Task completion, reopening and progress |
+| CT-009 | Task deletion cancellation |
+| CT-010 | Confirmed task deletion |
+| CT-011 | Failed save and successful retry |
+| CT-012 | Combined search and filtering |
+| CT-013 | Task list refresh |
+| UT-006 | Empty task collection |
+| UT-007 | Blank search, order and immutability |
+| UT-008 | Status filtering |
+| UT-009 | Priority filtering |
+| UT-010 | Trimmed case-insensitive title search |
+| UT-011 | Description search |
+| UT-012 | Combined filter criteria |
+| UT-013 | No matching tasks |
+| UT-014 | Empty collection statistics |
+| UT-015 | Status counts and immutability |
+| UT-016 | One-third progress rounding |
+| UT-017 | Two-thirds progress rounding |
+| UT-018 | Zero completion |
+| UT-019 | Full completion |
+| CT-014 | Global statistics remain independent of filtering |
+
+## User Interaction Testing
+
+The interaction suite uses Testing Library user-event to simulate keyboard and pointer input against the existing dashboard.
+
+Each test follows the Arrange–Act–Assert pattern and uses a separate user-event session.
+
+Test data is generated through a reusable task fixture factory.
+
+Tests verify both observable interface behavior and HTTP request contracts. Network responses are mocked, and real application databases are not required.
+
+## Node.js Compatibility
+
+Supported frontend development runtime versions:
+
+- Node.js 22.22.2 or newer within the Node 22 major version.
+- Node.js 24.15.0 or newer within the Node 24 major version.
+
+The supported ranges reflect the engine requirements of jsdom and its dependencies.
+
+Dependency installation must use strict peer dependency and engine validation.
+
+## Test Inventory
+
+- Unit tests: 19 (5 baseline + 8 selectors + 6 statistics).
+- Dashboard baseline component tests: 2.
+- Dashboard interaction tests: 11.
+- Dashboard statistics regression tests: 1.
+- Total frontend test cases: 33.
+
+Execution results must be recorded after local verification.
+
+These tests use a simulated DOM and do not replace browser-based end-to-end testing.
 
 ## Test Isolation
 
@@ -63,7 +129,7 @@ Future refactoring must be protected by regression tests.
 
 From the frontend directory:
 
-- `npm ci --strict-peer-deps`
+- `npm ci --strict-peer-deps --engine-strict`
 - `npm test`
 - `npm run test:unit`
 - `npm run test:components`
@@ -78,18 +144,22 @@ The initial testing foundation must preserve:
 - Production Next.js build.
 - Compatible peer dependency resolution.
 - Committed npm lockfile.
+- Vitest execution in the existing required frontend CI job.
+- Strict Node.js engine validation during CI installation.
 
 ## Future Work
 
-- Extract task selectors and statistics.
-- Expand unit and component test coverage.
-- Introduce user interaction testing.
+- Expand unit and component test coverage, including independent expected API payloads.
 - Add frontend coverage reporting.
 - Introduce isolated Playwright end-to-end tests.
-- Integrate frontend tests into GitHub Actions.
+- Extend CI with coverage thresholds and isolated Playwright tests.
 
 ## Verification Status
 
-Local verification is required before committing this testing foundation.
+Baseline `970c3e8`: the maintainer reported 18/18 frontend tests passing
+locally on 2026-12-17. Existing CI checks passed, but that baseline CI did
+not execute Vitest.
 
-This document defines the test strategy and inventory; it does not claim that unexecuted tests have passed.
+TEST-004: the expected inventory is 33 frontend cases. Run the full suite
+locally and verify the updated frontend CI job before marking this stage complete.
+Coverage thresholds and browser E2E verification remain future work.
