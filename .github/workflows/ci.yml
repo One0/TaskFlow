@@ -141,3 +141,6 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Run frontend tests
+        run: npm test

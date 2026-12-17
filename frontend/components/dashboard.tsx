@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { filterTasks } from "@/lib/task-selectors";
+import { getTaskStatistics } from "@/lib/task-statistics";
 import { api, emptyTask, priorities, priorityLabels, statuses, statusLabels, toInput,
   type Priority, type Status, type Task, type TaskInput } from "@/lib/tasks";
 
@@ -38,15 +40,11 @@ export default function Dashboard() {
     return () => { active = false; };
   }, []);
 
-  const done = tasks.filter(task => task.status === "done").length;
-  const progress = tasks.length ? Math.round(done / tasks.length * 100) : 0;
-  const visible = tasks.filter(task =>
-    (filter === "all" || task.status === filter) &&
-    (priority === "all" || task.priority === priority) &&
-    `${task.title} ${task.description}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const stats = [{ name: "Total tasks", value: tasks.length, color: "text-slate-100" },
-    { name: "To do", value: tasks.filter(t => t.status === "todo").length, color: "text-sky-300" },
-    { name: "In progress", value: tasks.filter(t => t.status === "in_progress").length, color: "text-indigo-300" },
+  const { total, todo, inProgress, done, progress } = getTaskStatistics(tasks);
+  const visible = filterTasks(tasks, { search, status: filter, priority });
+  const stats = [{ name: "Total tasks", value: total, color: "text-slate-100" },
+    { name: "To do", value: todo, color: "text-sky-300" },
+    { name: "In progress", value: inProgress, color: "text-indigo-300" },
     { name: "Completed", value: done, color: "text-emerald-300" }];
 
   function openEditor(task?: Task) {
