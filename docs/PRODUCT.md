@@ -1,4 +1,4 @@
-# Product brief — v0.1.0
+# Product brief — v0.1.1
 
 **Problem:** A developer needs a simple, fast personal task list without complex project administration.
 
