@@ -10,7 +10,20 @@ Run in the repository root with a clean development environment. Never point `TE
 
 ```sh
 python3 scripts/check_tracked_files.py
-(cd backend && uv lock --check && uv audit --locked && uv sync --locked --extra dev --python 3.13 && uv run --locked --extra dev ruff check . && uv run --locked --extra dev pytest -q -W error --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=80)
+(
+  cd backend &&
+  unset TEST_DATABASE_URL &&
+  uv lock --check &&
+  uv audit --locked &&
+  uv sync --locked --extra dev --python 3.13 &&
+  uv run --locked --extra dev ruff check . &&
+  uv run --locked --extra dev pytest -q \
+    -W error \
+    --cov=app \
+    --cov-branch \
+    --cov-report=term-missing \
+    --cov-fail-under=80
+)
 (cd frontend && npm audit --audit-level=high && npm ci --no-audit && npm run lint && npm run typecheck && npm run build)
 ```
 

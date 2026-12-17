@@ -54,11 +54,11 @@ jobs:
 
       - name: Run tests with coverage
         run: >-
-          uv run --locked --extra dev pytest -q \
-          -W error \
-          --cov=app \
-          --cov-branch \
-          --cov-report=term-missing \
+          uv run --locked --extra dev pytest -q 
+          -W error
+          --cov=app
+          --cov-branch
+          --cov-report=term-missing
           --cov-fail-under=80
 
   mysql-integration:
@@ -131,7 +131,7 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Install dependencies
-        run: npm ci --no-audit
+        run: npm ci --no-audit --strict-peer-deps
 
       - name: Lint
         run: npm run lint
