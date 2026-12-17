@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001 through TEST-004, including TEST-FIX-001 through TEST-FIX-003.
+Scope: TEST-001 through TEST-005, including TEST-FIX-001 through TEST-FIX-005.
 
 ## Baseline
 
@@ -21,6 +21,7 @@ Establish a repeatable frontend testing environment before introducing architect
 | Tool | Purpose |
 |---|---|
 | Vitest | Test execution, assertions and mocking |
+| V8 coverage provider | Source coverage measurement and thresholds |
 | Vite | Test module transformation |
 | Vite React plugin | JSX and React integration |
 | jsdom | Simulated DOM environment |
@@ -82,6 +83,18 @@ Neither function mutates the input collection.
 | UT-018 | Zero completion |
 | UT-019 | Full completion |
 | CT-014 | Global statistics remain independent of filtering |
+| UT-020 | GET task list request contract |
+| UT-021 | POST task creation request contract |
+| UT-022 | PUT task update request contract |
+| UT-023 | DELETE and 204 response without JSON parsing |
+| UT-024 | String API error detail |
+| UT-025 | Structured validation error fallback |
+| UT-026 | JSON null error fallback |
+| UT-027 | Non-JSON HTTP error fallback |
+| UT-028 | Network rejection without retry |
+| UT-029 | Malformed success response |
+| UT-030 | Search phrase across title and description boundary |
+| UT-031 | Half-percentage progress rounding |
 
 ## User Interaction Testing
 
@@ -106,11 +119,11 @@ Dependency installation must use strict peer dependency and engine validation.
 
 ## Test Inventory
 
-- Unit tests: 19 (5 baseline + 8 selectors + 6 statistics).
+- Unit tests: 31 (5 baseline + 9 selectors + 7 statistics + 10 API client).
 - Dashboard baseline component tests: 2.
 - Dashboard interaction tests: 11.
 - Dashboard statistics regression tests: 1.
-- Total frontend test cases: 33.
+- Total frontend test cases: 45 (planned until TEST-005 is executed).
 
 Execution results must be recorded after local verification.
 
@@ -131,9 +144,38 @@ From the frontend directory:
 
 - `npm ci --strict-peer-deps --engine-strict`
 - `npm test`
+- `npm run test:coverage`
 - `npm run test:unit`
 - `npm run test:components`
 - `npm run test:watch`
+
+## Coverage Engineering
+
+The exact V8 provider version must match Vitest 5.1.2. Coverage includes TS/TSX
+application source in `app`, `components` and `lib`, including untouched files.
+Declaration files are excluded; test fixtures and generated files are outside
+this source scope. There is no global frontend threshold yet.
+
+Each library file matching `lib/**/*.{ts,tsx}` must meet all four minimums:
+
+| Metric | Per-file threshold |
+|---|---:|
+| Statements | 80% |
+| Branches | 70% |
+| Functions | 80% |
+| Lines | 80% |
+
+The API client tests complement selector/statistics tests and assert independent
+expected wire payloads. The dashboard, Next.js routes and layout are measured,
+not gated yet. Server proxy and browser E2E tests remain future work.
+
+`npm run test:coverage` runs the entire existing suite and writes terminal
+output plus `coverage/index.html`, `coverage/coverage-summary.json` and
+`coverage/lcov.info`. Reports are regenerated and excluded from version control,
+ESLint and TypeScript. CI logs retain the terminal report; HTML is generated on
+the runner but not uploaded as an artifact in this change. Generate it locally.
+A threshold failure or failed test fails the existing required frontend job.
+Do not lower thresholds or add coverage ignore directives just to pass CI.
 
 ## Quality Gates
 
@@ -144,22 +186,19 @@ The initial testing foundation must preserve:
 - Production Next.js build.
 - Compatible peer dependency resolution.
 - Committed npm lockfile.
-- Vitest execution in the existing required frontend CI job.
+- Vitest execution and per-file library coverage thresholds in the existing required frontend CI job.
 - Strict Node.js engine validation during CI installation.
 
 ## Future Work
 
 - Expand unit and component test coverage, including independent expected API payloads.
-- Add frontend coverage reporting.
+- Review uncovered UI and proxy paths using the initial coverage report.
 - Introduce isolated Playwright end-to-end tests.
-- Extend CI with coverage thresholds and isolated Playwright tests.
+- Extend CI with isolated Playwright tests and downloadable report artifacts.
 
 ## Verification Status
 
-Baseline `970c3e8`: the maintainer reported 18/18 frontend tests passing
-locally on 2026-12-17. Existing CI checks passed, but that baseline CI did
-not execute Vitest.
-
-TEST-004: the expected inventory is 33 frontend cases. Run the full suite
-locally and verify the updated frontend CI job before marking this stage complete.
-Coverage thresholds and browser E2E verification remain future work.
+- TEST-003 baseline `970c3e8`: maintainer reported 18/18 frontend tests passing locally.
+- TEST-004 `d88b417`: first automated Vitest execution passed 33/33 tests in 6 files, in 2.77 s. [CI run](https://github.com/One0/TaskFlow/actions/runs/50182732693).
+- TEST-FIX-004 and TEST-FIX-005 `e0e89792cd1dfe53ea39005d6e0cf6f45076467e`: strict Node engine installation, restored documentation, 33/33 frontend tests in 2.70 s, 27 tests in each backend job, 100% backend coverage and all 7 checks passed. [CI run](https://github.com/One0/TaskFlow/actions/runs/50185021161).
+- TEST-005: 45 frontend test cases are planned. Coverage percentages and the new threshold result are pending local execution and CI for the new commit. No frontend coverage percentage is claimed in advance.

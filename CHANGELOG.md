@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fourteen unit tests for task selectors and statistics.
 - Dashboard regression test for global statistics under active filters.
 - Automatic Vitest execution in the existing frontend CI job.
+- V8 frontend coverage reports in terminal, HTML, JSON summary and LCOV formats.
+- Ten API client contract and error-handling tests with mocked fetch.
+- Two additional domain boundary tests for filtering and progress rounding.
 
 ### Changed
 
@@ -30,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Updated frontend testing documentation and prerequisites.
 - Extracted pure task filtering and statistics functions from the dashboard.
 - Enabled strict Node.js engine validation during CI installation.
+- Enforced per-file coverage thresholds for frontend library modules in CI.
+- Excluded generated coverage reports from Git, ESLint and TypeScript checks.
 
 ## [0.1.1] - 2026-12-17
 

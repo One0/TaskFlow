@@ -151,9 +151,15 @@ npm ci --strict-peer-deps --engine-strict
 npm audit --audit-level=high
 npm run lint
 npm run typecheck
-npm test
+npm run test:coverage
 npm run build
 ```
+
+The coverage command runs all Vitest tests and reports on application source.
+It enforces per-file minimums in `frontend/lib/`: 80% statements, functions
+and lines; 70% branches. UI and route coverage is measured without a threshold.
+Open `frontend/coverage/index.html` from the repository root to inspect uncovered
+lines and branches. The generated reports are not committed.
 
 ### Repository security
 

@@ -36,5 +36,29 @@ export default defineConfig({
 
     testTimeout: 5_000,
     hookTimeout: 5_000,
+
+    coverage: {
+      provider: "v8",
+      reportsDirectory: "./coverage",
+      reporter: ["text", "html", "json-summary", "lcovonly"],
+      clean: true,
+      reportOnFailure: true,
+      include: [
+        "app/**/*.{ts,tsx}",
+        "components/**/*.{ts,tsx}",
+        "lib/**/*.{ts,tsx}",
+      ],
+      exclude: ["**/*.d.ts"],
+      // Report all application source; enforce the gate only on lib.
+      thresholds: {
+        "lib/**/*.{ts,tsx}": {
+          perFile: true,
+          statements: 80,
+          branches: 70,
+          functions: 80,
+          lines: 80,
+        },
+      },
+    },
   },
 });

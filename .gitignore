@@ -24,6 +24,7 @@ npm-debug.log*
 build/
 dist/
 coverage.xml
+/frontend/coverage/
 *.pem
 *.key
 *.p12

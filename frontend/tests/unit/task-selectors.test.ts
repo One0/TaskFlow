@@ -93,6 +93,12 @@ describe("filterTasks", () => {
     expect(result.map((task) => task.id)).toEqual([1]);
   });
 
+  // UT-030
+  it("preserves phrase matching across the title and description boundary", () => {
+    const task = createTaskFixture({ title: "Security", description: "audit report" });
+    expect(filterTasks([task], { ...allFilters, search: "security audit" })).toEqual([task]);
+  });
+
   // UT-013
   it("returns no matches for an unmatched query", () => {
     const result = filterTasks(sampleTasks(), { ...allFilters, search: "unmatched" });

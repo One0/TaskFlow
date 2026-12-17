@@ -64,6 +64,14 @@ describe("getTaskStatistics", () => {
     expect(getTaskStatistics(tasks).progress).toBe(0);
   });
 
+  // UT-031
+  it("rounds an exact half percentage up", () => {
+    const tasks = Array.from({ length: 8 }, (_, index) =>
+      createTaskFixture({ id: index + 1, status: index === 0 ? "done" : "todo" }),
+    );
+    expect(getTaskStatistics(tasks).progress).toBe(13);
+  });
+
   // UT-019
   it("reports 100 percent when all tasks are completed", () => {
     const tasks = [
