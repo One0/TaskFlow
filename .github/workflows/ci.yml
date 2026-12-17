@@ -54,7 +54,7 @@ jobs:
 
       - name: Run tests with coverage
         run: >-
-          uv run --locked --extra dev pytest -q 
+          uv run --locked --extra dev pytest -q
           -W error
           --cov=app
           --cov-branch
