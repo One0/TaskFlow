@@ -31,6 +31,10 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Verify tracked-file policy
+        working-directory: .
+        run: python scripts/check_tracked_files.py
+
       - name: Install uv
         run: python -m pip install "uv==${UV_VERSION}"
         env:
