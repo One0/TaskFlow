@@ -1,18 +1,44 @@
 # Verification report
 
-## Authoring environment results
+## Verified CI baseline
 
-| Check | Result |
-| --- | --- |
-| Backend API and migration tests, Python 3.13 / SQLite | PASS — 13 tests |
-| TypeScript syntax transpilation (global TypeScript, no dependency resolution) | PASS — 6 source files |
-| Frontend dependency installation and production build | NOT RUN — npm registry unavailable |
-| Frontend lint and full TypeScript typecheck | NOT RUN — dependencies unavailable |
-| MySQL 8.4 integration tests | NOT RUN locally — no MySQL service or PyMySQL |
-| Docker Compose build and runtime | NOT RUN — Docker unavailable |
-| GitHub Actions | CONFIGURED, not executed in this environment |
+Verification date: 2026-12-17
 
-No CI status or production readiness is claimed. The CI workflow is configured to exercise MySQL, backend checks, and frontend checks on GitHub. Results must be reviewed before release. Dependency lockfiles are absent because package registries are inaccessible; see README.
+Baseline commit: `8352e199eb2955379f7d68c0816f853054f90ee1`
+
+| Verification | Result |
+|---|---|
+| GitHub status checks | 16/16 passed |
+| SQLite test job | 27 passed |
+| MySQL integration job | 27 passed |
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Ruff | Passed |
+| Strict pytest warnings policy | Passed |
+| ESLint | Zero warnings |
+| TypeScript typecheck | Passed |
+| Next.js production build | Passed |
+| Python dependency audit | No known vulnerabilities reported |
+| npm dependency audit | No known vulnerabilities reported |
+| CodeQL analysis | Passed |
+| Tracked-file policy | Passed |
+| Dependabot configuration | Validated |
+| Dependency lockfiles | Committed |
+
+The CI baseline was verified after merging pull request #9.
+
+## Verification limitations
+
+- Full manual browser smoke testing requires confirmation.
+- Docker Compose application runtime is not yet independently verified.
+- Frontend automated behavioral and end-to-end testing is planned.
+- Dependency audits and static analysis do not guarantee the absence of vulnerabilities.
+- Backend coverage measures the `app` package, not the entire system.
+- TaskFlow is intended for local, single-user operation and is not ready for unrestricted public deployment.
+
+## CI evidence
+
+https://github.com/One0/TaskFlow/actions/runs/50104953169
 
 ## Manual browser smoke test
 
