@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001 through TEST-005, including TEST-FIX-001 through TEST-FIX-005.
+Scope: TEST-001 through TEST-006, including TEST-FIX-001 through TEST-FIX-005.
 
 ## Baseline
 
@@ -95,6 +95,36 @@ Neither function mutates the input collection.
 | UT-029 | Malformed success response |
 | UT-030 | Search phrase across title and description boundary |
 | UT-031 | Half-percentage progress rounding |
+| PX-001 | Default upstream and GET collection contract |
+| PX-002 | Configured upstream, fixed target and outgoing header allowlist |
+| PX-003 | POST body and HTTP 201 |
+| PX-004 | PUT body and task ID |
+| PX-005 | DELETE and bodyless HTTP 204 |
+| PX-006–008 | Upstream 404, 422 and 503 passthrough (3 cases) |
+| PX-009–016 | Invalid route parameters rejected without fetch (8 cases) |
+| PX-017–019 | Cross-site POST, PUT and DELETE blocked before body read (3 cases) |
+| PX-020 | Current cross-site GET policy |
+| PX-021 | Current same-site write policy |
+| PX-022 | Exact 32,768-byte boundary |
+| PX-023 | PUT one byte over limit |
+| PX-024 | UTF-8 byte limit rather than string length |
+| PX-025 | Empty POST body forwarded for backend validation |
+| PX-026 | Ten-second timeout option and simulated abort |
+| PX-027 | Generic 502 without internal exception details |
+| PX-028 | Upstream response body failure |
+| PX-029 | Incoming body read failure without forwarding |
+| CT-015 | Initial pending request and disabled controls |
+| CT-016 | Failed refresh, retained data and retry |
+| CT-017 | Failed toggle, unchanged progress and retry |
+| CT-018 | Failed deletion, retained task and retry |
+| CT-019 | Clear existing due date and description |
+| CT-020 | Pending save, disabled controls and no duplicate write |
+| CT-021–022 | Stale initial success/failure after remount (2 cases) |
+| CT-023 | Generic message for non-Error rejection |
+| CT-024 | Cancel editing without a mutation |
+| CT-025 | Home page renders the real dashboard |
+| CT-026 | Root layout language and children |
+| CT-027 | Root layout metadata |
 
 ## User Interaction Testing
 
@@ -119,15 +149,17 @@ Dependency installation must use strict peer dependency and engine validation.
 
 ## Test Inventory
 
-- Unit tests: 31 (5 baseline + 9 selectors + 7 statistics + 10 API client).
-- Dashboard baseline component tests: 2.
-- Dashboard interaction tests: 11.
-- Dashboard statistics regression tests: 1.
-- Total frontend test cases: 45 (planned until TEST-005 is executed).
+- Domain and API client unit tests: 31 (verified at TEST-005).
+- Dashboard baseline, interaction and statistics tests: 14 (verified at TEST-005).
+- Route handler tests: 29 new cases.
+- Dashboard regression tests: 10 new cases.
+- Home page and root layout tests: 3 new cases.
+- Total frontend test cases: 87 in 11 files (TEST-006 inventory; execution pending).
 
-Execution results must be recorded after local verification.
-
-These tests use a simulated DOM and do not replace browser-based end-to-end testing.
+The 45-case TEST-005 baseline is verified. Record execution evidence for the
+new 87-case inventory only after local execution and CI succeed.
+Component tests use jsdom; route-handler and static layout tests use Node.
+Neither replaces browser-based end-to-end testing.
 
 ## Test Isolation
 
@@ -167,7 +199,8 @@ Each library file matching `lib/**/*.{ts,tsx}` must meet all four minimums:
 
 The API client tests complement selector/statistics tests and assert independent
 expected wire payloads. The dashboard, Next.js routes and layout are measured,
-not gated yet. Server proxy and browser E2E tests remain future work.
+not gated yet. TEST-006 adds route-handler and app-shell tests without changing
+coverage thresholds; browser E2E tests remain future work.
 
 `npm run test:coverage` runs the entire existing suite and writes terminal
 output plus `coverage/index.html`, `coverage/coverage-summary.json` and
@@ -176,6 +209,45 @@ ESLint and TypeScript. CI logs retain the terminal report; HTML is generated on
 the runner but not uploaded as an artifact in this change. Generate it locally.
 A threshold failure or failed test fails the existing required frontend job.
 Do not lower thresholds or add coverage ignore directives just to pass CI.
+
+## Component and Security Regression Testing
+
+TEST-006 exercises the real exported GET, POST, PUT and DELETE functions in
+`app/api/tasks/[[...path]]/route.ts` with real NextRequest/Response objects
+and mocked upstream fetch calls. A per-file Vitest Node environment avoids
+using a simulated browser for server-side logic. Environment overrides are
+restored after each case. The tests pass resolved route parameters directly;
+they do not exercise Next.js routing, browser normalization or real HTTP.
+
+Security regression tests assert the existing contract:
+
+- Reject invalid IDs and multi-segment paths with 404, without calling upstream.
+- Deny writes whose Sec-Fetch-Site value is cross-site, before reading the body.
+- Preserve the existing GET and same-site write policy.
+- Use only the configured upstream and a fixed tasks path; do not forward
+  arbitrary request headers or query strings.
+- Reject POST/PUT bodies above 32,768 UTF-8 bytes after reading the body.
+- Set a ten-second AbortSignal timeout and redirect:error. Simulate an abort
+  with an already-aborted signal; no live delay or redirect is exercised.
+- Preserve upstream response status/body, handle 204 without a body, and
+  return a generic 502 for fetch/body-read failures.
+
+These are characterization/regression tests, not a penetration test or a
+claim of production security. Missing Sec-Fetch-Site and same-site writes
+are permitted by the current code. Fetch metadata is not authentication,
+authorization or a complete CSRF defense. The body is buffered before the
+size check, so the limit is not a streaming resource-exhaustion defense.
+The configured API_ORIGIN must be trusted; upstream error bodies are passed
+through as-is. Revisit these controls, method/path semantics and deployment
+limits in the application-hardening mission. Backend validation and browser
+E2E are separate layers. Never use real credentials or personal databases
+in these tests.
+
+Dashboard regressions cover refresh/toggle/delete failures, retries, pending
+states, clearing nullable fields, cancellation and settling an initial request
+after unmount. Native date-picker behavior is not simulated; only the input
+value-change contract is tested. The app-shell suite renders the actual home
+page and statically renders the root layout, checking metadata separately.
 
 ## Quality Gates
 
@@ -192,7 +264,8 @@ The initial testing foundation must preserve:
 ## Future Work
 
 - Expand unit and component test coverage, including independent expected API payloads.
-- Review uncovered UI and proxy paths using the initial coverage report.
+- Review remaining UI and proxy gaps after the TEST-006 coverage run.
+- Evaluate an explicit per-file route coverage threshold using measured evidence.
 - Introduce isolated Playwright end-to-end tests.
 - Extend CI with isolated Playwright tests and downloadable report artifacts.
 
@@ -201,4 +274,19 @@ The initial testing foundation must preserve:
 - TEST-003 baseline `970c3e8`: maintainer reported 18/18 frontend tests passing locally.
 - TEST-004 `d88b417`: first automated Vitest execution passed 33/33 tests in 6 files, in 2.77 s. [CI run](https://github.com/One0/TaskFlow/actions/runs/50182732693).
 - TEST-FIX-004 and TEST-FIX-005 `e0e89792cd1dfe53ea39005d6e0cf6f45076467e`: strict Node engine installation, restored documentation, 33/33 frontend tests in 2.70 s, 27 tests in each backend job, 100% backend coverage and all 7 checks passed. [CI run](https://github.com/One0/TaskFlow/actions/runs/50185021161).
-- TEST-005: 45 frontend test cases are planned. Coverage percentages and the new threshold result are pending local execution and CI for the new commit. No frontend coverage percentage is claimed in advance.
+- TEST-005 `5ce336611bee42233ab469f58e639505d146e5ec`: 45/45 frontend tests in 7 files, 4.37 s in CI; both backend jobs passed 27 tests, all 7 checks passed. All three library modules achieved 100% in all four coverage metrics. [CI run](https://github.com/One0/TaskFlow/actions/runs/50187826402).
+
+| TEST-005 scope | Statements | Branches | Functions | Lines |
+|---|---:|---:|---:|---:|
+| All measured application source | 86.27% | 75% | 94.11% | 83.19% |
+| Dashboard | 96.03% | 89.74% | 100% | 95.58% |
+| API route handler | 0% | 0% | 0% | 0% |
+| Each of the three library modules | 100% | 100% | 100% | 100% |
+
+The maintainer's local JSON summary matched the CI terminal report. Of 30
+uncovered branches, 22 were in the route handler and 8 in the dashboard.
+The layout and page were unexecuted (zero branches to measure).
+
+- TEST-006: 42 new cases prepared, 87 total expected in 11 files. Actual
+  coverage, lint, type-check, build and CI results must be verified before
+  recording a new baseline. No percentages are claimed in advance.

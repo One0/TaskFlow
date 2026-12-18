@@ -25,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - V8 frontend coverage reports in terminal, HTML, JSON summary and LCOV formats.
 - Ten API client contract and error-handling tests with mocked fetch.
 - Two additional domain boundary tests for filtering and progress rounding.
+- Twenty-nine route-handler regression tests for path validation, request boundaries,
+  upstream response handling and failure isolation.
+- Ten dashboard regression tests for failed operations, pending states, retries,
+  nullable fields, stale requests and cancellation.
+- Three app-shell tests covering the home page and root layout.
 
 ### Changed
 
@@ -35,6 +40,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Enabled strict Node.js engine validation during CI installation.
 - Enforced per-file coverage thresholds for frontend library modules in CI.
 - Excluded generated coverage reports from Git, ESLint and TypeScript checks.
+- Recorded verified TEST-005 coverage and documented the current limits of
+  the API route handler's security controls.
 
 ## [0.1.1] - 2026-12-17
 
