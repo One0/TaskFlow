@@ -1,22 +1,4 @@
-import os
-from pathlib import Path
-
 import pytest
-from alembic import command
-from alembic.config import Config
-from fastapi.testclient import TestClient
-
-from app.api import create_app
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    url = os.getenv("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}"
-    monkeypatch.setenv("DATABASE_URL", url)
-    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-    command.upgrade(config, "head")
-    with TestClient(create_app(url)) as test_client:
-        yield test_client
 
 
 @pytest.fixture

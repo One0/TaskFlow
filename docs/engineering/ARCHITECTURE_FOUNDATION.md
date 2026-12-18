@@ -153,6 +153,10 @@ migrate. Preserve existing labels, semantic HTML, accessible names and styling.
 
 ## 5. Contract invariants and test plan
 
+ARC-002 records the characterization suite and versioned OpenAPI baseline in
+[Contract Testing](CONTRACT_TESTING.md). Its implementation and preparation
+results are documented separately from the original architecture proposal.
+
 | Invariant | Required evidence |
 | --- | --- |
 | GET /health returns 200 or 503, unchanged body | Backend health and resilience tests |
