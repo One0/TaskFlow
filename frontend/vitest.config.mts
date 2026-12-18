@@ -49,14 +49,32 @@ export default defineConfig({
         "lib/**/*.{ts,tsx}",
       ],
       exclude: ["**/*.d.ts"],
-      // Report all application source; enforce the gate only on lib.
+      // Enforce global quality plus per-file floors for critical code.
       thresholds: {
+        statements: 95,
+        branches: 95,
+        functions: 95,
+        lines: 95,
         "lib/**/*.{ts,tsx}": {
           perFile: true,
-          statements: 80,
-          branches: 70,
-          functions: 80,
-          lines: 80,
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        "components/dashboard.tsx": {
+          perFile: true,
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
+        "app/api/tasks/**/route.ts": {
+          perFile: true,
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
         },
       },
     },

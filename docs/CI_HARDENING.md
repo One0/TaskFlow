@@ -2,7 +2,7 @@
 
 ## Required checks
 
-The existing `backend`, `mysql-integration`, and `frontend` job identifiers are retained. The workflow has read-only contents permissions, disables checkout credential persistence, and pins external actions to reviewed full commit SHAs. Python uses uv 0.13.17; its lockfile must be current. Node 22 remains the application runtime; action runners use Node 24.
+The existing `backend`, `mysql-integration`, and `frontend` job identifiers are retained. TEST-009 adds `playwright`, `mutation`, and `quality-gate`. See [CI Testing Integration](engineering/CI_TESTING_INTEGRATION.md). The workflow has read-only contents permissions, disables checkout credential persistence, and pins external actions to reviewed full commit SHAs. Python uses uv 0.13.17; its lockfile must be current. Node 22 remains the application runtime; action runners use Node 24.
 
 ## Local verification
 
@@ -10,6 +10,7 @@ Run in the repository root with a clean development environment. Never point `TE
 
 ```sh
 python3 scripts/check_tracked_files.py
+python3 -m unittest discover -s scripts/tests -v
 (
   cd backend &&
   unset TEST_DATABASE_URL &&
@@ -24,7 +25,7 @@ python3 scripts/check_tracked_files.py
     --cov-report=term-missing \
     --cov-fail-under=80
 )
-(cd frontend && npm audit --audit-level=high && npm ci --no-audit && npm run lint && npm run typecheck && npm run build)
+(cd frontend && npm audit --audit-level=high && npm ci --no-audit --strict-peer-deps --engine-strict && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:mutation && npm run test:e2e)
 ```
 
 The initial coverage threshold is 80% combined statement and branch coverage of `app`. Measure the baseline; add targeted tests if it is below the gate. Do not silently lower the threshold or omit source modules to make CI pass. MySQL integration tests are a separate required job.
@@ -62,7 +63,7 @@ These results represent local verification and do not replace GitHub Actions ver
 - Inspect the final diff and lockfiles. Do not commit credentials, private keys, or database exports.
 - Install Gitleaks from a trusted source (e.g. Homebrew), record its version, and run `gitleaks git --redact --log-opts="--all" .` from the repository root. Scan staged changes before committing with `gitleaks git --staged --redact .`. Review findings in private; never publish raw secrets in logs. Rotate any confirmed exposed credential before remediation of history.
 - Confirm GitHub secret scanning, push protection and private vulnerability reporting are enabled if available; check open alerts manually. The filename policy does not scan file contents or history.
-- Verify `Protect main` remains active and requires signed commits, PRs and all three CI jobs, with no bypass actors.
+- Verify `Protect main` remains active and requires signed commits, PRs and the existing required checks, with no bypass actors. After the first successful TEST-009 run, add the new aggregate `quality-gate` check (and optionally the separate Playwright/mutation checks) to the ruleset; retain CodeQL requirements. Do not remove existing protections or merge before checking the new result. Workflow YAML cannot edit repository rulesets by itself.
 - Check CodeQL/Dependabot results; assess any major dependency upgrades separately. Dependabot uses the uv ecosystem to keep `uv.lock` aligned.
 - The MySQL service credentials in CI are intentionally disposable. Application secrets must be set outside Git. Do not expose TaskFlow publicly without authentication and authorization.
 

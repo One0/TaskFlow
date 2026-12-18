@@ -156,8 +156,9 @@ npm run build
 ```
 
 The coverage command runs all Vitest tests and reports on application source.
-It enforces per-file minimums in `frontend/lib/`: 80% statements, functions
-and lines; 70% branches. UI and route coverage is measured without a threshold.
+It enforces 95% globally across all four metrics, 90% per library file,
+95% for the dashboard, and 100% per API proxy route file. All application
+source, including unimported files, is measured.
 The suite includes mocked upstream route-handler tests and dashboard regressions.
 No running backend or MySQL instance is required for these frontend tests.
 Open `frontend/coverage/index.html` from the repository root to inspect uncovered
@@ -188,15 +189,26 @@ npm run test:mutation
 ```
 
 StrykerJS measures the effectiveness of the Vitest assertions against the
-task library and API proxy mutations. The local mutation-score gate is 98%.
+task library and API proxy mutations. The local and CI mutation-score gate is 98%.
 Open `reports/mutation/index.html` for the generated report. See
 [Mutation Testing](docs/engineering/MUTATION_TESTING.md) for scope, baseline,
 survivor analysis and the reviewed development dependency overrides.
+
+### Continuous integration
+
+The `CI` workflow runs backend SQLite tests, MySQL integration, frontend
+coverage/build, Chromium E2E and mutation testing on pull requests, pushes
+to main and manual dispatch. The final `quality-gate` job requires all five
+jobs to succeed. Coverage, JUnit, Playwright and mutation reports are
+uploaded as run artifacts for 14 days. See
+[CI Testing Integration](docs/engineering/CI_TESTING_INTEGRATION.md) for the
+gate matrix, artifact paths, local parity commands and branch protection.
 
 ### Repository security
 
 ```bash
 python3 scripts/check_tracked_files.py
+python3 -m unittest discover -s scripts/tests -v
 actionlint
 gitleaks git --redact --log-opts="--all" .
 ```

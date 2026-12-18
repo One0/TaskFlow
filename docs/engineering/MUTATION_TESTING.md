@@ -157,6 +157,9 @@ Investigate regressions, uncovered mutants, errors, or timeouts rather than
 lowering the threshold to make the build pass. New material functionality
 should include corresponding regression cases.
 
-No Vitest coverage thresholds are lowered. CI still executes its existing
-jobs and coverage gate; automated Playwright/mutation workflow enforcement
-is a separate TEST-009 change.
+The maintainer's TEST-008 macOS run confirmed 162/163 killed, 99.39% in 48 s.
+The eighth signed commit and all seven existing checks were independently
+verified. TEST-009 adds an isolated `mutation` CI job with the same 98% gate,
+HTML/JSON report verification and artifact upload. No mutant is excluded.
+The first GitHub mutation run remains pending until the ninth signed commit
+is pushed. See [CI Testing Integration](CI_TESTING_INTEGRATION.md).

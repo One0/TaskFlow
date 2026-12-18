@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001 through TEST-008, including TEST-FIX-001 through TEST-FIX-005.
+Scope: TEST-001 through TEST-009, including TEST-FIX-001 through TEST-FIX-005.
 
 ## Baseline
 
@@ -201,28 +201,29 @@ For mutation testing, see [Mutation Testing](MUTATION_TESTING.md).
 The exact V8 provider version must match Vitest 5.1.2. Coverage includes TS/TSX
 application source in `app`, `components` and `lib`, including untouched files.
 Declaration files are excluded; test fixtures and generated files are outside
-this source scope. There is no global frontend threshold yet.
+this source scope.
 
-Each library file matching `lib/**/*.{ts,tsx}` must meet all four minimums:
+TEST-009 raises the original library minimums (80% statements/functions/lines,
+70% branches) and introduces global and critical-file floors based on the
+verified TEST-008 evidence. All four metrics are enforced:
 
-| Metric | Per-file threshold |
-|---|---:|
-| Statements | 80% |
-| Branches | 70% |
-| Functions | 80% |
-| Lines | 80% |
+| Coverage scope | Statements | Branches | Functions | Lines |
+|---|---:|---:|---:|---:|
+| All measured application source | 95% | 95% | 95% | 95% |
+| Each library file | 90% | 90% | 90% | 90% |
+| Dashboard | 95% | 95% | 95% | 95% |
+| Each API proxy route file | 100% | 100% | 100% | 100% |
 
-The API client tests complement selector/statistics tests and assert independent
-expected wire payloads. The dashboard, Next.js routes and layout are measured,
-not gated yet. TEST-006 adds route-handler and app-shell tests without changing
-coverage thresholds; TEST-007 introduces a separate Playwright E2E suite.
+Global coverage includes the files covered by glob thresholds. The API client
+tests complement selector/statistics tests and assert independent wire payloads.
+The home page and root layout remain included in global coverage and have
+dedicated component tests.
 
-`npm run test:coverage` runs the entire existing suite and writes terminal
+`npm run test:coverage` runs the entire Vitest suite and writes terminal
 output plus `coverage/index.html`, `coverage/coverage-summary.json` and
 `coverage/lcov.info`. Reports are regenerated and excluded from version control,
-ESLint and TypeScript. CI logs retain the terminal report; HTML is generated on
-the runner but not uploaded as an artifact in this change. Generate it locally.
-A threshold failure or failed test fails the existing required frontend job.
+ESLint and TypeScript. The frontend CI job verifies and uploads them, including
+available reports after a failure. A threshold violation fails the job.
 Do not lower thresholds or add coverage ignore directives just to pass CI.
 
 ## Component and Security Regression Testing
@@ -273,16 +274,16 @@ The initial testing foundation must preserve:
 - Production Next.js build.
 - Compatible peer dependency resolution.
 - Committed npm lockfile.
-- Vitest execution and per-file library coverage thresholds in the existing required frontend CI job.
+- Vitest execution, global and per-critical-file coverage thresholds in the existing frontend CI job.
+- Isolated Playwright Chromium and Stryker mutation jobs, plus a final aggregate gate.
 - Strict Node.js engine validation during CI installation.
 
 ## Future Work
 
 - Expand unit and component test coverage, including independent expected API payloads.
-- Review remaining UI and proxy gaps after the TEST-006 coverage run.
-- Evaluate an explicit per-file route coverage threshold using measured evidence.
+- Review remaining UI defensive branch and equivalent mutant as behavior evolves.
 - Expand Playwright E2E tests beyond Chromium and the isolated SQLite backend.
-- Extend CI with isolated Playwright and mutation tests and downloadable reports.
+- Expand mutation scope after measuring a representative baseline for UI code.
 
 ## Verification Status
 
@@ -327,11 +328,20 @@ The layout and page were unexecuted (zero branches to measure).
   matched the package exactly. All seven GitHub checks passed, including 87
   Vitest cases, unchanged V8 coverage, 27 backend cases (100%) and 27 MySQL
   cases. [CI run](https://github.com/One0/TaskFlow/actions/runs/50381298568).
-  CI integration of E2E is deferred to TEST-009.
+  E2E was not yet enforced in CI at TEST-007.
 
-- TEST-008: 94 Vitest cases passed locally in preparation. Branch coverage
-  increased from 97.50% to 99.16% (119/120 branches); statements 99.34%,
-  functions and lines 100%. See [Mutation Testing](MUTATION_TESTING.md)
-  for measured mutation baseline/final results, the remaining equivalent
-  mutant, and the 98% local threshold. Mutation CI integration is deferred
-  to TEST-009.
+- TEST-008: verified eighth signed commit
+  `7d14ed1f3c973faefa1f8a380868723d674b4ba4` matched all 13 packaged files.
+  Maintainer standard macOS run: 94/94 Vitest, 14/14 Playwright in 9.7 s,
+  162/163 killed mutants (99.39%) in 48 s, zero known npm vulnerabilities.
+  All seven GitHub checks passed; frontend 94/94, backend 27/27 with 100%
+  coverage, MySQL 27/27. Frontend coverage: 99.34% statements, 99.16%
+  branches (119/120), 100% functions and lines.
+  [CI run](https://github.com/One0/TaskFlow/actions/runs/50387263309).
+  [Mutation Testing](MUTATION_TESTING.md) explains the equivalent mutant.
+
+- TEST-009: integrates E2E, mutation, report verification/upload and aggregate
+  quality gate into CI; introduces the stricter floors above and five
+  repository-policy regression test cases. The new GitHub workflow and rule
+  settings must be verified after the ninth signed commit is pushed. See
+  [CI Testing Integration](CI_TESTING_INTEGRATION.md).

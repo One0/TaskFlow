@@ -36,6 +36,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - StrykerJS mutation testing of task libraries and the API proxy, with terminal,
   HTML and JSON reports and a 98% local mutation-score gate.
 - Seven new regression tests for exact display labels and multi-task isolation.
+- Dedicated Playwright and Stryker CI jobs and an aggregate all-jobs quality gate.
+- Attempt-scoped CI report artifacts for coverage, JUnit, browser failures
+  and mutation reports, with a 14-day retention period.
+- Five regression cases for the repository tracked-file policy.
 
 ### Changed
 
@@ -55,6 +59,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Excluded generated mutation reports and sandboxes from Git and build/lint inputs.
 - Scoped development dependency overrides for Stryker's vulnerable minimatch
   and qs transitive dependencies; production dependency versions unchanged.
+- Enforced 95% global frontend coverage, 90% per library file, 95% dashboard
+  and 100% per API proxy route file; retained the 98% mutation and 80% backend gates.
+- Reject generated reports and mutation sandboxes even when force-added.
+- Recorded the eighth signed commit's verified CI and reported macOS tests.
 
 ## [0.1.1] - 2026-12-17
 

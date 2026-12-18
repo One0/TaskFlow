@@ -93,9 +93,16 @@ Reports are generated in `frontend/playwright-report/` (HTML) and
 Generated outputs are ignored by Git, Docker build context, ESLint and TypeScript.
 The report and traces can contain test payloads; use synthetic data only.
 
-The suite is separate from the existing 87-case Vitest coverage gate.
-No coverage thresholds or existing CI workflows have been changed. TEST-009
-will integrate browser installation, E2E execution and artifact uploads in CI.
+The suite is separate from the 94-case Vitest coverage gate. TEST-009 adds
+the `playwright` CI job: locked Node/Python dependencies, Chromium with OS
+dependencies, the existing Playwright configuration, and an attempt-scoped
+HTML/JUnit/failure artifact. The job must succeed for the aggregate quality
+gate to pass. No retries or alternate browsers are configured in CI.
+See [CI Testing Integration](CI_TESTING_INTEGRATION.md).
+
+The maintainer's standard macOS TEST-008 run passed all 14 cases in 9.7 s.
+The first managed Linux Chromium CI run remains pending until TEST-009
+is pushed.
 
 ## Scope limits
 
