@@ -1,5 +1,12 @@
 # Architecture
 
+## Architecture evolution
+
+Mission 012 proposes an incremental modular-monolith refactor. See the
+[architecture foundation assessment](engineering/ARCHITECTURE_FOUNDATION.md)
+for verified baseline evidence, proposed decisions and the implementation plan.
+The layers below describe the current implementation until the refactor lands.
+
 ## Layers
 
 - Browser: React dashboard, local state, input controls, derived statistics and filters.

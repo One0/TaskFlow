@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Eight backend contract characterization cases and a versioned OpenAPI
+  snapshot before the Mission 012 architecture refactor.
+
 - Vitest-based frontend testing infrastructure.
 - React Testing Library and jsdom integration.
 - Initial unit tests for task defaults and input conversion.
