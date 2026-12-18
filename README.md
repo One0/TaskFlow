@@ -179,6 +179,20 @@ temporary migrated SQLite database; no personal MySQL instance is used.
 See [End-to-End Testing](docs/engineering/E2E_TESTING.md) for the test matrix,
 isolation model, reporting and limitations.
 
+### Mutation testing
+
+From `frontend/`, run:
+
+```bash
+npm run test:mutation
+```
+
+StrykerJS measures the effectiveness of the Vitest assertions against the
+task library and API proxy mutations. The local mutation-score gate is 98%.
+Open `reports/mutation/index.html` for the generated report. See
+[Mutation Testing](docs/engineering/MUTATION_TESTING.md) for scope, baseline,
+survivor analysis and the reviewed development dependency overrides.
+
 ### Repository security
 
 ```bash

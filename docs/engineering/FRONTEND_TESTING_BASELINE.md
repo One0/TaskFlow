@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001 through TEST-007, including TEST-FIX-001 through TEST-FIX-005.
+Scope: TEST-001 through TEST-008, including TEST-FIX-001 through TEST-FIX-005.
 
 ## Baseline
 
@@ -30,6 +30,7 @@ Establish a repeatable frontend testing environment before introducing architect
 | jest-dom | DOM-specific assertions |
 | Testing Library user-event | User interaction simulation |
 | Playwright Test 1.66.1 | Chromium browser and real HTTP E2E testing |
+| StrykerJS 10.2.0 | Mutation testing of task libraries and the API proxy |
 
 Exact dependency versions are maintained in package.json and package-lock.json.
 
@@ -126,6 +127,13 @@ Neither function mutates the input collection.
 | CT-025 | Home page renders the real dashboard |
 | CT-026 | Root layout language and children |
 | CT-027 | Root layout metadata |
+| UT-032 | Exact user-facing status label mapping |
+| UT-033 | Exact user-facing priority label mapping |
+| CT-028 | Editing only a selected task; preserve rows and order |
+| CT-029 | Toggling only a selected task; preserve other states |
+| CT-030 | Delete only a selected task; recalculate global progress |
+| CT-031 | Prepend a created task and retain existing rows |
+| CT-032 | Correct rendered labels in all task rows |
 
 ## User Interaction Testing
 
@@ -155,10 +163,12 @@ Dependency installation must use strict peer dependency and engine validation.
 - Route handler tests: 29 (verified at TEST-006).
 - Dashboard regression tests: 10 (verified at TEST-006).
 - Home page and root layout tests: 3 (verified at TEST-006).
-- Total Vitest cases: 87 in 11 files (verified at TEST-006).
+- Advanced regression tests: 7 (2 unit, 5 component; TEST-008).
+- Total Vitest cases: 94 in 11 files (TEST-008).
 - Playwright E2E cases: 14 in 2 spec files (TEST-007; see E2E testing guide).
 
-The 87-case TEST-006 baseline is verified; the E2E suite runs separately.
+The 87-case TEST-006 baseline is verified; TEST-008 expands it to 94 cases.
+The E2E suite runs separately.
 Component tests use jsdom; route-handler and static layout tests use Node.
 Neither replaces browser-based end-to-end testing.
 
@@ -181,8 +191,10 @@ From the frontend directory:
 - `npm run test:unit`
 - `npm run test:components`
 - `npm run test:watch`
+- `npm run test:mutation`
 
 For browser testing, see [End-to-End Testing](E2E_TESTING.md).
+For mutation testing, see [Mutation Testing](MUTATION_TESTING.md).
 
 ## Coverage Engineering
 
@@ -270,7 +282,7 @@ The initial testing foundation must preserve:
 - Review remaining UI and proxy gaps after the TEST-006 coverage run.
 - Evaluate an explicit per-file route coverage threshold using measured evidence.
 - Expand Playwright E2E tests beyond Chromium and the isolated SQLite backend.
-- Extend CI with isolated Playwright tests and downloadable report artifacts.
+- Extend CI with isolated Playwright and mutation tests and downloadable reports.
 
 ## Verification Status
 
@@ -309,6 +321,17 @@ The layout and page were unexecuted (zero branches to measure).
   The official Playwright Chromium download returned HTTP 403 in that
   environment, so an auxiliary Chromium binary and temporary verification
   configuration (video disabled) were used. The committed configuration
-  still requires the managed Chromium installation; verify it on the target
-  machine. The 87 Vitest and 27 backend cases also passed, with unchanged
-  coverage. CI integration is deferred to TEST-009.
+  requires the managed Chromium installation. The maintainer subsequently
+  reported the standard macOS run: 14/14 cases in 9.4 s, with clean server
+  shutdown. The seventh signed commit `fc63d6b6d6d3d2fc4fbb81151e5be962b6db7fee`
+  matched the package exactly. All seven GitHub checks passed, including 87
+  Vitest cases, unchanged V8 coverage, 27 backend cases (100%) and 27 MySQL
+  cases. [CI run](https://github.com/One0/TaskFlow/actions/runs/50381298568).
+  CI integration of E2E is deferred to TEST-009.
+
+- TEST-008: 94 Vitest cases passed locally in preparation. Branch coverage
+  increased from 97.50% to 99.16% (119/120 branches); statements 99.34%,
+  functions and lines 100%. See [Mutation Testing](MUTATION_TESTING.md)
+  for measured mutation baseline/final results, the remaining equivalent
+  mutant, and the 98% local threshold. Mutation CI integration is deferred
+  to TEST-009.

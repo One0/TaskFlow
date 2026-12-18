@@ -238,4 +238,121 @@ describe("Dashboard regression paths", () => {
     expect(screen.queryByRole("heading", { name: "Discarded edit" })).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  // CT-028
+  it("edits only the selected task and preserves unrelated rows and their order", async () => {
+    const first = createTaskFixture({ id: 1, title: "Keep first", status: "done" });
+    const target = createTaskFixture({ id: 2, title: "Edit target", priority: "low" });
+    const last = createTaskFixture({ id: 3, title: "Keep last", priority: "high" });
+    const { user, fetchMock } = await renderTasks([first, target, last]);
+    fetchMock.mockResolvedValueOnce(Response.json({ ...target, title: "Edited target" }));
+
+    await user.click(screen.getByRole("button", { name: "Edit Edit target" }));
+    const form = editor("Edit task");
+    await user.clear(form.getByRole("textbox", { name: "Title" }));
+    await user.type(form.getByRole("textbox", { name: "Title" }), "Edited target");
+    await user.click(form.getByRole("button", { name: "Save task" }));
+
+    expect(await screen.findByText("Task updated.")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").map(row => within(row).getByRole("heading").textContent))
+      .toEqual(["Keep first", "Edited target", "Keep last"]);
+    expect(screen.getByRole("checkbox", { name: "Complete Keep first" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Complete Keep last" })).not.toBeChecked();
+    expect(screen.getByText("1 of 3 tasks completed")).toBeInTheDocument();
+    expectLastWrite("PUT", "/api/tasks/2", {
+      title: "Edited target", description: target.description,
+      status: "todo", priority: "low", due_date: null,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  // CT-029
+  it("toggles only the selected row when several tasks share a status", async () => {
+    const first = createTaskFixture({ id: 1, title: "Keep pending" });
+    const target = createTaskFixture({ id: 2, title: "Toggle target" });
+    const last = createTaskFixture({ id: 3, title: "Keep completed", status: "done" });
+    const { user, fetchMock } = await renderTasks([first, target, last]);
+    fetchMock.mockResolvedValueOnce(Response.json({ ...target, status: "done" }));
+
+    await user.click(screen.getByRole("checkbox", { name: "Complete Toggle target" }));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Complete Toggle target" })).toBeChecked());
+
+    expect(screen.getByRole("checkbox", { name: "Complete Keep pending" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Complete Keep completed" })).toBeChecked();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText("2 of 3 tasks completed")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("value", "67");
+    expectLastWrite("PUT", "/api/tasks/2", {
+      title: target.title, description: target.description,
+      status: "done", priority: "medium", due_date: null,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  // CT-030
+  it("deletes only the selected completed task and recomputes global progress", async () => {
+    const first = createTaskFixture({ id: 1, title: "Keep open" });
+    const target = createTaskFixture({ id: 2, title: "Delete target", status: "done" });
+    const last = createTaskFixture({ id: 3, title: "Keep done", status: "done" });
+    const { user, fetchMock } = await renderTasks([first, target, last]);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await user.click(screen.getByRole("button", { name: "Delete Delete target" }));
+
+    expect(await screen.findByText("Task deleted.")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").map(row => within(row).getByRole("heading").textContent))
+      .toEqual(["Keep open", "Keep done"]);
+    expect(screen.getByText("1 of 2 tasks completed")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("value", "50");
+    expect(fetchMock).toHaveBeenLastCalledWith("/api/tasks/2", expect.objectContaining({ method: "DELETE" }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  // CT-031
+  it("prepends a new task without discarding existing tasks", async () => {
+    const old = createTaskFixture({ id: 1, title: "Existing completed", status: "done" });
+    const created = createTaskFixture({ id: 2, title: "New task", description: "" });
+    const { user, fetchMock } = await renderTasks([old]);
+    fetchMock.mockResolvedValueOnce(Response.json(created, { status: 201 }));
+
+    await user.click(screen.getByRole("button", { name: /new task/i }));
+    const form = editor("Create task");
+    await user.type(form.getByRole("textbox", { name: "Title" }), "New task");
+    await user.click(form.getByRole("button", { name: "Save task" }));
+
+    expect(await screen.findByText("Task created.")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").map(row => within(row).getByRole("heading").textContent))
+      .toEqual(["New task", "Existing completed"]);
+    expect(screen.getByRole("checkbox", { name: "Complete Existing completed" })).toBeChecked();
+    expect(screen.getByText("1 of 2 tasks completed")).toBeInTheDocument();
+    expectLastWrite("POST", "/api/tasks", {
+      title: "New task", description: "", status: "todo", priority: "medium", due_date: null,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  // CT-032
+  it("renders the correct status and priority labels in each task row", async () => {
+    const tasks = [
+      createTaskFixture({ id: 1, title: "First task", status: "todo", priority: "low" }),
+      createTaskFixture({ id: 2, title: "Second task", status: "in_progress", priority: "medium" }),
+      createTaskFixture({ id: 3, title: "Third task", status: "done", priority: "high" }),
+    ];
+    await renderTasks(tasks);
+
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    const expected = [
+      { title: "First task", status: "To do", priority: "Low priority" },
+      { title: "Second task", status: "In progress", priority: "Medium priority" },
+      { title: "Third task", status: "Done", priority: "High priority" },
+    ];
+    for (const [index, item] of expected.entries()) {
+      const row = within(rows[index]);
+      expect(row.getByRole("heading", { name: item.title })).toBeInTheDocument();
+      expect(row.getByText(item.status, { exact: true })).toBeVisible();
+      expect(row.getByText(item.priority, { exact: true })).toBeVisible();
+    }
+  });
 });

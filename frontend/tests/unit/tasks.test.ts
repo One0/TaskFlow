@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   emptyTask,
   priorities,
+  priorityLabels,
   statuses,
+  statusLabels,
   toInput,
   type Task,
 } from "@/lib/tasks";
@@ -36,6 +38,24 @@ describe("Task enums", () => {
       "medium",
       "high",
     ]);
+  });
+
+  // UT-032: independent expectations for user-facing status labels.
+  it("defines a nonempty, exact display label for every supported status", () => {
+    expect(statusLabels).toEqual({
+      todo: "To do",
+      in_progress: "In progress",
+      done: "Done",
+    });
+  });
+
+  // UT-033: independent expectations for user-facing priority labels.
+  it("defines a nonempty, exact display label for every supported priority", () => {
+    expect(priorityLabels).toEqual({
+      low: "Low",
+      medium: "Medium",
+      high: "High",
+    });
   });
 });
 

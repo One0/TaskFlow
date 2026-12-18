@@ -27,6 +27,8 @@ coverage.xml
 /frontend/coverage/
 /frontend/playwright-report/
 /frontend/test-results/
+/frontend/.stryker-tmp/
+/frontend/reports/mutation/
 *.pem
 *.key
 *.p12

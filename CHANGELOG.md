@@ -33,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Playwright Chromium end-to-end suite with fourteen browser and HTTP cases.
 - Disposable SQLite backend launcher using the existing FastAPI app and Alembic migrations.
 - HTML and JUnit E2E reports, with failure traces, screenshots and videos.
+- StrykerJS mutation testing of task libraries and the API proxy, with terminal,
+  HTML and JSON reports and a 98% local mutation-score gate.
+- Seven new regression tests for exact display labels and multi-task isolation.
 
 ### Changed
 
@@ -48,6 +51,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Recorded the verified TEST-006 baseline and successful MySQL CI rerun.
 - Excluded generated Playwright reports and test artifacts from Git, Docker,
   ESLint and TypeScript; existing CI and Vitest gates remain unchanged.
+- Recorded the verified TEST-007 CI and maintainer-reported managed Chromium run.
+- Excluded generated mutation reports and sandboxes from Git and build/lint inputs.
+- Scoped development dependency overrides for Stryker's vulnerable minimatch
+  and qs transitive dependencies; production dependency versions unchanged.
 
 ## [0.1.1] - 2026-12-17
 
