@@ -35,6 +35,10 @@ jobs:
         working-directory: .
         run: python scripts/check_tracked_files.py
 
+      - name: Test tracked-file policy
+        working-directory: .
+        run: python -m unittest discover -s scripts/tests -v
+
       - name: Install uv
         run: python -m pip install "uv==${UV_VERSION}"
         env:
@@ -60,6 +64,28 @@ jobs:
           --cov-branch
           --cov-report=term-missing
           --cov-fail-under=80
+          --cov-report=xml:coverage.xml
+          --cov-report=html:htmlcov
+          --junitxml=test-results/junit.xml
+
+      - name: Verify backend reports
+        run: |
+          test -s coverage.xml
+          test -s htmlcov/index.html
+          test -s test-results/junit.xml
+
+      - name: Upload backend reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-reports-attempt-${{ github.run_attempt }}
+          path: |
+            backend/coverage.xml
+            backend/htmlcov/
+            backend/test-results/junit.xml
+          retention-days: 14
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false
 
   mysql-integration:
     runs-on: ubuntu-latest
@@ -106,7 +132,21 @@ jobs:
         run: uv sync --locked --extra dev --python 3.13
 
       - name: MySQL integration tests
-        run: uv run --locked --extra dev pytest -q -W error
+        run: uv run --locked --extra dev pytest -q -W error --junitxml=test-results/mysql-junit.xml
+
+      - name: Verify MySQL test report
+        run: test -s test-results/mysql-junit.xml
+
+      - name: Upload MySQL test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mysql-integration-report-attempt-${{ github.run_attempt }}
+          path: |
+            backend/test-results/mysql-junit.xml
+          retention-days: 14
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false
 
   frontend:
     runs-on: ubuntu-latest
@@ -131,7 +171,7 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Install dependencies
-        run: npm ci --no-audit --strict-peer-deps
+        run: npm ci --no-audit --strict-peer-deps --engine-strict
 
       - name: Lint
         run: npm run lint
@@ -139,5 +179,162 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Run frontend tests with coverage
+        run: npm run test:coverage
+
+      - name: Verify frontend coverage reports
+        run: |
+          test -s coverage/index.html
+          test -s coverage/coverage-summary.json
+          test -s coverage/lcov.info
+
       - name: Production build
         run: npm run build
+
+      - name: Upload frontend coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-coverage-attempt-${{ github.run_attempt }}
+          path: |
+            frontend/coverage/
+          retention-days: 14
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false
+
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install uv
+        run: python -m pip install "uv==${UV_VERSION}"
+        env:
+          UV_VERSION: "0.13.17"
+
+      - name: Install locked backend dependencies
+        working-directory: backend
+        run: uv sync --locked --extra dev --python 3.13
+
+      - name: Install locked frontend dependencies
+        run: npm ci --no-audit --strict-peer-deps --engine-strict
+
+      - name: Install Chromium and OS dependencies
+        run: npm exec --no -- playwright install --with-deps chromium
+
+      - name: Run isolated browser and HTTP tests
+        run: npm run test:e2e
+
+      - name: Verify Playwright reports
+        run: |
+          test -s playwright-report/index.html
+          test -s test-results/junit.xml
+
+      - name: Upload Playwright reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-reports-attempt-${{ github.run_attempt }}
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 14
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install locked frontend dependencies
+        run: npm ci --no-audit --strict-peer-deps --engine-strict
+
+      - name: Run mutation tests
+        run: npm run test:mutation
+
+      - name: Verify mutation reports
+        run: |
+          test -s reports/mutation/index.html
+          test -s reports/mutation/mutation.json
+
+      - name: Upload mutation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-reports-attempt-${{ github.run_attempt }}
+          path: |
+            frontend/reports/mutation/
+          retention-days: 14
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+          include-hidden-files: false
+
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    needs: [backend, mysql-integration, frontend, playwright, mutation]
+    # Run even if a prerequisite fails or is skipped; never treat skips as success.
+    if: ${{ always() }}
+
+    steps:
+      - name: Require every test job to succeed
+        shell: bash
+        env:
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          MYSQL_RESULT: ${{ needs['mysql-integration'].result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          PLAYWRIGHT_RESULT: ${{ needs.playwright.result }}
+          MUTATION_RESULT: ${{ needs.mutation.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          {
+            printf '## TaskFlow quality gate\n\n| Job | Result |\n| --- | --- |\n'
+            for check in "backend=${BACKEND_RESULT}" \
+              "mysql-integration=${MYSQL_RESULT}" \
+              "frontend=${FRONTEND_RESULT}" \
+              "playwright=${PLAYWRIGHT_RESULT}" \
+              "mutation=${MUTATION_RESULT}"; do
+              name=${check%%=*}
+              result=${check#*=}
+              printf '| %s | %s |\n' "$name" "$result"
+              if [[ "$result" != success ]]; then
+                failed=1
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
+          exit "$failed"

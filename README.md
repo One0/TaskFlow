@@ -24,12 +24,12 @@
 - Three task states, searchable list, status and priority filters, completion dashboard.
 - Responsive dark interface, accessible controls, empty/loading/error states.
 - Typed API contracts, SQLAlchemy ORM, versioned Alembic migrations and MySQL persistence.
-- Interactive OpenAPI documentation and automated backend tests.
+- Interactive OpenAPI documentation and automated backend and frontend tests.
 - Optional Docker Compose, GitHub Actions CI and contribution guidelines.
 
 ## Quick start — native MySQL (recommended for local development)
 
-**Prerequisites:** Node.js 22+ (Node 22 or 24 LTS recommended), npm, Python 3.13, MySQL 8.4 LTS and Git. The backend declares Python 3.12–3.15 compatibility; only Python 3.13 has been tested in the supplied environment. Commands below target macOS/Linux shells. For Windows, use PowerShell equivalents or WSL.
+**Prerequisites:** Node.js 22.22.2+ within the Node 22 LTS line or Node.js 24.15.0+ within the Node 24 LTS line, npm, Python 3.13, MySQL 8.4 LTS and Git. The backend declares Python 3.12–3.15 compatibility; only Python 3.13 has been tested in the supplied environment. Commands below target macOS/Linux shells. For Windows, use PowerShell equivalents or WSL.
 
 ### 1. Create a dedicated database
 
@@ -81,7 +81,7 @@ cd frontend
 
 test -f .env.local || cp .env.example .env.local
 
-npm ci --strict-peer-deps
+npm ci --strict-peer-deps --engine-strict
 
 npm run dev -- --hostname 127.0.0.1
 ```
@@ -147,23 +147,75 @@ uv run --locked --extra dev ruff check .
 
 ```bash
 cd frontend
-npm ci --strict-peer-deps
+npm ci --strict-peer-deps --engine-strict
 npm audit --audit-level=high
 npm run lint
 npm run typecheck
+npm run test:coverage
 npm run build
 ```
+
+The coverage command runs all Vitest tests and reports on application source.
+It enforces 95% globally across all four metrics, 90% per library file,
+95% for the dashboard, and 100% per API proxy route file. All application
+source, including unimported files, is measured.
+The suite includes mocked upstream route-handler tests and dashboard regressions.
+No running backend or MySQL instance is required for these frontend tests.
+Open `frontend/coverage/index.html` from the repository root to inspect uncovered
+lines and branches. The generated reports are not committed.
+
+### Browser end-to-end testing (Playwright)
+
+From `frontend/`, with uv and Python 3.13 available:
+
+```bash
+npm ci --strict-peer-deps --engine-strict
+npx playwright install chromium
+npm run test:e2e
+npm run test:e2e:report
+```
+
+The suite starts isolated Next.js and FastAPI servers on loopback with a
+temporary migrated SQLite database; no personal MySQL instance is used.
+See [End-to-End Testing](docs/engineering/E2E_TESTING.md) for the test matrix,
+isolation model, reporting and limitations.
+
+### Mutation testing
+
+From `frontend/`, run:
+
+```bash
+npm run test:mutation
+```
+
+StrykerJS measures the effectiveness of the Vitest assertions against the
+task library and API proxy mutations. The local and CI mutation-score gate is 98%.
+Open `reports/mutation/index.html` for the generated report. See
+[Mutation Testing](docs/engineering/MUTATION_TESTING.md) for scope, baseline,
+survivor analysis and the reviewed development dependency overrides.
+
+### Continuous integration
+
+The `CI` workflow runs backend SQLite tests, MySQL integration, frontend
+coverage/build, Chromium E2E and mutation testing on pull requests, pushes
+to main and manual dispatch. The final `quality-gate` job requires all five
+jobs to succeed. Coverage, JUnit, Playwright and mutation reports are
+uploaded as run artifacts for 14 days. See
+[CI Testing Integration](docs/engineering/CI_TESTING_INTEGRATION.md) for the
+gate matrix, artifact paths, local parity commands and branch protection.
 
 ### Repository security
 
 ```bash
 python3 scripts/check_tracked_files.py
+python3 -m unittest discover -s scripts/tests -v
 actionlint
 gitleaks git --redact --log-opts="--all" .
 ```
 
 See [CI Hardening](docs/CI_HARDENING.md) and
-[Verification Report](docs/VERIFICATION.md).
+[Verification Report](docs/VERIFICATION.md). See also the
+[Frontend Testing Baseline](docs/engineering/FRONTEND_TESTING_BASELINE.md).
 
 ## Architecture
 

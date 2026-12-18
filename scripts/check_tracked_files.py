@@ -9,12 +9,29 @@ from pathlib import PurePosixPath
 
 REQUIRED = {"backend/uv.lock", "frontend/package-lock.json"}
 BLOCKED_DIRS = {".venv", "node_modules", ".next", "__pycache__"}
+GENERATED_DIRECTORIES = {
+    PurePosixPath("backend/htmlcov"),
+    PurePosixPath("backend/test-results"),
+    PurePosixPath("frontend/coverage"),
+    PurePosixPath("frontend/playwright-report"),
+    PurePosixPath("frontend/test-results"),
+    PurePosixPath("frontend/.stryker-tmp"),
+    PurePosixPath("frontend/reports/mutation"),
+}
+GENERATED_FILES = {
+    PurePosixPath("backend/.coverage"),
+    PurePosixPath("backend/coverage.xml"),
+}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".db", ".sqlite", ".sqlite3", ".dump"}
 
 
 def blocked(path: str) -> bool:
     item = PurePosixPath(path)
     name = item.name.lower()
+    if item in GENERATED_FILES or any(
+        item == directory or directory in item.parents for directory in GENERATED_DIRECTORIES
+    ):
+        return True
     if BLOCKED_DIRS.intersection(item.parts):
         return True
     if name == ".env" or name.startswith(".env."):

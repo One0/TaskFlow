@@ -6,6 +6,64 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Vitest-based frontend testing infrastructure.
+- React Testing Library and jsdom integration.
+- Initial unit tests for task defaults and input conversion.
+- Dashboard component tests for empty and error states.
+- Frontend test execution and watch-mode scripts.
+- Network request mocking for isolated frontend tests.
+- Frontend testing baseline documentation.
+- Testing Library user-event integration.
+- Reusable task fixture factory for frontend tests.
+- Eleven dashboard interaction regression tests covering
+  CRUD, keyboard input, validation, filters and error recovery.
+- Fourteen unit tests for task selectors and statistics.
+- Dashboard regression test for global statistics under active filters.
+- Automatic Vitest execution in the existing frontend CI job.
+- V8 frontend coverage reports in terminal, HTML, JSON summary and LCOV formats.
+- Ten API client contract and error-handling tests with mocked fetch.
+- Two additional domain boundary tests for filtering and progress rounding.
+- Twenty-nine route-handler regression tests for path validation, request boundaries,
+  upstream response handling and failure isolation.
+- Ten dashboard regression tests for failed operations, pending states, retries,
+  nullable fields, stale requests and cancellation.
+- Three app-shell tests covering the home page and root layout.
+- Playwright Chromium end-to-end suite with fourteen browser and HTTP cases.
+- Disposable SQLite backend launcher using the existing FastAPI app and Alembic migrations.
+- HTML and JUnit E2E reports, with failure traces, screenshots and videos.
+- StrykerJS mutation testing of task libraries and the API proxy, with terminal,
+  HTML and JSON reports and a 98% local mutation-score gate.
+- Seven new regression tests for exact display labels and multi-task isolation.
+- Dedicated Playwright and Stryker CI jobs and an aggregate all-jobs quality gate.
+- Attempt-scoped CI report artifacts for coverage, JUnit, browser failures
+  and mutation reports, with a 14-day retention period.
+- Five regression cases for the repository tracked-file policy.
+
+### Changed
+
+- Aligned supported Node.js versions with the frontend
+  testing dependencies and jsdom engine requirements.
+- Updated frontend testing documentation and prerequisites.
+- Extracted pure task filtering and statistics functions from the dashboard.
+- Enabled strict Node.js engine validation during CI installation.
+- Enforced per-file coverage thresholds for frontend library modules in CI.
+- Excluded generated coverage reports from Git, ESLint and TypeScript checks.
+- Recorded verified TEST-005 coverage and documented the current limits of
+  the API route handler's security controls.
+- Recorded the verified TEST-006 baseline and successful MySQL CI rerun.
+- Excluded generated Playwright reports and test artifacts from Git, Docker,
+  ESLint and TypeScript; existing CI and Vitest gates remain unchanged.
+- Recorded the verified TEST-007 CI and maintainer-reported managed Chromium run.
+- Excluded generated mutation reports and sandboxes from Git and build/lint inputs.
+- Scoped development dependency overrides for Stryker's vulnerable minimatch
+  and qs transitive dependencies; production dependency versions unchanged.
+- Enforced 95% global frontend coverage, 90% per library file, 95% dashboard
+  and 100% per API proxy route file; retained the 98% mutation and 80% backend gates.
+- Reject generated reports and mutation sandboxes even when force-added.
+- Recorded the eighth signed commit's verified CI and reported macOS tests.
+
 ## [0.1.1] - 2026-12-17
 
 First official GitHub Release, including CI hardening, repository security improvements and release preparation.

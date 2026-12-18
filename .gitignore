@@ -24,6 +24,12 @@ npm-debug.log*
 build/
 dist/
 coverage.xml
+/backend/test-results/
+/frontend/coverage/
+/frontend/playwright-report/
+/frontend/test-results/
+/frontend/.stryker-tmp/
+/frontend/reports/mutation/
 *.pem
 *.key
 *.p12
