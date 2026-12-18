@@ -25,6 +25,8 @@ build/
 dist/
 coverage.xml
 /frontend/coverage/
+/frontend/playwright-report/
+/frontend/test-results/
 *.pem
 *.key
 *.p12

@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Ten dashboard regression tests for failed operations, pending states, retries,
   nullable fields, stale requests and cancellation.
 - Three app-shell tests covering the home page and root layout.
+- Playwright Chromium end-to-end suite with fourteen browser and HTTP cases.
+- Disposable SQLite backend launcher using the existing FastAPI app and Alembic migrations.
+- HTML and JUnit E2E reports, with failure traces, screenshots and videos.
 
 ### Changed
 
@@ -42,6 +45,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Excluded generated coverage reports from Git, ESLint and TypeScript checks.
 - Recorded verified TEST-005 coverage and documented the current limits of
   the API route handler's security controls.
+- Recorded the verified TEST-006 baseline and successful MySQL CI rerun.
+- Excluded generated Playwright reports and test artifacts from Git, Docker,
+  ESLint and TypeScript; existing CI and Vitest gates remain unchanged.
 
 ## [0.1.1] - 2026-12-17
 

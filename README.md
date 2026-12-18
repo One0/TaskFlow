@@ -163,6 +163,22 @@ No running backend or MySQL instance is required for these frontend tests.
 Open `frontend/coverage/index.html` from the repository root to inspect uncovered
 lines and branches. The generated reports are not committed.
 
+### Browser end-to-end testing (Playwright)
+
+From `frontend/`, with uv and Python 3.13 available:
+
+```bash
+npm ci --strict-peer-deps --engine-strict
+npx playwright install chromium
+npm run test:e2e
+npm run test:e2e:report
+```
+
+The suite starts isolated Next.js and FastAPI servers on loopback with a
+temporary migrated SQLite database; no personal MySQL instance is used.
+See [End-to-End Testing](docs/engineering/E2E_TESTING.md) for the test matrix,
+isolation model, reporting and limitations.
+
 ### Repository security
 
 ```bash

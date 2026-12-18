@@ -4,7 +4,7 @@
 
 Mission 011 — The Testing Architect
 
-Scope: TEST-001 through TEST-006, including TEST-FIX-001 through TEST-FIX-005.
+Scope: TEST-001 through TEST-007, including TEST-FIX-001 through TEST-FIX-005.
 
 ## Baseline
 
@@ -29,6 +29,7 @@ Establish a repeatable frontend testing environment before introducing architect
 | DOM Testing Library | DOM queries |
 | jest-dom | DOM-specific assertions |
 | Testing Library user-event | User interaction simulation |
+| Playwright Test 1.66.1 | Chromium browser and real HTTP E2E testing |
 
 Exact dependency versions are maintained in package.json and package-lock.json.
 
@@ -151,13 +152,13 @@ Dependency installation must use strict peer dependency and engine validation.
 
 - Domain and API client unit tests: 31 (verified at TEST-005).
 - Dashboard baseline, interaction and statistics tests: 14 (verified at TEST-005).
-- Route handler tests: 29 new cases.
-- Dashboard regression tests: 10 new cases.
-- Home page and root layout tests: 3 new cases.
-- Total frontend test cases: 87 in 11 files (TEST-006 inventory; execution pending).
+- Route handler tests: 29 (verified at TEST-006).
+- Dashboard regression tests: 10 (verified at TEST-006).
+- Home page and root layout tests: 3 (verified at TEST-006).
+- Total Vitest cases: 87 in 11 files (verified at TEST-006).
+- Playwright E2E cases: 14 in 2 spec files (TEST-007; see E2E testing guide).
 
-The 45-case TEST-005 baseline is verified. Record execution evidence for the
-new 87-case inventory only after local execution and CI succeed.
+The 87-case TEST-006 baseline is verified; the E2E suite runs separately.
 Component tests use jsdom; route-handler and static layout tests use Node.
 Neither replaces browser-based end-to-end testing.
 
@@ -181,6 +182,8 @@ From the frontend directory:
 - `npm run test:components`
 - `npm run test:watch`
 
+For browser testing, see [End-to-End Testing](E2E_TESTING.md).
+
 ## Coverage Engineering
 
 The exact V8 provider version must match Vitest 5.1.2. Coverage includes TS/TSX
@@ -200,7 +203,7 @@ Each library file matching `lib/**/*.{ts,tsx}` must meet all four minimums:
 The API client tests complement selector/statistics tests and assert independent
 expected wire payloads. The dashboard, Next.js routes and layout are measured,
 not gated yet. TEST-006 adds route-handler and app-shell tests without changing
-coverage thresholds; browser E2E tests remain future work.
+coverage thresholds; TEST-007 introduces a separate Playwright E2E suite.
 
 `npm run test:coverage` runs the entire existing suite and writes terminal
 output plus `coverage/index.html`, `coverage/coverage-summary.json` and
@@ -266,7 +269,7 @@ The initial testing foundation must preserve:
 - Expand unit and component test coverage, including independent expected API payloads.
 - Review remaining UI and proxy gaps after the TEST-006 coverage run.
 - Evaluate an explicit per-file route coverage threshold using measured evidence.
-- Introduce isolated Playwright end-to-end tests.
+- Expand Playwright E2E tests beyond Chromium and the isolated SQLite backend.
 - Extend CI with isolated Playwright tests and downloadable report artifacts.
 
 ## Verification Status
@@ -287,6 +290,25 @@ The maintainer's local JSON summary matched the CI terminal report. Of 30
 uncovered branches, 22 were in the route handler and 8 in the dashboard.
 The layout and page were unexecuted (zero branches to measure).
 
-- TEST-006: 42 new cases prepared, 87 total expected in 11 files. Actual
-  coverage, lint, type-check, build and CI results must be verified before
-  recording a new baseline. No percentages are claimed in advance.
+- TEST-006 `258cd5f3281871dfb76d80a7b73b67b824e7c4fe`: 87/87 Vitest
+  tests in 11 files, all frontend gates passed, 27 backend tests with 100%
+  coverage. Attempt 1 failed at the MySQL job's GitHub checkout, before tests;
+  attempt 2 passed all 27 MySQL tests and all seven checks.
+  [CI run, attempt 2](https://github.com/One0/TaskFlow/actions/runs/50376829725/attempts/2).
+
+| TEST-006 scope | Statements | Branches | Functions | Lines |
+|---|---:|---:|---:|---:|
+| All measured application source | 99.34% | 97.50% | 100% | 100% |
+| Dashboard | 99% | 96.15% | 100% | 100% |
+| API route handler | 100% | 100% | 100% | 100% |
+| Home page and root layout | 100% | 100% | 100% | 100% |
+| Each library module | 100% | 100% | 100% | 100% |
+
+- TEST-007: 14/14 cases passed in 18.1 s during package preparation with
+  Playwright 1.66.1, Chromium 158.0.8127.0 and real Next.js/FastAPI/SQLite.
+  The official Playwright Chromium download returned HTTP 403 in that
+  environment, so an auxiliary Chromium binary and temporary verification
+  configuration (video disabled) were used. The committed configuration
+  still requires the managed Chromium installation; verify it on the target
+  machine. The 87 Vitest and 27 backend cases also passed, with unchanged
+  coverage. CI integration is deferred to TEST-009.
