@@ -1,33 +1,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import Dashboard from "@/components/dashboard";
 import { createTaskFixture as task } from "../fixtures/tasks";
 
-// jsdom lacks the modal methods. Browser tests exercise the real top layer.
-beforeEach(() => {
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: {
-      configurable: true,
-      value(this: HTMLDialogElement) {
-        this.open = true;
-      },
-    },
-    close: {
-      configurable: true,
-      value(this: HTMLDialogElement) {
-        this.open = false;
-      },
-    },
-  });
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(2026, 11, 31, 12));
-});
-afterEach(() => {
-  Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
-  Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
-  vi.useRealTimers();
-});
+import { installModalClock } from "../fixtures/modal-clock";
+installModalClock();
 const row = task({ title: "Review", due_date: "2026-12-30", priority: "high" });
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const trigger = () => button("Reschedule Review");

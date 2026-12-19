@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Task } from "@/lib/tasks";
+import { OverdueReview } from "./dashboard/overdue-review";
 import { RescheduleDialog } from "./dashboard/reschedule-dialog";
 import { filterTasks, type TaskFilters } from "@/lib/task-selectors";
 import { getTaskStatistics } from "@/lib/task-statistics";
@@ -39,10 +40,11 @@ export default function Dashboard() {
   const [filters, setFilters] = useState<TaskFilters>(defaults);
   const [view, setView] = useState<View>("Overview");
   const heading = useRef<HTMLHeadingElement>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [scheduled, setScheduled] = useState<Task | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    if (!scheduled && trigger.current) {
+    if (!scheduled && !reviewing && trigger.current) {
       // The confirmed date may remove the row from the active view.
       const target = trigger.current.isConnected
         ? trigger.current
@@ -50,7 +52,7 @@ export default function Dashboard() {
       trigger.current = null;
       target?.focus();
     }
-  }, [scheduled]);
+  }, [scheduled, reviewing]);
   const today = useLocalDay();
   const groups = groupTasks(tasks, today);
   const [order, setOrder] = useState<TaskOrder>("default");
@@ -58,7 +60,7 @@ export default function Dashboard() {
   const scope = dueNow ? dueNowTasks(tasks, today) : groups[view];
   const visible = sortTasks(filterTasks(scope, filters), order);
   const title = dueNow ? "Due Now" : view;
-  const locked = busy || editor !== null || scheduled !== null;
+  const locked = busy || editor !== null || scheduled !== null || reviewing;
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
@@ -154,6 +156,20 @@ export default function Dashboard() {
                 disabled={loading || locked}
                 onChange={setDueNow}
               />
+              {groups.Overdue.length > 0 && (
+                <button
+                  type="button"
+                  className="min-h-11 rounded-xl border border-rose-300/30 bg-rose-400/10 px-3 text-sm font-medium text-rose-200 hover:bg-rose-400/20"
+                  aria-haspopup="dialog"
+                  disabled={loading || locked}
+                  onClick={(event) => {
+                    trigger.current = event.currentTarget;
+                    setReviewing(true);
+                  }}
+                >
+                  Review overdue · {groups.Overdue.length}
+                </button>
+              )}
             </div>
             <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
               <TaskSort order={order} onChange={setOrder} />
@@ -216,6 +232,13 @@ export default function Dashboard() {
             />
           )}
         </section>
+        {reviewing && (
+          <OverdueReview
+            overdue={groups.Overdue}
+            today={today}
+            close={() => setReviewing(false)}
+          />
+        )}
         {scheduled && (
           <RescheduleDialog
             task={scheduled}

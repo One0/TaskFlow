@@ -246,6 +246,40 @@ Run the reschedule unit, component and Playwright suites. Verify keyboard
 navigation at 320px, date persistence, preserved fields, a stale draft,
 and focus after a task leaves Due Now.
 
+## PROD-004C — Overdue Review
+
+Open Review overdue beside Due Now when at least one open task is late.
+The count and rows use the full Overdue group regardless of the current
+view, filters and display order. Keep the existing selection on return.
+
+| Location under frontend | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Reuse the workspace clock, groups, action lock and focus restoration |
+| components/dashboard/overdue-review.tsx | Own a temporary map of task IDs to dates and switch between editing and preview |
+| lib/overdue-review.ts | Order a copy by earliest original deadline and then ascending ID, project selected changes and detect expired dates |
+| tests/fixtures/modal-clock.ts | Share the jsdom dialog setup and deterministic local clock with Quick Rescheduling |
+
+Pick Today, Tomorrow or a calendar date for any number of rows. Reset
+removes one selection without clearing the stored deadline. Preview
+lists only selected changes with both dates. The local day updates at
+midnight and on focus. Keep expired selections visible and require a
+valid correction before opening a new preview.
+
+Escape in preview goes back to editing. Escape while editing and the
+discard button ask for confirmation when there are unsaved choices.
+A clean draft closes immediately. Closing or reloading drops the draft.
+The modal disables the F shortcut and returns focus to the launcher or
+the view heading. Titles are rendered as text.
+
+Review has no API client or persistent storage. The existing single-task
+editor remains the way to save a new deadline. Automatic suggestions
+belong to PROD-004D. Applying a batch, handling concurrent edits, partial
+failure and undo belong to PROD-004E.
+
+Run the overdue-review unit, component and browser tests. Verify ordering,
+scope, midnight, per-row reset, preview navigation and focus. Assert both
+zero write requests and identical API records before and after review.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each

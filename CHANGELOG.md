@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Review overdue tasks oldest first, draft multiple dates and compare the
+  proposed changes with original deadlines before discarding the local draft.
+  No task data is written during review.
+
 - Reschedule a task from its deadline badge. Preview other open tasks for
   today, tomorrow, a week ahead or a custom date, or remove the deadline.
   Keep the draft after failed saves and detect stale dates before writing.
