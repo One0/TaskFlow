@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Aurora V3 workspace navigation with six task views, live counts,
+  priority shortcuts, an accessible mobile menu and a local-day rollover.
+- Regression tests for calendar boundaries, keyboard navigation, draft
+  retention and status synchronization across task views.
+
 - Vitest-based frontend testing infrastructure.
 - React Testing Library and jsdom integration.
 - Initial unit tests for task defaults and input conversion.

@@ -11,7 +11,7 @@ export function TaskSummary({
   const stats = [
     { name: "Total tasks", value: total, color: "text-slate-100" },
     { name: "To do", value: todo, color: "text-sky-300" },
-    { name: "In progress", value: inProgress, color: "text-indigo-300" },
+    { name: "In progress", value: inProgress, color: "text-teal-200" },
     { name: "Completed", value: done, color: "text-emerald-300" },
   ];
 
@@ -34,10 +34,10 @@ export function TaskSummary({
       <section className="panel mt-4 p-5" aria-label="Completion progress">
         <div className="mb-3 flex justify-between text-sm">
           <span className="font-semibold">Overall progress</span>
-          <span className="text-indigo-300">{progress}%</span>
+          <span className="text-teal-200">{progress}%</span>
         </div>
         <progress
-          className="h-2 w-full overflow-hidden rounded-full accent-indigo-400"
+          className="h-2 w-full overflow-hidden rounded-full accent-teal-300"
           value={progress}
           max={100}
           aria-label="Completed tasks"

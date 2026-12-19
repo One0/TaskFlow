@@ -48,6 +48,41 @@ second submit and literal markup with a calendar date. No credentials,
 new origin, raw HTML, API changes, migrations or storage changes are needed.
 The OpenAPI snapshot on PR #13 is outside this base.
 
+## Aurora V3 decision and PROD-002
+
+The accepted design is Aurora V3. Start this increment from PR #14 head
+`d17c1a053b350bafeeddb336a3117d465c95db31`. The prototype used sample
+tasks and browser storage. The production dashboard continues to read
+and write through the existing same-origin proxy. Do not copy sample
+records, hard-code a user identity or cache task data in localStorage.
+
+PROD-001 already separates the editor, filters, list and global statistics.
+PROD-002 adds one navigation component, one local calendar hook and a
+pure selector. No router, external icon request, dependency or migration
+is necessary. The first increment adopts the mint palette, mark and a
+static rendering of the prototype panorama. It keeps the existing heading,
+form, task order and Overview statistics while later features are reviewed.
+
+| Path under frontend | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Own one selected view, reset transient filters on navigation and preserve the draft |
+| components/dashboard/workspace-nav.tsx | Desktop sidebar, mobile disclosure, six destinations and priority shortcuts |
+| components/dashboard/use-local-day.ts | Reschedule at local midnight and resync on focus or tab visibility changes |
+| lib/workspace.ts | Supply the exact same task groups for badges and rows |
+| app/globals.css and public/aurora.webp | Local artwork, palette and responsive layout |
+| components/dashboard/task-summary.tsx | Match the Overview progress accent to the new palette |
+| tests/unit/workspace.test.ts | Calendar boundaries, nulls, completed tasks and order |
+| tests/components/workspace.test.tsx | Keyboard, filter synchronization, draft retention and rollover |
+| tests/e2e/workspace.spec.ts | Responsive navigation and status persistence via the test API |
+
+View counts are global. Priority counts refer to the current view before
+the search and filters. Choosing the same priority again clears it.
+Changing destinations clears filters and moves focus to the heading.
+Menu is an inline disclosure at 56rem and below. Escape closes it and
+returns focus to its trigger. The existing New task action remains the
+first keyboard stop. View selection is transient and reload opens Overview.
+Navigation does not issue extra requests or imply access control.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each
@@ -63,10 +98,16 @@ change. The final regression step verifies combinations across features.
 | PROD-006 | Show future open tasks | Group by ascending day with sorting inside each group. Editing a date must move the row. |
 | PROD-007 | Show completed tasks | Reopen a task and verify removal from this view, updated counts and persistence after reload. |
 | PROD-008 | Extend the global summary | Verify total, todo, in progress, completed, due today, upcoming, overdue and rounded completion percentage with zero and nonzero totals. |
+| PROD-008A | Weekly planner | Move between weeks, jump to today, select a day and prefill creation. Preserve calendar days across month, year and DST boundaries. |
 | PROD-009 | Refine layout and focus | Check phone, tablet, desktop, tab order, visible focus, editor close and focus fallback when a row disappears. |
+| PROD-009A | Collapsible status groups and Kanban | List and board share filters and tasks. Drag between statuses or choose an equivalent keyboard action. Verify failed writes preserve the old status. |
+| PROD-009B | Editor drawer and quick actions | Change date, priority or status through the existing client. Preserve drafts on error and return focus to the originating control. |
+| PROD-009C | Command palette and shortcuts | Search tasks and actions with Cmd/Ctrl+K, navigate with arrows, Enter and Escape. Ignore shortcut letters inside input fields. |
+| PROD-009D | Light and dark themes, sidebar and view preferences | Check contrast and reduced motion. Persist only validated UI preferences. Handle blocked storage and hydration. |
+| PROD-009E | Undo | Restore a previous status or edit through the API. Delay irreversible deletion until undo expires. Test conflicts, retry and stale responses. |
 | PROD-010 | Exercise combined scenarios | Run unit, interaction, proxy, calendar, E2E and mutation suites. Check all required jobs and repeat on merged main. |
 
-## Proposed rules for later steps
+## Calendar and sorting rules
 
 - Today includes all tasks due today, including done tasks. Due Today
   follows the same predicate. Counts overlap with Completed. Never add
@@ -94,10 +135,13 @@ its own disposable backend. Keep application database credentials unset.
 
 ```sh
 git diff --cached --check
+(cd frontend && npm ci)
+(cd frontend && TZ=Europe/Warsaw npm run test -- tests/unit/workspace.test.ts tests/components/workspace.test.tsx)
+(cd frontend && TZ=America/Los_Angeles npm run test -- tests/unit/workspace.test.ts tests/components/workspace.test.tsx)
 python3 scripts/check_tracked_files.py
 python3 -m unittest discover -s scripts/tests -v
 (cd backend && uv run --locked --extra dev --python 3.13 pytest -q --cov=app --cov-branch --cov-fail-under=80)
-(cd frontend && npm ci && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npx playwright install chromium && npm run test:e2e && npm run test:mutation)
+(cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npx playwright install chromium && npm run test:e2e && npm run test:mutation)
 git status --short
 ```
 

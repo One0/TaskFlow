@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { filterTasks, type TaskFilters } from "@/lib/task-selectors";
 import { getTaskStatistics } from "@/lib/task-statistics";
 import { TaskSummary } from "./dashboard/task-summary";
@@ -7,6 +7,12 @@ import { TaskEditor } from "./dashboard/task-editor";
 import { TaskFilterBar } from "./dashboard/task-filters";
 import { TaskList } from "./dashboard/task-list";
 import { useTaskWorkspace } from "./dashboard/use-task-workspace";
+
+import { WorkspaceNav } from "./dashboard/workspace-nav";
+import { useLocalDay } from "./dashboard/use-local-day";
+import { groupTasks, type View } from "@/lib/workspace";
+
+const defaults: TaskFilters = { search: "", status: "all", priority: "all" };
 
 export default function Dashboard() {
   const {
@@ -24,57 +30,64 @@ export default function Dashboard() {
     toggle,
     remove,
   } = useTaskWorkspace();
-  const [filters, setFilters] = useState<TaskFilters>({
-    search: "",
-    status: "all",
-    priority: "all",
-  });
-  const visible = filterTasks(tasks, filters);
+  const [filters, setFilters] = useState<TaskFilters>(defaults);
+  const [view, setView] = useState<View>("Overview");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const today = useLocalDay();
+  const groups = groupTasks(tasks, today);
+  const visible = filterTasks(groups[view], filters);
   const locked = busy || editor !== null;
+  const overview = view === "Overview";
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-8">
-      <header className="flex items-center justify-between border-b border-slate-800 py-5">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-10 place-items-center rounded-xl bg-indigo-400 text-xl font-black text-slate-950"
-          >
-            ✓
-          </span>
-          <div>
-            <p className="text-lg font-bold tracking-tight">
-              TaskFlow<span className="text-indigo-300">.</span>
-            </p>
-            <p className="text-xs text-slate-400">PERSONAL WORKSPACE</p>
-          </div>
-        </div>
-        <span className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">
-          v0.1.1
+    <div className="workspace">
+      <header className="workspace-header">
+        <span className="text-sm text-slate-400">
+          Workspace / <strong className="text-slate-100">{view}</strong>
         </span>
+        <button
+          className="action"
+          disabled={loading || locked}
+          onClick={() => openEditor()}
+        >
+          + New task
+        </button>
       </header>
-      <main className="pt-9">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-xs font-semibold tracking-widest text-indigo-300">
-              YOUR OVERVIEW
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Make progress visible.
-            </h1>
-            <p className="mt-2 text-slate-400">
+      <WorkspaceNav
+        groups={groups}
+        view={view}
+        priority={filters.priority}
+        loading={loading}
+        onView={(next) => {
+          setView(next);
+          setFilters(defaults);
+          heading.current?.focus();
+        }}
+        onPriority={(priority) => {
+          setFilters({ ...filters, priority });
+          heading.current?.focus();
+        }}
+      />
+      <main className="workspace-main">
+        <div className={overview ? "aurora-banner" : "mb-6"}>
+          <h1
+            className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            ref={heading}
+            tabIndex={-1}
+          >
+            {overview ? "Make progress visible." : view}
+          </h1>
+          {overview && (
+            <p className="mt-2 text-slate-200">
               Organize your work. Focus on what matters.
             </p>
-          </div>
-          <button
-            className="action"
-            disabled={loading || locked}
-            onClick={() => openEditor()}
-          >
-            + New task
-          </button>
+          )}
         </div>
-
-        <TaskSummary statistics={getTaskStatistics(tasks)} loading={loading} />
+        {overview && (
+          <TaskSummary
+            statistics={getTaskStatistics(tasks)}
+            loading={loading}
+          />
+        )}
         {error && (
           <div
             role="alert"
@@ -127,7 +140,7 @@ export default function Dashboard() {
           />
         </section>
       </main>
-      <footer className="mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">
+      <footer className="workspace-footer mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">
         TaskFlow · Open source · Built for focused work.
       </footer>
     </div>
