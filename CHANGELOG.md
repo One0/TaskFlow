@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Compare open tasks before and after a seven-day plan in Overdue Review.
+  Apply dates explicitly, inspect each result, retry unconfirmed changes
+  and undo confirmed writes from the latest plan in the current page.
+
 - Suggest dates in Overdue Review for the next seven calendar days.
   Set a daily limit, optionally skip weekends and adjust individual rows.
   Preserve manual dates and show which tasks have no available slot.

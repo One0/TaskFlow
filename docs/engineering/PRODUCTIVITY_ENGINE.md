@@ -320,8 +320,40 @@ An expired manual date must be corrected before opening another preview.
 
 No network calls, external models, browser persistence or schema changes
 are introduced. Discarding the review loses its settings and dates.
-Use the existing single-task action for immediate writes. PROD-004E
-will handle comparing daily capacity, applying the plan and undoing writes.
+Use the existing single-task action for immediate writes.
+
+## PROD-004E — Capacity Planning & Undo
+
+Preview compares open task counts for today and the next six local calendar
+days. It includes tasks hidden by filters and substitutes draft dates by ID.
+The daily limit guides suggestions. Manual dates can exceed it. The preview
+flags excess load and counts changes beyond the visible window separately.
+After a day change, return to the draft to generate a fresh preview.
+
+Only **Apply plan** starts writes. The workspace disables competing actions
+and processes rows sequentially using the existing GET and PUT endpoints.
+Each GET checks identity. An already matching date needs no write. Otherwise
+the original date, timestamps and editable fields must still match. This
+also catches changes within one timestamp tick. PUT carries the current
+editable fields with the selected date. A confirmed result requires the
+expected identity, fields, date and an update timestamp.
+
+Each row succeeds independently. An observed conflict preserves the newer
+record. A failed request or unexpected response remains unconfirmed.
+Retry re-reads only unconfirmed rows, retaining earlier results. Expired
+forward targets require a new review. A matching date after response loss
+cannot establish who wrote it, so it remains outside Undo.
+
+Undo asks for confirmation and restores only confirmed rows using their
+post-write snapshots and original dates. It runs the same checks, can
+restore overdue dates and supports retry after interruption. Undo replaces
+the forward report. Results live in memory until dismissed, replaced by
+another plan or lost on page reload. No background queue stores task data.
+
+These operations are best effort. A concurrent change between GET and PUT
+can still be overwritten. Atomic conflict prevention requires server-side
+conditional writes. There is no batch transaction or automatic rollback.
+Refresh after interruption to reconcile with the server.
 
 ## Delivery sequence and acceptance checks
 

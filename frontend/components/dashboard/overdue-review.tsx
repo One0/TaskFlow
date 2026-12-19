@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { CapacityWeek } from "./capacity-week";
+import type { DateChange } from "@/lib/date-plan";
 import { SuggestionControls } from "./suggestion-controls";
 import { suggestDates } from "@/lib/suggestions";
 import { reviewPlan } from "@/lib/overdue-review";
@@ -11,9 +13,18 @@ type Props = {
   overdue: readonly Task[];
   today: string;
   close: () => void;
+  apply: (changes: DateChange[]) => void;
+  replacesReport: boolean;
 };
 
-export function OverdueReview({ tasks, overdue, today, close }: Props) {
+export function OverdueReview({
+  tasks,
+  overdue,
+  today,
+  close,
+  apply,
+  replacesReport,
+}: Props) {
   const modal = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [manual, setManual] = useState(new Map<number, string>());
@@ -25,7 +36,8 @@ export function OverdueReview({ tasks, overdue, today, close }: Props) {
     : null;
   const draft = new Map(manual);
   suggestions?.dates.forEach((date, id) => draft.set(id, date));
-  const [preview, setPreview] = useState(false);
+  const [previewDay, setPreviewDay] = useState<string | null>(null);
+  const preview = previewDay !== null;
   const { rows, changes, expired } = reviewPlan(overdue, draft, today);
   const invalid = expired || changes.some(({ date }) => date.length !== 10);
   const shortcuts = [
@@ -88,7 +100,7 @@ export function OverdueReview({ tasks, overdue, today, close }: Props) {
       aria-describedby="review-hint"
       onCancel={(event) => {
         event.preventDefault();
-        if (preview) setPreview(false);
+        if (preview) setPreviewDay(null);
         else dismiss();
       }}
       className="panel m-auto w-[min(42rem,95vw)] max-h-[94dvh] overflow-y-auto p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/75 backdrop:backdrop-blur-sm"
@@ -97,12 +109,12 @@ export function OverdueReview({ tasks, overdue, today, close }: Props) {
         className="flex max-h-[92dvh] flex-col"
         onSubmit={(event) => {
           event.preventDefault();
-          setPreview(true);
+          if (!preview) setPreviewDay(today);
         }}
       >
         <header className="border-b border-slate-700 px-4 py-4 sm:px-6">
           <p className="mb-1 text-xs font-semibold tracking-widest text-teal-300">
-            LOCAL DRAFT
+            DATE PLANNER
           </p>
           <h2
             id="review-title"
@@ -114,7 +126,7 @@ export function OverdueReview({ tasks, overdue, today, close }: Props) {
           </h2>
           <p id="review-hint" className="mt-1 text-sm text-slate-300">
             {preview
-              ? "Preview only. No dates have been saved."
+              ? "Review the dates. Apply saves each task separately."
               : "All overdue tasks, oldest first. Pick dates to preview without saving."}
           </p>
           <p role="status" className="mt-2 text-sm text-teal-200">
@@ -133,24 +145,39 @@ export function OverdueReview({ tasks, overdue, today, close }: Props) {
           )}
         </header>
         {preview ? (
-          <ol
-            key="preview"
-            className="min-h-24 divide-y divide-slate-700 overflow-y-auto px-4 sm:px-6"
-          >
-            {changes.map(({ task, date }) => (
-              <li className="py-4" key={task.id}>
-                <p className="break-words font-semibold">{task.title}</p>
-                {source(task.id)}
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm tabular-nums">
-                  <span className="text-rose-200">From {task.due_date}</span>
-                  <span aria-hidden="true">→</span>
-                  <span className="rounded-lg bg-teal-400/10 px-2 py-1 text-teal-200">
-                    To {date}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div key="preview" className="min-h-24 overflow-y-auto px-4 sm:px-6">
+            <CapacityWeek
+              tasks={tasks}
+              changes={changes}
+              today={today}
+              limit={limit}
+            />
+            {previewDay !== today && (
+              <p role="alert" className="text-amber-200">
+                Day changed. Edit and preview again.
+              </p>
+            )}
+            {replacesReport && (
+              <p className="text-amber-200">
+                Applying replaces the previous results and Undo.
+              </p>
+            )}
+            <ol className="divide-y divide-slate-700">
+              {changes.map(({ task, date }) => (
+                <li className="py-4" key={task.id}>
+                  <p className="break-words font-semibold">{task.title}</p>
+                  {source(task.id)}
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm tabular-nums">
+                    <span className="text-rose-200">From {task.due_date}</span>
+                    <span aria-hidden="true">→</span>
+                    <span className="rounded-lg bg-teal-400/10 px-2 py-1 text-teal-200">
+                      To {date}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         ) : (
           <div key="edit" className="min-h-24 overflow-y-auto px-4 sm:px-6">
             <SuggestionControls
@@ -225,23 +252,35 @@ export function OverdueReview({ tasks, overdue, today, close }: Props) {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700 px-4 py-3 sm:px-6">
-          <button
-            className="secondary min-h-11 px-2"
-            type="button"
-            onClick={dismiss}
-          >
-            {changes.length ? "Discard draft" : "Cancel"}
-          </button>
+          {!preview && (
+            <button
+              className="secondary min-h-11 px-2"
+              type="button"
+              onClick={dismiss}
+            >
+              {changes.length ? "Discard draft" : "Cancel"}
+            </button>
+          )}
           {/* Keep the edit click from submitting the newly rendered form action. */}
           {preview ? (
-            <button
-              key="edit-draft"
-              type="button"
-              className="action min-h-11 px-3"
-              onClick={() => setPreview(false)}
-            >
-              Edit draft
-            </button>
+            <>
+              <button
+                key="edit-draft"
+                type="button"
+                className="secondary min-h-11 px-3"
+                onClick={() => setPreviewDay(null)}
+              >
+                Edit draft
+              </button>
+              <button
+                type="button"
+                className="action min-h-11 px-3"
+                disabled={invalid || previewDay !== today || !changes.length}
+                onClick={() => apply(changes)}
+              >
+                Apply plan
+              </button>
+            </>
           ) : (
             <button
               key="preview-plan"

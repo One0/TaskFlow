@@ -1,3 +1,5 @@
+import { runPlan, undoChanges, type DateChange } from "@/lib/date-plan";
+import type { Report } from "./plan-report";
 import { rescheduleTask } from "@/lib/reschedule";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -18,6 +20,36 @@ export function useTaskWorkspace() {
   const [notice, setNotice] = useState("");
   const [editor, setEditor] = useState<TaskInput | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
+
+  const [report, setReport] = useState<Report | null>(null);
+  const [planning, setPlanning] = useState(false);
+  async function execute(
+    changes: DateChange[],
+    undoing: boolean,
+    previous?: Report,
+  ) {
+    setPlanning(true);
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      const results = await runPlan(changes);
+      const updated = new Map(results.map((row) => [row.task.id, row]));
+      setTasks((old) =>
+        old.map((task) => {
+          const row = updated.get(task.id);
+          return row && row.state !== "unconfirmed" ? row.current : task;
+        }),
+      );
+      const rows = previous
+        ? previous.rows.map((row) => updated.get(row.task.id) ?? row)
+        : results;
+      setReport({ rows, undoing });
+    } finally {
+      setBusy(false);
+      setPlanning(false);
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -139,6 +171,17 @@ export function useTaskWorkspace() {
     openEditor,
     save,
     reschedule,
+    planning,
+    report,
+    setReport,
+    applyPlan: (changes: DateChange[]) => execute(changes, false),
+    undoPlan: (last: Report) => execute(undoChanges(last.rows), true),
+    retryPlan: (last: Report) =>
+      execute(
+        last.rows.filter((row) => row.state === "unconfirmed"),
+        last.undoing,
+        last,
+      ),
     toggle,
     remove,
   };

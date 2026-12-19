@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Task } from "@/lib/tasks";
+import { PlanReport } from "./dashboard/plan-report";
 import { OverdueReview } from "./dashboard/overdue-review";
 import { RescheduleDialog } from "./dashboard/reschedule-dialog";
 import { filterTasks, type TaskFilters } from "@/lib/task-selectors";
@@ -34,6 +35,12 @@ export default function Dashboard() {
     openEditor,
     save,
     reschedule,
+    planning,
+    report,
+    setReport,
+    applyPlan,
+    undoPlan,
+    retryPlan,
     toggle,
     remove,
   } = useTaskWorkspace();
@@ -133,6 +140,38 @@ export default function Dashboard() {
           </p>
         )}
 
+        {planning ? (
+          <p className="panel mt-5 p-4 text-teal-200" role="status">
+            Checking and updating dates… Keep this page open.
+          </p>
+        ) : (
+          report && (
+            <PlanReport
+              report={report}
+              disabled={loading || locked}
+              today={today}
+              retry={() => void retryPlan(report)}
+              undo={() => {
+                if (
+                  window.confirm(
+                    "Restore the previous dates of confirmed updates? This replaces the current report and retry list.",
+                  )
+                )
+                  void undoPlan(report);
+              }}
+              dismiss={() => {
+                if (
+                  window.confirm(
+                    "Dismiss these results and clear Undo and retry options?",
+                  )
+                ) {
+                  setReport(null);
+                  heading.current?.focus();
+                }
+              }}
+            />
+          )
+        )}
         {editor && (
           <TaskEditor
             editor={editor}
@@ -234,6 +273,13 @@ export default function Dashboard() {
         </section>
         {reviewing && (
           <OverdueReview
+            replacesReport={report !== null}
+            apply={(changes) => {
+              trigger.current = null;
+              setReviewing(false);
+              heading.current?.focus();
+              void applyPlan(changes);
+            }}
             tasks={tasks}
             overdue={groups.Overdue}
             today={today}
