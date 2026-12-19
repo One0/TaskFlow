@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { filterTasks, type TaskFilters } from "@/lib/task-selectors";
 import { getTaskStatistics } from "@/lib/task-statistics";
 import { sortTasks, type TaskOrder } from "@/lib/task-sort";
+import { DueNowToggle } from "./dashboard/due-now-toggle";
 import { TaskSort } from "./dashboard/task-sort";
 import { TaskSummary } from "./dashboard/task-summary";
 import { TaskEditor } from "./dashboard/task-editor";
@@ -12,7 +13,7 @@ import { useTaskWorkspace } from "./dashboard/use-task-workspace";
 
 import { WorkspaceNav } from "./dashboard/workspace-nav";
 import { useLocalDay } from "./dashboard/use-local-day";
-import { groupTasks, type View } from "@/lib/workspace";
+import { dueNowTasks, groupTasks, type View } from "@/lib/workspace";
 
 const defaults: TaskFilters = { search: "", status: "all", priority: "all" };
 
@@ -38,14 +39,17 @@ export default function Dashboard() {
   const today = useLocalDay();
   const groups = groupTasks(tasks, today);
   const [order, setOrder] = useState<TaskOrder>("default");
-  const visible = sortTasks(filterTasks(groups[view], filters), order);
+  const [dueNow, setDueNow] = useState(false);
+  const scope = dueNow ? dueNowTasks(tasks, today) : groups[view];
+  const visible = sortTasks(filterTasks(scope, filters), order);
+  const title = dueNow ? "Due Now" : view;
   const locked = busy || editor !== null;
-  const overview = view === "Overview";
+  const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
       <header className="workspace-header">
         <span className="text-sm text-slate-400">
-          Workspace / <strong className="text-slate-100">{view}</strong>
+          Workspace / <strong className="text-slate-100">{title}</strong>
         </span>
         <button
           className="action"
@@ -57,10 +61,12 @@ export default function Dashboard() {
       </header>
       <WorkspaceNav
         groups={groups}
-        view={view}
+        view={dueNow ? null : view}
+        scope={scope}
         priority={filters.priority}
         loading={loading}
         onView={(next) => {
+          setDueNow(false);
           setView(next);
           setFilters(defaults);
           heading.current?.focus();
@@ -77,8 +83,13 @@ export default function Dashboard() {
             ref={heading}
             tabIndex={-1}
           >
-            {overview ? "Make progress visible." : view}
+            {overview ? "Make progress visible." : title}
           </h1>
+          {dueNow && (
+            <p className="mt-2 text-sm text-slate-300">
+              Open tasks due today or earlier · {today}
+            </p>
+          )}
           {overview && (
             <p className="mt-2 text-slate-200">
               Organize your work. Focus on what matters.
@@ -116,12 +127,19 @@ export default function Dashboard() {
         )}
         <section className="mt-8" aria-labelledby="tasks-heading">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="tasks-heading" className="text-xl font-semibold">
-              Your tasks{" "}
-              <span className="ml-1 text-sm font-normal text-slate-400">
-                {visible.length}
-              </span>
-            </h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 id="tasks-heading" className="text-xl font-semibold">
+                Your tasks{" "}
+                <span className="ml-1 text-sm font-normal text-slate-400">
+                  {visible.length}
+                </span>
+              </h2>
+              <DueNowToggle
+                active={dueNow}
+                disabled={loading || locked}
+                onChange={setDueNow}
+              />
+            </div>
             <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
               <TaskSort order={order} onChange={setOrder} />
               <button
@@ -135,16 +153,49 @@ export default function Dashboard() {
           </div>
 
           <TaskFilterBar filters={filters} onChange={setFilters} />
-          <TaskList
-            today={today}
-            visible={visible}
-            total={tasks.length}
-            loading={loading}
-            disabled={locked}
-            openEditor={openEditor}
-            toggle={toggle}
-            remove={remove}
-          />
+          {dueNow && !loading && visible.length === 0 ? (
+            <div className="panel p-8 text-center">
+              {scope.length > 0 ? (
+                <>
+                  <p className="font-semibold">No matching tasks</p>
+                  <button
+                    className="secondary mt-3"
+                    onClick={() => setFilters(defaults)}
+                  >
+                    Clear filters
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold">
+                    {error
+                      ? "Unable to confirm deadlines"
+                      : "Nothing due right now"}
+                  </p>
+                  <button
+                    className="secondary mt-3"
+                    onClick={() => {
+                      setDueNow(false);
+                      heading.current?.focus();
+                    }}
+                  >
+                    Back to {view}
+                  </button>
+                </>
+              )}
+            </div>
+          ) : (
+            <TaskList
+              today={today}
+              visible={visible}
+              total={tasks.length}
+              loading={loading}
+              disabled={locked}
+              openEditor={openEditor}
+              toggle={toggle}
+              remove={remove}
+            />
+          )}
         </section>
       </main>
       <footer className="workspace-footer mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">

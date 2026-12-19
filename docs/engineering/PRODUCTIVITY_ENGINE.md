@@ -179,6 +179,45 @@ unchanged. The current API supports individual PUT requests. A batch cannot
 promise atomicity. Track successes, failures and conflicts separately.
 Refresh before retrying or undoing an edit and avoid overwriting newer work.
 
+## PROD-004A — Due Now
+
+PR #14 base `947decbf12e9d667839c06bffab96fcde86a4ecd`. Due Now is a
+temporary scope available from every destination. Today deliberately
+includes completed items. Concatenating Today and Overdue would include
+closed tasks and change default order. Instead, select once from the full
+collection using the existing deadline classifier and local-day hook.
+
+| Frontend module | Role |
+| --- | --- |
+| lib/workspace.ts | Select open tasks due on or before the local day in source order |
+| components/dashboard.tsx | Remember the previous view, filter and sort the current scope, distinguish empty and failed states |
+| components/dashboard/due-now-toggle.tsx | Expose a pressed button, session shortcut opt-out and scoped keyboard handling |
+| components/dashboard/workspace-nav.tsx | Count priorities within the scope and keep destination counts global |
+
+Click Due Now or press F to enter or leave. Toggle off to return to the
+previous view with the current filters and sort. Explicit navigation
+leaves Due Now and follows the original filter reset behavior. The list
+count is the number of visible results. Clear filters restores all
+eligible rows. An empty scope offers a return action. A load error must
+not imply the user has cleared all deadlines.
+
+The F shortcut can be disabled while the scope is active. The preference
+lasts until reload, including after leaving Due Now. Ignore modified or
+repeated keys, IME composition, consumed events, typing and dialog controls.
+Do not listen during loading, writes or an open editor. Remove the listener
+on unmount. No task data, keystrokes or preferences are persisted by this
+feature. Toggling issues no request. Existing API operations remain the
+only source of confirmed task changes.
+
+### Regression checks
+
+- tests/unit/due-now.test.ts checks order, all statuses, missing dates,
+  the leap-day boundary and consistency with Today and Overdue.
+- tests/components/due-now.test.tsx covers shortcuts, opting out,
+  navigation, filters, sorting, refresh, tab resume and write failures.
+- tests/e2e/due-now.spec.ts exercises a 320 px viewport and Los Angeles
+  midnight, then reschedules and completes tasks through the API.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each

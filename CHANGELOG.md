@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Toggle Due Now from any workspace view to focus on open tasks due today
+  or earlier. Preserve filters, sorting and the previous destination.
+- Add an optional F shortcut, separate empty states and regression tests
+  for local midnight, keyboard handling and confirmed task changes.
+
 - Show local calendar deadlines with icons, text and exact dates. Open
   overdue tasks show the number of days late. Completing a task clears
   the warning and preserves its due date.

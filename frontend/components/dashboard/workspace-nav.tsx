@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { priorities, priorityLabels } from "@/lib/tasks";
+import { priorities, priorityLabels, type Task } from "@/lib/tasks";
 import { views, type View, type groupTasks } from "@/lib/workspace";
 import type { TaskFilters } from "@/lib/task-selectors";
 
@@ -31,7 +31,8 @@ function Icon({ path }: { path: string }) {
 
 type Props = {
   groups: ReturnType<typeof groupTasks>;
-  view: View;
+  view: View | null;
+  scope: readonly Task[];
   priority: TaskFilters["priority"];
   loading: boolean;
   onView: (view: View) => void;
@@ -40,6 +41,7 @@ type Props = {
 
 export function WorkspaceNav({
   groups,
+  scope,
   view,
   priority,
   loading,
@@ -115,7 +117,7 @@ export function WorkspaceNav({
               <span>
                 {loading
                   ? "—"
-                  : groups[view].filter((t) => t.priority === level).length}
+                  : scope.filter((t) => t.priority === level).length}
               </span>
             </button>
           ))}

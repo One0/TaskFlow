@@ -29,3 +29,12 @@ export function groupTasks(tasks: readonly Task[], today: string) {
   };
   return groups;
 }
+
+// Due Now is a temporary scope over the entire collection. Filtering once
+// preserves the source order even when today's and older tasks interleave.
+export function dueNowTasks(tasks: readonly Task[], today: string) {
+  return tasks.filter((task) => {
+    const kind = deadlineKind(task, today);
+    return kind === "overdue" || kind === "today";
+  });
+}
