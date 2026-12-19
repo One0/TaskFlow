@@ -43,6 +43,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Split the dashboard into a workspace hook and controlled views. Apply the
+  95% per-file dashboard thresholds to every extracted module. See the
+  [Mission 012 plan](docs/engineering/PRODUCTIVITY_ENGINE.md).
+
 - Aligned supported Node.js versions with the frontend
   testing dependencies and jsdom engine requirements.
 - Updated frontend testing documentation and prerequisites.

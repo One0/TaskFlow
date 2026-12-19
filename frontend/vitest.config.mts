@@ -62,7 +62,7 @@ export default defineConfig({
           functions: 90,
           lines: 90,
         },
-        "components/dashboard.tsx": {
+        "components/dashboard{.tsx,/**/*.{ts,tsx}}": {
           perFile: true,
           statements: 95,
           branches: 95,
