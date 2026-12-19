@@ -117,3 +117,85 @@ it("keeps markup-like titles inert in both review and preview", async () => {
   expect(ui.queryByRole("img")).toBeNull();
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it("reflows suggestions around hidden open work, manual dates and explicit skips", async () => {
+  const { user, ui, button } = await setup();
+  const first = ui.getByLabelText("New date for First");
+  const second = ui.getByLabelText("New date for Second");
+  const third = ui.getByLabelText("New date for Third");
+  const group = within(ui.getByRole("group", { name: "First" }));
+  expect(ui.getByLabelText("Daily limit")).toHaveValue("3");
+  expect(ui.getByLabelText("Skip weekends")).not.toBeChecked();
+  fireEvent.change(first, { target: { value: "2027-01-03" } });
+  await user.selectOptions(ui.getByLabelText("Daily limit"), "1");
+  await user.click(ui.getByLabelText("Skip weekends"));
+  await user.click(button("Suggest dates"));
+  expect(first).toHaveValue("2027-01-03");
+  expect(second).toHaveValue("2027-01-04");
+  expect(third).toHaveValue("2027-01-05");
+  await user.click(ui.getByLabelText("Skip weekends"));
+  expect(second).toHaveValue("2027-01-02");
+  expect(third).toHaveValue("2027-01-04");
+  await user.click(group.getByText("Reset"));
+  expect(first).toHaveValue("");
+  expect(ui.getByText("Skipped")).toBeVisible();
+  expect(third).toHaveValue("2027-01-03");
+  await user.click(group.getByText("Use suggestion"));
+  expect(first).toHaveValue("2027-01-03");
+  await user.click(group.getByText("Tomorrow"));
+  expect(first).toHaveValue("2027-01-01");
+  await user.click(button("Preview plan"));
+  expect(ui.getByText("Manual date")).toBeVisible();
+  expect(ui.getAllByText(/Suggested ·/)).toHaveLength(2);
+  await user.click(button("Edit draft"));
+  await user.click(button("Clear suggestions"));
+  expect(ui.getByLabelText("New date for First")).toHaveValue("2027-01-01");
+  expect(ui.getByLabelText("New date for Second")).toHaveValue("");
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+it("reports overflow and leaves unscheduled tasks outside the preview", async () => {
+  const user = userEvent.setup();
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json(
+      Array.from({ length: 6 }, (_, i) =>
+        task({ id: i + 1, title: "Row " + i, due_date: "2026-10-01" }),
+      ),
+    ),
+  );
+  render(<Dashboard />);
+  await user.click(
+    await screen.findByRole("button", { name: "Review overdue · 6" }),
+  );
+  const ui = within(screen.getByRole("dialog"));
+  await user.selectOptions(ui.getByLabelText("Daily limit"), "1");
+  await user.click(ui.getByLabelText("Skip weekends"));
+  await user.click(ui.getByText("Suggest dates"));
+  expect(ui.getByRole("status")).toHaveTextContent(
+    "5 suggested · 1 without a free slot",
+  );
+  expect(ui.getByText(/No space in 7 days/)).toBeVisible();
+  expect(ui.getByLabelText("New date for Row 5")).toHaveValue("");
+  await user.click(ui.getByText("Preview plan"));
+  expect(ui.queryByText("Row 5")).toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+it("rolls automatic dates forward at midnight and flags an expired manual override", async () => {
+  const { ui, user, button } = await setup();
+  await user.click(button("Suggest dates"));
+  const first = ui.getByLabelText("New date for First");
+  const second = ui.getByLabelText("New date for Second");
+  expect(second).toHaveValue("2026-12-31");
+  await user.click(
+    within(ui.getByRole("group", { name: "First" })).getByText("Today"),
+  );
+  vi.setSystemTime(new Date(2027, 0, 1, 1));
+  act(() => window.dispatchEvent(new Event("focus")));
+  expect(first).toHaveValue("2026-12-31");
+  expect(second).toHaveValue("2027-01-01");
+  expect(first).toHaveAttribute("aria-invalid", "true");
+  expect(button("Preview plan")).toBeDisabled();
+  await user.click(button("Use suggestion"));
+  expect(button("Preview plan")).toBeEnabled();
+  expect(ui.getAllByRole("listitem")).toHaveLength(4);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

@@ -280,6 +280,49 @@ Run the overdue-review unit, component and browser tests. Verify ordering,
 scope, midnight, per-row reset, preview navigation and focus. Assert both
 zero write requests and identical API records before and after review.
 
+## PROD-004D — Smart Suggestions
+
+Select Suggest dates inside Overdue Review to fill the local draft.
+The daily limit defaults to three open tasks and can be set from one
+to nine. Weekends are included until Skip weekends is selected.
+The seven-day window starts on the workspace's local day. Skipping a
+weekend does not extend the window. The count measures tasks, not hours.
+
+| Location under frontend | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Supply the entire loaded workspace alongside the overdue group |
+| lib/suggestions.ts | Derive dates and overflow from tasks, manual entries, local day and settings |
+| components/dashboard/suggestion-controls.tsx | Expose the limit, weekend option and activation button |
+| components/dashboard/overdue-review.tsx | Keep overrides separate from generated dates and explain each row |
+| tests/unit/suggestions.test.ts | Verify ordering, date boundaries, capacity, overflow and input safety |
+| tests/components/overdue-review.test.tsx and tests/e2e/overdue-review.spec.ts | Cover live edits, keyboard access, preview and zero writes |
+
+### Allocation rules
+
+1. Count existing open work from every view and filter. Reserve manual
+   destinations first, including dates on weekends and days already full.
+   Ignore completed tasks and rows without a destination.
+2. Sort remaining overdue tasks by descending priority, then ascending
+   original date and numeric ID. Stable priority grouping preserves the
+   existing deterministic earliest-date order. Keep the display oldest first.
+3. Walk seven civil dates in order using calendar arithmetic. Read the
+   weekday on the UTC scale of each ISO day to avoid local offset drift.
+   Assign the next candidate only while the day has spare capacity.
+4. Mark overflow unchanged. A manual date can exceed the target. Automatic
+   suggestions never add to an already full day.
+
+The draft map distinguishes a manual date, an explicit skip (empty string)
+and an automatic candidate (absent key). Reset skips a row in automatic
+mode. Use suggestion releases that override. Clear suggestions removes
+generated dates and skips but retains manual dates. Changes to settings,
+manual choices and local midnight recalculate the automatic entries.
+An expired manual date must be corrected before opening another preview.
+
+No network calls, external models, browser persistence or schema changes
+are introduced. Discarding the review loses its settings and dates.
+Use the existing single-task action for immediate writes. PROD-004E
+will handle comparing daily capacity, applying the plan and undoing writes.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each

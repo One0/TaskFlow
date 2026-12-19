@@ -1,15 +1,30 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { SuggestionControls } from "./suggestion-controls";
+import { suggestDates } from "@/lib/suggestions";
 import { reviewPlan } from "@/lib/overdue-review";
 import { shiftDay } from "@/lib/reschedule";
 import { deadlineLabel } from "@/lib/deadline";
 import type { Task } from "@/lib/tasks";
 
-type Props = { overdue: readonly Task[]; today: string; close: () => void };
+type Props = {
+  tasks: readonly Task[];
+  overdue: readonly Task[];
+  today: string;
+  close: () => void;
+};
 
-export function OverdueReview({ overdue, today, close }: Props) {
+export function OverdueReview({ tasks, overdue, today, close }: Props) {
   const modal = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const [draft, setDraft] = useState(new Map<number, string>());
+  const [manual, setManual] = useState(new Map<number, string>());
+  const [active, setActive] = useState(false);
+  const [limit, setLimit] = useState(3);
+  const [skipWeekends, setSkipWeekends] = useState(false);
+  const suggestions = active
+    ? suggestDates(tasks, manual, today, limit, skipWeekends)
+    : null;
+  const draft = new Map(manual);
+  suggestions?.dates.forEach((date, id) => draft.set(id, date));
   const [preview, setPreview] = useState(false);
   const { rows, changes, expired } = reviewPlan(overdue, draft, today);
   const invalid = expired || changes.some(({ date }) => date.length !== 10);
@@ -25,17 +40,41 @@ export function OverdueReview({ overdue, today, close }: Props) {
   useLayoutEffect(() => {
     title.current!.focus();
   }, [preview]);
-  function choose(id: number, date: string) {
-    setDraft((previous) => {
+  function choose(id: number, date: string | null) {
+    setManual((previous) => {
       const next = new Map(previous);
-      if (date) next.set(id, date);
+      if (date !== null && (date || active)) next.set(id, date);
       else next.delete(id);
       return next;
     });
   }
+  function toggleSuggestions() {
+    if (active) setManual(new Map([...manual].filter(([, date]) => date)));
+    setActive(!active);
+  }
+  function source(id: number) {
+    if (!suggestions) return null;
+    if (suggestions.dates.has(id))
+      return (
+        <p className="mt-1 text-xs text-teal-200">
+          Suggested · first available day
+        </p>
+      );
+    if (!manual.has(id))
+      return (
+        <p className="mt-1 text-xs text-amber-200">
+          No space in 7 days · unchanged
+        </p>
+      );
+    return (
+      <p className="mt-1 text-xs text-slate-300">
+        {manual.get(id) ? "Manual date" : "Skipped"}
+      </p>
+    );
+  }
   function dismiss() {
     if (
-      !draft.size ||
+      !changes.length ||
       window.confirm(
         "Discard your draft dates? Your tasks will stay unchanged.",
       )
@@ -80,6 +119,12 @@ export function OverdueReview({ overdue, today, close }: Props) {
           </p>
           <p role="status" className="mt-2 text-sm text-teal-200">
             {changes.length} planned · {rows.length - changes.length} unchanged
+            {suggestions && (
+              <span className="block text-xs text-slate-300">
+                {suggestions.dates.size} suggested · {suggestions.overflow}{" "}
+                without a free slot
+              </span>
+            )}
           </p>
           {invalid && (
             <p role="alert" className="mt-2 text-sm text-rose-200">
@@ -95,6 +140,7 @@ export function OverdueReview({ overdue, today, close }: Props) {
             {changes.map(({ task, date }) => (
               <li className="py-4" key={task.id}>
                 <p className="break-words font-semibold">{task.title}</p>
+                {source(task.id)}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm tabular-nums">
                   <span className="text-rose-200">From {task.due_date}</span>
                   <span aria-hidden="true">→</span>
@@ -106,60 +152,77 @@ export function OverdueReview({ overdue, today, close }: Props) {
             ))}
           </ol>
         ) : (
-          <ol
-            key="edit"
-            className="min-h-24 divide-y divide-slate-700 overflow-y-auto px-4 sm:px-6"
-          >
-            {rows.map((task) => {
-              const value = draft.get(task.id) ?? "";
-              return (
-                <li key={task.id} className="py-4">
-                  <p className="break-words font-semibold">{task.title}</p>
-                  <p className="mt-1 text-sm text-rose-200">
-                    {task.due_date} · {deadlineLabel(task, today).label} ·{" "}
-                    {task.priority} priority
-                  </p>
-                  <div
-                    role="group"
-                    aria-label={task.title}
-                    className="mt-3 flex flex-wrap items-center gap-2"
-                  >
-                    <input
-                      aria-label={`New date for ${task.title}`}
-                      type="date"
-                      min={today}
-                      max="9999-12-31"
-                      className="field min-h-11 w-full min-w-0 sm:w-44"
-                      value={value}
-                      onChange={(e) => choose(task.id, e.currentTarget.value)}
-                      aria-invalid={Boolean(
-                        value && (value < today || value.length !== 10),
-                      )}
-                    />
-                    {shortcuts.map(([label, date]) => (
+          <div key="edit" className="min-h-24 overflow-y-auto px-4 sm:px-6">
+            <SuggestionControls
+              active={active}
+              limit={limit}
+              skipWeekends={skipWeekends}
+              onLimit={setLimit}
+              onWeekends={setSkipWeekends}
+              toggle={toggleSuggestions}
+            />
+            <ol className="divide-y divide-slate-700">
+              {rows.map((task) => {
+                const value = draft.get(task.id) ?? "";
+                return (
+                  <li key={task.id} className="py-4">
+                    <p className="break-words font-semibold">{task.title}</p>
+                    {source(task.id)}
+                    <p className="mt-1 text-sm text-rose-200">
+                      {task.due_date} · {deadlineLabel(task, today).label} ·{" "}
+                      {task.priority} priority
+                    </p>
+                    <div
+                      role="group"
+                      aria-label={task.title}
+                      className="mt-3 flex flex-wrap items-center gap-2"
+                    >
+                      <input
+                        aria-label={`New date for ${task.title}`}
+                        type="date"
+                        min={today}
+                        max="9999-12-31"
+                        className="field min-h-11 w-full min-w-0 sm:w-44"
+                        value={value}
+                        onChange={(e) => choose(task.id, e.currentTarget.value)}
+                        aria-invalid={Boolean(
+                          value && (value < today || value.length !== 10),
+                        )}
+                      />
+                      {shortcuts.map(([label, date]) => (
+                        <button
+                          type="button"
+                          key={label}
+                          aria-pressed={value === date}
+                          className="min-h-11 rounded-lg border border-slate-700 px-2 text-sm hover:border-teal-400 aria-pressed:border-teal-300 aria-pressed:bg-teal-400/10 aria-pressed:text-teal-200"
+                          onClick={() => choose(task.id, date)}
+                        >
+                          {label}
+                        </button>
+                      ))}
                       <button
                         type="button"
-                        key={label}
-                        aria-pressed={value === date}
-                        className="min-h-11 rounded-lg border border-slate-700 px-2 text-sm hover:border-teal-400 aria-pressed:border-teal-300 aria-pressed:bg-teal-400/10 aria-pressed:text-teal-200"
-                        onClick={() => choose(task.id, date)}
+                        disabled={!value}
+                        onClick={() => choose(task.id, "")}
+                        className="min-h-11 px-1 text-sm text-slate-300"
                       >
-                        {label}
+                        Reset
                       </button>
-                    ))}
-                    <button
-                      type="button"
-                      disabled={!value}
-                      onClick={() => choose(task.id, "")}
-                      className="min-h-11 px-1 text-sm text-slate-300"
-                    >
-                      Reset
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                      {active && manual.has(task.id) && (
+                        <button
+                          className="min-h-11 text-sm text-teal-200"
+                          type="button"
+                          onClick={() => choose(task.id, null)}
+                        >
+                          Use suggestion
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700 px-4 py-3 sm:px-6">
           <button
@@ -167,7 +230,7 @@ export function OverdueReview({ overdue, today, close }: Props) {
             type="button"
             onClick={dismiss}
           >
-            {draft.size ? "Discard draft" : "Cancel"}
+            {changes.length ? "Discard draft" : "Cancel"}
           </button>
           {/* Keep the edit click from submitting the newly rendered form action. */}
           {preview ? (

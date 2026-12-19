@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Suggest dates in Overdue Review for the next seven calendar days.
+  Set a daily limit, optionally skip weekends and adjust individual rows.
+  Preserve manual dates and show which tasks have no available slot.
+
 - Review overdue tasks oldest first, draft multiple dates and compare the
   proposed changes with original deadlines before discarding the local draft.
   No task data is written during review.

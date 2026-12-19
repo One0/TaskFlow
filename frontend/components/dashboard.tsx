@@ -234,6 +234,7 @@ export default function Dashboard() {
         </section>
         {reviewing && (
           <OverdueReview
+            tasks={tasks}
             overdue={groups.Overdue}
             today={today}
             close={() => setReviewing(false)}
