@@ -1,0 +1,325 @@
+# Mission 012 — The Productivity Engine
+
+## PROD-001 decision record
+
+Base commit `18f426285578e8efc4ac2a256d4efc36a8eb2450` is the merge of PR #12.
+PR #13 was open at `11655a4cfb43255789be4bb0a5d8dbd5445a9fa8` during review.
+Keep its contracts and backend work separate. Check for overlap in the
+changelog and frontend before integrating a newer main. If the base
+changes, regenerate or review the patch and repeat the gates. The version
+stays at 0.1.1 until release.
+
+The planned ARC-005 UI split and ARC-006 controller extraction overlap this
+work. Use one implementation after review. Reconcile any remaining typed
+API separation independently. Do not mark those steps complete here.
+
+The old Dashboard managed ten state values, request lifecycles, form
+submission, filtering, metrics and rendering in one client component.
+Filtering and statistics already had independent pure functions. Reuse
+them to avoid computing different totals for the list and the summary.
+Keep one React client entry point and local state for this single page.
+
+```text
+frontend/
+  components/
+    dashboard.tsx                    Page layout, filters and derived values
+    dashboard/
+      use-task-workspace.ts          Initial fetch, refresh, draft and writes
+      task-summary.tsx               Global counts and progress
+      task-editor.tsx                Controlled form and validation controls
+      task-filters.tsx               Search, priority and status inputs
+      task-list.tsx                  Loading, empty states and item actions
+  lib/
+    tasks.ts                         Existing types, conversion and HTTP client
+    task-selectors.ts                Existing immutable filter
+    task-statistics.ts               Existing single-pass summary
+  tests/components/
+    dashboard.modules.test.tsx       Submission and rendering regressions
+  vitest.config.mts                  Per-file thresholds for the whole feature
+```
+
+All writes still use the same-origin task client. State changes follow a
+successful response. A failed save keeps the draft. A failed refresh
+keeps the previous tasks. The initial fetch ignores responses after unmount.
+The editor lock reduces duplicate submissions during a pending request.
+It does not provide server-side idempotency or cross-tab concurrency control.
+Task strings stay in React text nodes. The new tests exercise a forced
+second submit and literal markup with a calendar date. No credentials,
+new origin, raw HTML, API changes, migrations or storage changes are needed.
+The OpenAPI snapshot on PR #13 is outside this base.
+
+## Aurora V3 decision and PROD-002
+
+The accepted design is Aurora V3. Start this increment from PR #14 head
+`d17c1a053b350bafeeddb336a3117d465c95db31`. The prototype used sample
+tasks and browser storage. The production dashboard continues to read
+and write through the existing same-origin proxy. Do not copy sample
+records, hard-code a user identity or cache task data in localStorage.
+
+PROD-001 already separates the editor, filters, list and global statistics.
+PROD-002 adds one navigation component, one local calendar hook and a
+pure selector. No router, external icon request, dependency or migration
+is necessary. The first increment adopts the mint palette, mark and a
+static rendering of the prototype panorama. It keeps the existing heading,
+form, task order and Overview statistics while later features are reviewed.
+
+| Path under frontend | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Own one selected view, reset transient filters on navigation and preserve the draft |
+| components/dashboard/workspace-nav.tsx | Desktop sidebar, mobile disclosure, six destinations and priority shortcuts |
+| components/dashboard/use-local-day.ts | Reschedule at local midnight and resync on focus or tab visibility changes |
+| lib/workspace.ts | Supply the exact same task groups for badges and rows |
+| app/globals.css and public/aurora.webp | Local artwork, palette and responsive layout |
+| components/dashboard/task-summary.tsx | Match the Overview progress accent to the new palette |
+| tests/unit/workspace.test.ts | Calendar boundaries, nulls, completed tasks and order |
+| tests/components/workspace.test.tsx | Keyboard, filter synchronization, draft retention and rollover |
+| tests/e2e/workspace.spec.ts | Responsive navigation and status persistence via the test API |
+
+View counts are global. Priority counts refer to the current view before
+the search and filters. Choosing the same priority again clears it.
+Changing destinations clears filters and moves focus to the heading.
+Menu is an inline disclosure at 56rem and below. Escape closes it and
+returns focus to its trigger. The existing New task action remains the
+first keyboard stop. View selection is transient and reload opens Overview.
+Navigation does not issue extra requests or imply access control.
+
+## PROD-003 · Deterministic task sorting
+
+Base commit `eb9e431190af88c1495a7901d7b87870d65291b2` on PR #14.
+Previously the dashboard passed the filtered rows straight to TaskList.
+The server lists tasks by descending creation time and descending ID.
+A successful creation also prepends an item in the client.
+
+The new pipeline selects the workspace view, applies the existing
+search and filters, then sorts a copy. The source collection continues
+to drive the counters and summary. Default order copies the current
+collection order, including any local changes. Every explicit sort
+breaks ties by ascending numeric ID, even in descending mode.
+Reversing the entire array would invert ties and move null dates first.
+
+| Key | Choices | Rule |
+| --- | --- | --- |
+| Creation | Newest / oldest | Compare instants with offsets, then fractions within equal milliseconds. The API emits ISO UTC seconds with optional microseconds. |
+| Due date | Earliest / latest | Compare zero-padded calendar days without time-zone conversion. Nulls always follow dated tasks. |
+| Priority | High / low first | Use the domain sequence low, medium, high. |
+| Title | A to Z / Z to A | Fixed English collation, base sensitivity and numeric ordering. Build 2 precedes Build 10. Accents and case alone do not break ties. |
+| Status | To do / done first | Use the domain sequence todo, in_progress, done. |
+
+The native select supports keyboard navigation and a visible focus ring.
+Its value stays in React state across changes of view, Refresh and CRUD.
+Reloading the document resets it to Default order. Browser preferences
+remain scheduled for PROD-009D. There are no new requests, URL parameters,
+HTML sinks, dependencies, storage keys, permissions or API changes.
+The selector assumes API-valid dates and unique IDs. Locale data can vary
+across ICU releases, so title order is for display, not a storage key.
+
+| Frontend path | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Own the selected order and derive visible rows |
+| components/dashboard/task-sort.tsx | Render the eleven labeled options |
+| lib/task-sort.ts | Compare immutable task inputs and return a new array |
+| tests/unit/task-sort.test.ts | Exercise permutations, equal values, missing deadlines and temporal precision |
+| tests/components/task-sort.test.tsx | Verify interactions, global totals, refresh and confirmed status updates |
+| tests/e2e/task-sort.spec.ts | Check mobile layout, read-only sorting, edits and reload through the real test API |
+
+Run the full gates below. For focused cross-zone checks run these from frontend.
+
+```sh
+TZ=Europe/Warsaw npm run test -- tests/unit/task-sort.test.ts tests/components/task-sort.test.tsx
+TZ=America/Los_Angeles npm run test -- tests/unit/task-sort.test.ts tests/components/task-sort.test.tsx
+```
+
+## PROD-004 — Deadline indicators
+
+Deadlines V3 was accepted on 2026-12-19. This patch starts at
+`b6b8d5b94d3aa2208c09b342d6fac17d72e1961f` on PR #14. The previous
+list showed a raw date. Workspace navigation already had a global
+Overdue count. Both now share a single classification rule.
+
+| File under frontend | Responsibility |
+| --- | --- |
+| lib/deadline.ts | Classify tasks and derive relative labels from an injected local day |
+| lib/workspace.ts | Use the same classifier for Upcoming and Overdue membership |
+| components/dashboard.tsx | Pass the existing local day to the list |
+| components/dashboard/task-list.tsx | Preserve actions, filtering and order while letting badges wrap |
+| components/dashboard/deadline-indicator.tsx | Render text, decorative SVG, an overdue accent and a semantic time element |
+| tests/unit/deadline.test.ts | Check calendar arithmetic, cutoffs and membership |
+| tests/components/deadline.test.tsx | Check visible labels, status transitions and tab resume |
+| tests/e2e/deadline.spec.ts | Check Warsaw midnight, API persistence, editing and a 320 px viewport |
+
+| Situation | Row treatment |
+| --- | --- |
+| Missing date | No date, no time element |
+| Completed with a date | Neutral due date, no urgency |
+| Open and past due | 1 day late or N days late, warning icon and left accent |
+| Open and due today | Today |
+| Open and due tomorrow | Tomorrow |
+| Open and due in 2–7 days | In N days |
+| Open and due later | Upcoming |
+
+The dashboard owns a single local-midnight timer. A focus or visibility
+event refreshes it after suspension. Compare canonical API dates as
+calendar values. To count days, encode year, month and day as integer
+day numbers using a fixed UTC scale. This preserves the local date and
+avoids rounding 23-hour or 25-hour intervals. All dated rows keep the
+exact ISO date. A completed task due today stays in Today.
+
+The classifier reads validated task data. Rendering adds no requests,
+timers, local storage, raw HTML, writes, dependencies or permissions.
+PROD-004B adds a reschedule button around each indicator. Check that
+labels remain understandable in grayscale and wrap without hiding actions.
+
+### Follow-up boundaries
+
+Due Now is an additional open-only filter. Counting scheduled open tasks
+measures task volume, not hours. A draft stays local until confirmation.
+The prototype's three-task target is an adjustable starting point. Planning
+should preserve manual choices, optionally skip weekends and leave overflow
+unchanged. The current API supports individual PUT requests. A batch cannot
+promise atomicity. Track successes, failures and conflicts separately.
+Refresh before retrying or undoing an edit and avoid overwriting newer work.
+
+## PROD-004A — Due Now
+
+PR #14 base `947decbf12e9d667839c06bffab96fcde86a4ecd`. Due Now is a
+temporary scope available from every destination. Today deliberately
+includes completed items. Concatenating Today and Overdue would include
+closed tasks and change default order. Instead, select once from the full
+collection using the existing deadline classifier and local-day hook.
+
+| Frontend module | Role |
+| --- | --- |
+| lib/workspace.ts | Select open tasks due on or before the local day in source order |
+| components/dashboard.tsx | Remember the previous view, filter and sort the current scope, distinguish empty and failed states |
+| components/dashboard/due-now-toggle.tsx | Expose a pressed button, session shortcut opt-out and scoped keyboard handling |
+| components/dashboard/workspace-nav.tsx | Count priorities within the scope and keep destination counts global |
+
+Click Due Now or press F to enter or leave. Toggle off to return to the
+previous view with the current filters and sort. Explicit navigation
+leaves Due Now and follows the original filter reset behavior. The list
+count is the number of visible results. Clear filters restores all
+eligible rows. An empty scope offers a return action. A load error must
+not imply the user has cleared all deadlines.
+
+The F shortcut can be disabled while the scope is active. The preference
+lasts until reload, including after leaving Due Now. Ignore modified or
+repeated keys, IME composition, consumed events, typing and dialog controls.
+Do not listen during loading, writes or an open editor. Remove the listener
+on unmount. No task data, keystrokes or preferences are persisted by this
+feature. Toggling issues no request. Existing API operations remain the
+only source of confirmed task changes.
+
+### Regression checks
+
+- tests/unit/due-now.test.ts checks order, all statuses, missing dates,
+  the leap-day boundary and consistency with Today and Overdue.
+- tests/components/due-now.test.tsx covers shortcuts, opting out,
+  navigation, filters, sorting, refresh, tab resume and write failures.
+- tests/e2e/due-now.spec.ts exercises a 320 px viewport and Los Angeles
+  midnight, then reschedules and completes tasks through the API.
+
+## PROD-004B — Quick Rescheduling
+
+Open the native dialog from a task's deadline, including No date.
+Today, Tomorrow and In a week save immediately. Apply date confirms a
+custom calendar date. Remove date clears it. Disable unchanged choices.
+Day offsets use calendar fields from the workspace clock across local
+midnight, daylight saving transitions and year boundaries. Load counts
+other open tasks in the full loaded collection, including hidden rows.
+This snapshot can change if someone edits the workspace.
+
+Keep the editor and F shortcut inactive during the dialog. Escape and
+Cancel discard the draft before submission. Lock dismissal and duplicate
+submission while saving. After closing, focus the original button or the
+view heading if the task has left the list. Retain the selection and
+announce errors in the dialog. Update the list only on confirmation.
+
+Use the existing same-origin proxy. GET the latest task before a PUT.
+If the requested date already matches, reconcile without writing.
+Otherwise reject changed timestamps or dates and ask the user to reload.
+Project only TaskInput fields from the fresh record and replace due_date.
+A write between GET and PUT can still win or be lost. Atomic protection
+requires server-side conditional updates. No new endpoints, permissions,
+storage, dependencies or schema changes are required.
+
+Run the reschedule unit, component and Playwright suites. Verify keyboard
+navigation at 320px, date persistence, preserved fields, a stale draft,
+and focus after a task leaves Due Now.
+
+## Delivery sequence and acceptance checks
+
+Review each step before beginning the next one. Include tests with each
+change. The final regression step verifies combinations across features.
+
+| Step | Scope | Evidence required |
+| --- | --- | --- |
+| PROD-001 | Split dashboard responsibilities | Existing CRUD, retry, draft, filter and global progress tests pass alongside both new regressions. |
+| PROD-002 | Add Overview, All Tasks, Today, Upcoming, Overdue and Completed navigation | One active destination, keyboard access and counts from the full collection. Use the same view predicate for counts and rows. |
+| PROD-003 | Sort a copy after view selection and filtering | Verify every key, ties, missing dates and frozen input. Preserve the existing order until a key is chosen. |
+| PROD-004 | Mark unfinished tasks before today | Show a text label and count. Verify done, today and undated exclusions. |
+| PROD-004A | Due Now | Include open tasks due today or earlier. Preserve search and sort. Test empty and rollover cases. |
+| PROD-004B | Quick rescheduling | Offer today, tomorrow, a week, a custom date or no date. Show open load. Retain prior data on failure. |
+| PROD-004C | Overdue review | Draft multiple changes oldest first. Preview before applying. Cancel without writes. |
+| PROD-004D | Deterministic suggestions | Fill available days by priority, original deadline and ID. Verify weekend skipping, manual overrides and overflow. |
+| PROD-004E | Capacity and undo | Compare seven days before and after. Test partial failure, conflicts and undo of confirmed writes. |
+| PROD-005 | Show tasks due today | Verify local midnight, edit, create, filter and empty states, including completed tasks. |
+| PROD-006 | Show future open tasks | Group by ascending day with sorting inside each group. Editing a date must move the row. |
+| PROD-007 | Show completed tasks | Reopen a task and verify removal from this view, updated counts and persistence after reload. |
+| PROD-008 | Extend the global summary | Verify total, todo, in progress, completed, due today, upcoming, overdue and rounded completion percentage with zero and nonzero totals. |
+| PROD-008A | Weekly planner | Move between weeks, jump to today, select a day and prefill creation. Preserve calendar days across month, year and DST boundaries. |
+| PROD-009 | Refine layout and focus | Check phone, tablet, desktop, tab order, visible focus, editor close and focus fallback when a row disappears. |
+| PROD-009A | Collapsible status groups and Kanban | List and board share filters and tasks. Drag between statuses or choose an equivalent keyboard action. Verify failed writes preserve the old status. |
+| PROD-009B | Editor drawer and quick actions | Change date, priority or status through the existing client. Preserve drafts on error and return focus to the originating control. |
+| PROD-009C | Command palette and shortcuts | Search tasks and actions with Cmd/Ctrl+K, navigate with arrows, Enter and Escape. Ignore shortcut letters inside input fields. |
+| PROD-009D | Light and dark themes, sidebar and view preferences | Check contrast and reduced motion. Persist only validated UI preferences. Handle blocked storage and hydration. |
+| PROD-009E | Undo | Restore a previous status or edit through the API. Delay irreversible deletion until undo expires. Test conflicts, retry and stale responses. |
+| PROD-010 | Exercise combined scenarios | Run unit, interaction, proxy, calendar, E2E and mutation suites. Check all required jobs and repeat on merged main. |
+
+## Calendar and sorting rules
+
+- Today includes all tasks due today, including done tasks. Due Today
+  follows the same predicate. Counts overlap with Completed. Never add
+  view counts to derive Total. Completed means status equals `done`.
+- Compare validated, zero-padded YYYY-MM-DD values with an injected
+  reference day. Derive it from local year, month and day in the browser.
+  Avoid UTC string slicing and parsing date-only strings as instants.
+  Refresh the reference at local midnight and on tab resume. Test Warsaw
+  daylight saving changes, a negative UTC offset, leap day and New Year.
+  A null date belongs to none of the date views.
+- Default key directions once selected are newest creation first, earliest
+  due day first, high to low priority, title ascending and todo through
+  in_progress to done. Compare creation instants chronologically. Use a
+  fixed English collator for titles. Put missing due dates last in either
+  direction and break ties by ascending numeric ID.
+- Overview shows global metrics and the task list. All Tasks emphasizes
+  the list. Keep search and filters local to the page. Display a distinct
+  empty state when filters hide all matching rows.
+
+## Verification from the repository root
+
+Use a clean checkout, Node 24 compatible with package.json, Python 3.13
+and uv. Stage new files before the tracked-file check. Playwright starts
+its own disposable backend. Keep application database credentials unset.
+
+```sh
+git diff --cached --check
+(cd frontend && npm ci)
+(cd frontend && TZ=Europe/Warsaw npm run test -- tests/unit/workspace.test.ts tests/components/workspace.test.tsx)
+(cd frontend && TZ=America/Los_Angeles npm run test -- tests/unit/workspace.test.ts tests/components/workspace.test.tsx)
+python3 scripts/check_tracked_files.py
+python3 -m unittest discover -s scripts/tests -v
+(cd backend && uv run --locked --extra dev --python 3.13 pytest -q --cov=app --cov-branch --cov-fail-under=80)
+(cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npx playwright install chromium && npm run test:e2e && npm run test:mutation)
+git status --short
+```
+
+Keep global frontend and each dashboard file at 95% or higher for all
+four coverage measures. Library files require 90% each and the proxy
+requires 100%. The existing Stryker scope is library TypeScript and the
+task proxy with a 98% floor. It does not measure React components or the
+workspace hook. Keep new domain rules in the covered library. Review the
+staged paths explicitly. Next.js may generate an unrelated AGENTS.md.
+
+After local signing, verify the signature, compare the remote PR head
+with the local SHA and inspect the Actions jobs including MySQL integration.
+Recheck main after merge before awarding mission credit.

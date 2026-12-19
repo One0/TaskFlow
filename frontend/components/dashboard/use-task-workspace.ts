@@ -1,0 +1,145 @@
+import { rescheduleTask } from "@/lib/reschedule";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  api,
+  emptyTask,
+  toInput,
+  type Task,
+  type TaskInput,
+} from "@/lib/tasks";
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : "Something went wrong.";
+
+export function useTaskWorkspace() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [editor, setEditor] = useState<TaskInput | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setTasks(await api.list());
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    let active = true;
+    api
+      .list()
+      .then((items) => {
+        if (active) setTasks(items);
+      })
+      .catch((err) => {
+        if (active) setError(message(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function openEditor(task?: Task) {
+    setError("");
+    setNotice("");
+    setEditingId(task?.id ?? null);
+    setEditor(task ? toInput(task) : { ...emptyTask });
+  }
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editor || busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const payload = { ...editor, title: editor.title.trim() };
+      const item =
+        editingId === null
+          ? await api.create(payload)
+          : await api.update(editingId, payload);
+      setTasks((old) =>
+        editingId === null
+          ? [item, ...old]
+          : old.map((t) => (t.id === item.id ? item : t)),
+      );
+      setEditor(null);
+      setNotice(editingId === null ? "Task created." : "Task updated.");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function reschedule(task: Task, date: string | null) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const updated = await rescheduleTask(task, date);
+      setTasks((old) => old.map((t) => (t.id === task.id ? updated : t)));
+      setNotice(date ? `Due date updated to ${date}.` : "Due date removed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggle(task: Task) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const item = await api.update(task.id, {
+        ...toInput(task),
+        status: task.status === "done" ? "todo" : "done",
+      });
+      setTasks((old) => old.map((t) => (t.id === item.id ? item : t)));
+      setNotice("Status updated.");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove(task: Task) {
+    if (!window.confirm(`Delete “${task.title}”? This cannot be undone.`))
+      return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await api.remove(task.id);
+      setTasks((old) => old.filter((t) => t.id !== task.id));
+      setNotice("Task deleted.");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return {
+    tasks,
+    loading,
+    busy,
+    error,
+    notice,
+    editor,
+    editingId,
+    setEditor,
+    load,
+    openEditor,
+    save,
+    reschedule,
+    toggle,
+    remove,
+  };
+}

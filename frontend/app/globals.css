@@ -1,15 +1,187 @@
 @import "tailwindcss";
 
-:root { color-scheme: dark; }
-body { background: #0c111b; color: #e9eef8; font-family: Arial, Helvetica, sans-serif; min-height: 100vh; }
-button:not(:disabled) { cursor: pointer; }
-button:disabled { opacity: .55; }
-:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 3px; }
-::selection { background: #4338ca; color: white; }
+:root {
+  color-scheme: dark;
+}
+body {
+  background: #0b0f15;
+  color: #e9eef8;
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 2px solid #65e8c8;
+  outline-offset: 3px;
+}
+::selection {
+  background: #125a52;
+  color: white;
+}
 @layer components {
-  .panel { @apply rounded-2xl border border-slate-800 bg-[#121a28]; }
-  .field { @apply w-full rounded-lg border border-slate-700 bg-[#0c111b] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500; }
-  .action { @apply rounded-lg bg-indigo-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-indigo-300; }
-  .secondary { @apply rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 transition hover:bg-slate-800; }
-  .muted { @apply text-sm text-slate-400; }
+  .panel {
+    @apply rounded-2xl border border-slate-800 bg-[#121821];
+  }
+  .field {
+    @apply w-full rounded-lg border border-slate-700 bg-[#0b0f15] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500;
+  }
+  .action {
+    @apply rounded-lg bg-[#65e8c8] px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-teal-200;
+  }
+  .secondary {
+    @apply rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200 transition hover:bg-slate-800;
+  }
+  .muted {
+    @apply text-sm text-slate-400;
+  }
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  font-family: system-ui, sans-serif;
+}
+.workspace-header,
+.workspace-main,
+.workspace-footer {
+  grid-column: 2;
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+.workspace-header,
+.workspace-brand {
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  gap: 0.6rem;
+}
+.workspace-header {
+  justify-content: space-between;
+  border-bottom: 1px solid #232c38;
+}
+.workspace-main {
+  padding-top: 1.65rem;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+.workspace-side {
+  grid-area: 1 / 1 / 4 / 2;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  overflow-y: auto;
+  background: #10141c;
+  border-right: 1px solid #232c38;
+  padding: 0 1rem;
+}
+.workspace-brand {
+  padding-inline: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.workspace-side p {
+  margin: 1.6rem 0.8rem 0.7rem;
+  font-size: 0.75rem;
+  color: #a4b1c6;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.workspace-side button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.8rem;
+  padding-inline: 0.8rem;
+  border-radius: 0.55rem;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: #c3cedc;
+  margin-block: 0.2rem;
+  letter-spacing: normal;
+}
+.workspace-side button:hover {
+  background: #1a222e;
+}
+.workspace-side :is([aria-current], [aria-pressed="true"]) {
+  color: #65e8c8;
+  background: #133732;
+}
+.workspace-side button span {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-side [data-priority="high"] svg {
+  color: #ff8995;
+}
+.workspace-side [data-priority="medium"] svg {
+  color: #f6bf66;
+}
+.workspace-side [data-priority="low"] svg {
+  color: #85b4ff;
+}
+.workspace-side .workspace-toggle {
+  display: none;
+}
+.aurora-banner {
+  background:
+    linear-gradient(90deg, #0d1d2ff7, #0d1d2fd9 27%, transparent 76%),
+    url(/aurora.webp) center / cover;
+  padding: clamp(1.3rem, 3vw, 2.5rem);
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+}
+@media (max-width: 56rem) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace-side {
+    position: static;
+    order: -1;
+    height: auto;
+    width: 100%;
+    border: 0;
+    overflow: visible;
+  }
+  .workspace-brand {
+    padding: 0;
+    min-height: 3.75rem;
+  }
+  .workspace-side .workspace-toggle {
+    display: flex;
+    margin-left: auto;
+    width: auto;
+    background: #1a222e;
+  }
+  #workspace-panel[data-open="false"] {
+    display: none;
+  }
+  #workspace-panel {
+    padding-bottom: 1rem;
+  }
+  .workspace-side p {
+    margin-top: 0.65rem;
+  }
+  .workspace-header {
+    min-height: 4rem;
+  }
+  .workspace-header .action {
+    flex-shrink: 0;
+  }
+  .aurora-banner {
+    background-position: 70% center;
+    background-image:
+      linear-gradient(90deg, #0d1d2ff2, #0d1d2f66), url(/aurora.webp);
+  }
 }

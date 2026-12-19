@@ -8,6 +8,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Reschedule a task from its deadline badge. Preview other open tasks for
+  today, tomorrow, a week ahead or a custom date, or remove the deadline.
+  Keep the draft after failed saves and detect stale dates before writing.
+
+- Toggle Due Now from any workspace view to focus on open tasks due today
+  or earlier. Preserve filters, sorting and the previous destination.
+- Add an optional F shortcut, separate empty states and regression tests
+  for local midnight, keyboard handling and confirmed task changes.
+
+- Show local calendar deadlines with icons, text and exact dates. Open
+  overdue tasks show the number of days late. Completing a task clears
+  the warning and preserves its due date.
+- Verify deadline changes across midnight, daylight saving transitions,
+  leap years, mobile edits, completion and reopening.
+
+- Sort the visible task list by creation time, due date, priority, title
+  or status in either direction. Default order restores the current
+  collection order. Undated tasks stay last for both due-date directions.
+- Regression tests for equal keys, calendar days, sub-millisecond creation
+  times, combined filters and mobile editing while a sort is active.
+
+- Aurora V3 workspace navigation with six task views, live counts,
+  priority shortcuts, an accessible mobile menu and a local-day rollover.
+- Regression tests for calendar boundaries, keyboard navigation, draft
+  retention and status synchronization across task views.
+
 - Vitest-based frontend testing infrastructure.
 - React Testing Library and jsdom integration.
 - Initial unit tests for task defaults and input conversion.
@@ -42,6 +68,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Five regression cases for the repository tracked-file policy.
 
 ### Changed
+
+- Split the dashboard into a workspace hook and controlled views. Apply the
+  95% per-file dashboard thresholds to every extracted module. See the
+  [Mission 012 plan](docs/engineering/PRODUCTIVITY_ENGINE.md).
 
 - Aligned supported Node.js versions with the frontend
   testing dependencies and jsdom engine requirements.
