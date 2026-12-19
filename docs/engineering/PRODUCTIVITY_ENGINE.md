@@ -83,6 +83,52 @@ returns focus to its trigger. The existing New task action remains the
 first keyboard stop. View selection is transient and reload opens Overview.
 Navigation does not issue extra requests or imply access control.
 
+## PROD-003 · Deterministic task sorting
+
+Base commit `eb9e431190af88c1495a7901d7b87870d65291b2` on PR #14.
+Previously the dashboard passed the filtered rows straight to TaskList.
+The server lists tasks by descending creation time and descending ID.
+A successful creation also prepends an item in the client.
+
+The new pipeline selects the workspace view, applies the existing
+search and filters, then sorts a copy. The source collection continues
+to drive the counters and summary. Default order copies the current
+collection order, including any local changes. Every explicit sort
+breaks ties by ascending numeric ID, even in descending mode.
+Reversing the entire array would invert ties and move null dates first.
+
+| Key | Choices | Rule |
+| --- | --- | --- |
+| Creation | Newest / oldest | Compare instants with offsets, then fractions within equal milliseconds. The API emits ISO UTC seconds with optional microseconds. |
+| Due date | Earliest / latest | Compare zero-padded calendar days without time-zone conversion. Nulls always follow dated tasks. |
+| Priority | High / low first | Use the domain sequence low, medium, high. |
+| Title | A to Z / Z to A | Fixed English collation, base sensitivity and numeric ordering. Build 2 precedes Build 10. Accents and case alone do not break ties. |
+| Status | To do / done first | Use the domain sequence todo, in_progress, done. |
+
+The native select supports keyboard navigation and a visible focus ring.
+Its value stays in React state across changes of view, Refresh and CRUD.
+Reloading the document resets it to Default order. Browser preferences
+remain scheduled for PROD-009D. There are no new requests, URL parameters,
+HTML sinks, dependencies, storage keys, permissions or API changes.
+The selector assumes API-valid dates and unique IDs. Locale data can vary
+across ICU releases, so title order is for display, not a storage key.
+
+| Frontend path | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Own the selected order and derive visible rows |
+| components/dashboard/task-sort.tsx | Render the eleven labeled options |
+| lib/task-sort.ts | Compare immutable task inputs and return a new array |
+| tests/unit/task-sort.test.ts | Exercise permutations, equal values, missing deadlines and temporal precision |
+| tests/components/task-sort.test.tsx | Verify interactions, global totals, refresh and confirmed status updates |
+| tests/e2e/task-sort.spec.ts | Check mobile layout, read-only sorting, edits and reload through the real test API |
+
+Run the full gates below. For focused cross-zone checks run these from frontend.
+
+```sh
+TZ=Europe/Warsaw npm run test -- tests/unit/task-sort.test.ts tests/components/task-sort.test.tsx
+TZ=America/Los_Angeles npm run test -- tests/unit/task-sort.test.ts tests/components/task-sort.test.tsx
+```
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each

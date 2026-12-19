@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import { filterTasks, type TaskFilters } from "@/lib/task-selectors";
 import { getTaskStatistics } from "@/lib/task-statistics";
+import { sortTasks, type TaskOrder } from "@/lib/task-sort";
+import { TaskSort } from "./dashboard/task-sort";
 import { TaskSummary } from "./dashboard/task-summary";
 import { TaskEditor } from "./dashboard/task-editor";
 import { TaskFilterBar } from "./dashboard/task-filters";
@@ -35,7 +37,8 @@ export default function Dashboard() {
   const heading = useRef<HTMLHeadingElement>(null);
   const today = useLocalDay();
   const groups = groupTasks(tasks, today);
-  const visible = filterTasks(groups[view], filters);
+  const [order, setOrder] = useState<TaskOrder>("default");
+  const visible = sortTasks(filterTasks(groups[view], filters), order);
   const locked = busy || editor !== null;
   const overview = view === "Overview";
   return (
@@ -119,13 +122,16 @@ export default function Dashboard() {
                 {visible.length}
               </span>
             </h2>
-            <button
-              className="secondary"
-              disabled={loading || locked}
-              onClick={() => void load()}
-            >
-              Refresh
-            </button>
+            <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+              <TaskSort order={order} onChange={setOrder} />
+              <button
+                className="secondary"
+                disabled={loading || locked}
+                onClick={() => void load()}
+              >
+                Refresh
+              </button>
+            </div>
           </div>
 
           <TaskFilterBar filters={filters} onChange={setFilters} />

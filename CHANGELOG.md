@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Sort the visible task list by creation time, due date, priority, title
+  or status in either direction. Default order restores the current
+  collection order. Undated tasks stay last for both due-date directions.
+- Regression tests for equal keys, calendar days, sub-millisecond creation
+  times, combined filters and mobile editing while a sort is active.
+
 - Aurora V3 workspace navigation with six task views, live counts,
   priority shortcuts, an accessible mobile menu and a local-day rollover.
 - Regression tests for calendar boundaries, keyboard navigation, draft
