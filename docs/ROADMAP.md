@@ -26,22 +26,43 @@ and MySQL schema. PR #13 remains independent.
 | PROD-004C | Review overdue tasks together and preview a draft | Verified on PR #14 at 323b893 |
 | PROD-004D | Suggest dates deterministically and respect manual choices | Verified on PR #14 at be9ec27 |
 | PROD-004E | Compare seven-day capacity, apply a plan and undo successful changes | Verified on PR #14 at 479a888 |
-| PROD-005 | See daily progress, filter by status and create tasks due today | Implementation ready for review |
-| PROD-006–007 | Plan upcoming work, reopen completed tasks and improve empty states | Planned |
-| PROD-008 / 008A | See overall progress and schedule work from a weekly planner | Planned |
+| PROD-005 | See daily progress, filter by status and create tasks due today | Verified on PR #14 at 336a1db |
+| PROD-006 | Upcoming Timeline with open future dates and per-day creation | Implementation ready for review |
+| PROD-006A | Weekly workload, daily limit and overload indicators | Planned |
+| PROD-006B | Interactive Week view and shared date navigation | Planned |
+| PROD-006C | Drag to reschedule with confirmation and a keyboard alternative | Planned |
+| PROD-006D | Smart Balance suggestions with deterministic capacity checks | Planned |
+| PROD-006E | Preview selected moves, apply, retry and undo | Planned |
+| PROD-006F | Accessibility and regression checks across both Upcoming views | Planned |
+| PROD-007 | Reopen completed tasks and improve empty states | Planned |
+| PROD-008 / 008A | Extend global metrics and connect Overview and Today to the shared week planner | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
 
+### Aurora V3 · Upcoming
+
+Accepted on 2026-12-19. The timeline is the first delivery. Six additional
+reviews bring the total from 21 to 27. The ten verified steps retain their
+status. PROD-006A reuses the capacity projection from PROD-004E.
+PROD-006B owns the week UI. PROD-008A reuses it for cross-view navigation,
+jumping to today and creating tasks on a selected date. PROD-006C moves
+dates while PROD-009A changes statuses. PROD-006E reuses the guarded
+writes and recovery flow from PROD-004E.
+
+The prototype's sample data and fixed date are excluded. Capacity counts
+open tasks, not hours. A suggestion may move a deadline later and requires
+explicit approval. The API and database contract remain unchanged.
+
 ### Deadlines V3
 
-Accepted on 2026-12-19. Mission 012 now has 21 review steps, with
-PROD-001 through PROD-004E verified (9 of 21). Each new step needs a signed commit
+Accepted on 2026-12-19. PROD-001 through PROD-005 verified (10 of 27).
+Each new step needs a signed commit
 and its own checks on PR #14. The deadline preview uses sample data.
 Production uses the existing task API and the browser's local day.
 
 The first delivery adds read-only indicators. Keep Today inclusive of
 completed tasks. Due Now excludes them. Reuse the week projection in
-PROD-008A and the undo mechanism in PROD-009E. Keep simulation controls
+PROD-006A and the undo mechanism in PROD-009E. Keep simulation controls
 and the prototype's hard-coded identity out of the application.
 
 Keep tags on the backlog pending a storage decision. Frontend testing and

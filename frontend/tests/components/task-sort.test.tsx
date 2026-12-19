@@ -40,6 +40,13 @@ it("combines search, priority and navigation without changing counters or issuin
   expect(order).toHaveValue("az");
   expect(titles()).toEqual(["Audit 2", "Audit 10"]);
   await user.selectOptions(order, "Default order");
+  // Upcoming keeps January before December even in API order.
+  expect(titles()).toEqual(["Audit 2", "Audit 10"]);
+  await user.click(screen.getByRole("button", { name: "All Tasks 3" }));
+  await user.type(
+    screen.getByRole("textbox", { name: "Search tasks" }),
+    "audit",
+  );
   expect(titles()).toEqual(["Audit 10", "Audit 2"]);
   expect(fetch).toHaveBeenCalledTimes(1);
 });

@@ -390,6 +390,46 @@ Refresh fetches external changes. The feature adds no endpoint, dependency,
 migration, browser persistence or HTML injection. It retains the shared
 proxy, input validation and existing single-record write semantics.
 
+## PROD-006 — Upcoming Timeline
+
+The accepted Aurora V3 prototype splits planning into seven reviews.
+This increment implements the chronological timeline. Week navigation,
+capacity, drag and drop and automated suggestions follow separately.
+
+| Path under frontend | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Select Upcoming, count unfiltered dates, preserve the current sorting preference and prefill tomorrow |
+| lib/upcoming.ts | Group ordered rows by canonical day while preserving the order inside each group |
+| components/dashboard/upcoming-timeline.tsx | Render dated sections, tomorrow, counts, creation and recovery actions |
+| components/dashboard/task-list.tsx | Reuse task controls and deadline badges in compact lists with nested heading levels |
+| components/dashboard/task-sort.tsx | Hide redundant date options while grouping by day |
+| tests/unit/upcoming.test.ts | Interleaved groups, frozen input, exclusions and descending order |
+| tests/components/upcoming.test.tsx and task-sort.test.tsx | Filter counts, order restoration, failed edits, creation and midnight |
+| tests/e2e/upcoming.spec.ts | Mobile edits, persistence, shortcut focus and leap day through FastAPI |
+
+The existing Upcoming predicate excludes completed, undated, overdue and
+due-today tasks. The header counts all matching tasks and distinct days.
+Timeline and section counts follow search, status and priority. A group
+with no visible rows disappears. Unlike the seven-day capacity projection,
+this timeline includes every future date.
+
+Apply the user's selected order to a filtered copy. Grouping by ascending
+YYYY-MM-DD keys preserves that order within each day. Default order follows
+the API within each day. If a date sort is selected elsewhere, temporarily
+display Default order here. Returning without selecting another sort restores
+the prior preference. Use the existing local day hook for membership and
+tomorrow. A fixed UTC noon and UTC formatter only format calendar labels.
+
+The header and empty state seed tomorrow. A section button seeds that day.
+An open draft keeps its date over midnight. Only a confirmed write moves a
+row. Closing a reschedule dialog restores the original button or the heading
+when the button has disappeared. Failed reads suppress empty-state claims.
+
+All grouping and filtering are local. Use the existing same-origin proxy,
+React text rendering, validation and confirmation flows. No additional
+storage, network calls for grouping, schema changes or third-party scripts
+are needed. Existing single-record write concurrency limits still apply.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each
@@ -408,9 +448,15 @@ change. The final regression step verifies combinations across features.
 | PROD-004E | Capacity and undo | Compare seven days before and after. Test partial failure, conflicts and undo of confirmed writes. |
 | PROD-005 | Show tasks due today | Verify local midnight, edit, create, filter and empty states, including completed tasks. |
 | PROD-006 | Show future open tasks | Group by ascending day with sorting inside each group. Editing a date must move the row. |
+| PROD-006A | Weekly workload | Reuse capacityWeek for seven days starting tomorrow. Count open tasks across filters. Verify limits and textual overload warnings. |
+| PROD-006B | Week view | Share the date range, support adjacent weeks, empty days and creation per day. Keep the timeline unbounded. |
+| PROD-006C | Rescheduling | Confirm drops, provide equivalent keyboard and touch actions, handle cancellation and failed saves. |
+| PROD-006D | Smart Balance | Prefer low priority, then medium, then stable ID. Protect started and high-priority work. Choose nearby free dates by distance, load and day, with optional weekend exclusion. |
+| PROD-006E | Plan review | Compare before and after, allow opt-outs and overrides, prevent new overload, flag later deadlines and reuse conflict checks, retry and undo. |
+| PROD-006F | Integrated verification | Exercise both modes with keyboard, mobile, screen reader labels, rollover, empty filters and partial failure. |
 | PROD-007 | Show completed tasks | Reopen a task and verify removal from this view, updated counts and persistence after reload. |
 | PROD-008 | Extend the global summary | Verify total, todo, in progress, completed, due today, upcoming, overdue and rounded completion percentage with zero and nonzero totals. |
-| PROD-008A | Weekly planner | Move between weeks, jump to today, select a day and prefill creation. Preserve calendar days across month, year and DST boundaries. |
+| PROD-008A | Reuse the PROD-006B planner from Overview and Today | Move between weeks, jump to today, select a day and prefill creation. Preserve calendar days across month, year and DST boundaries. |
 | PROD-009 | Refine layout and focus | Check phone, tablet, desktop, tab order, visible focus, editor close and focus fallback when a row disappears. |
 | PROD-009A | Collapsible status groups and Kanban | List and board share filters and tasks. Drag between statuses or choose an equivalent keyboard action. Verify failed writes preserve the old status. |
 | PROD-009B | Editor drawer and quick actions | Change date, priority or status through the existing client. Preserve drafts on error and return focus to the originating control. |

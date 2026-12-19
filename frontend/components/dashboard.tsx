@@ -1,5 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
+import { UpcomingTimeline } from "./dashboard/upcoming-timeline";
+import { shiftDay } from "@/lib/reschedule";
 import type { Task } from "@/lib/tasks";
 import { PlanReport } from "./dashboard/plan-report";
 import { OverdueReview } from "./dashboard/overdue-review";
@@ -67,11 +69,34 @@ export default function Dashboard() {
   const [order, setOrder] = useState<TaskOrder>("default");
   const [dueNow, setDueNow] = useState(false);
   const scope = dueNow ? dueNowTasks(tasks, today) : groups[view];
-  const visible = sortTasks(filterTasks(scope, filters), order);
+  const upcoming = !dueNow && view === "Upcoming";
+  const dayCount = upcoming ? new Set(scope.map((t) => t.due_date)).size : 0;
+  const activeOrder =
+    upcoming && (order === "latest" || order === "earliest")
+      ? "default"
+      : order;
+  const visible = sortTasks(filterTasks(scope, filters), activeOrder);
   const title = dueNow ? "Due Now" : view;
   const locked = busy || editor !== null || scheduled !== null || reviewing;
   const isToday = title === "Today";
-  const createTask = () => openEditor(undefined, isToday ? today : null);
+  const createTask = () =>
+    openEditor(
+      undefined,
+      isToday ? today : upcoming ? shiftDay(today, 1) : null,
+    );
+  function schedule(task: Task, button: HTMLButtonElement) {
+    trigger.current = button;
+    setScheduled(task);
+  }
+  const listProps = {
+    today,
+    visible,
+    disabled: locked,
+    openEditor,
+    schedule,
+    toggle,
+    remove,
+  };
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
@@ -105,7 +130,7 @@ export default function Dashboard() {
         }}
       />
       <main className="workspace-main">
-        <div className={overview ? "aurora-banner" : "mb-6"}>
+        <div className={overview || upcoming ? "aurora-banner" : "mb-6"}>
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             ref={heading}
@@ -113,6 +138,12 @@ export default function Dashboard() {
           >
             {overview ? "Make progress visible." : title}
           </h1>
+          {upcoming && !loading && !listFailed && (
+            <p className="mt-2 text-slate-200">
+              {scope.length} open {scope.length === 1 ? "task" : "tasks"} ·{" "}
+              {dayCount} scheduled {dayCount === 1 ? "day" : "days"}
+            </p>
+          )}
           {dueNow && (
             <p className="mt-2 text-sm text-slate-300">
               Open tasks due today or earlier · {today}
@@ -124,6 +155,11 @@ export default function Dashboard() {
             </p>
           )}
         </div>
+        {upcoming && !loading && listFailed && (
+          <p className="panel p-6 text-center">
+            Unable to confirm upcoming dates. Use Refresh to try again.
+          </p>
+        )}
         {isToday && !loading && listFailed && (
           <p className="panel p-6 text-center">
             Unable to confirm today’s schedule. Use Refresh to try again.
@@ -202,7 +238,7 @@ export default function Dashboard() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <h2 id="tasks-heading" className="text-xl font-semibold">
-                Your tasks{" "}
+                {upcoming ? "Timeline" : "Your tasks"}{" "}
                 <span className="ml-1 text-sm font-normal text-slate-400">
                   {visible.length}
                 </span>
@@ -228,7 +264,11 @@ export default function Dashboard() {
               )}
             </div>
             <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-              <TaskSort order={order} onChange={setOrder} />
+              <TaskSort
+                withinDay={upcoming}
+                order={activeOrder}
+                onChange={setOrder}
+              />
               <button
                 className="secondary"
                 disabled={loading || locked}
@@ -239,8 +279,24 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {upcoming && (
+            <p className="mb-3 text-sm text-slate-400">
+              Earliest day first. Sorting applies within each day.
+            </p>
+          )}
           <TaskFilterBar filters={filters} onChange={setFilters} />
-          {isToday && !loading && visible.length === 0 ? (
+          {upcoming && !loading ? (
+            <UpcomingTimeline
+              {...listProps}
+              total={scope.length}
+              failed={listFailed}
+              create={(date) => openEditor(undefined, date)}
+              clear={() => {
+                setFilters(defaults);
+                heading.current?.focus();
+              }}
+            />
+          ) : isToday && !loading && visible.length === 0 ? (
             !listFailed && (
               <TodayEmpty
                 filtered={scope.length > 0}
@@ -284,20 +340,7 @@ export default function Dashboard() {
               )}
             </div>
           ) : (
-            <TaskList
-              today={today}
-              visible={visible}
-              total={tasks.length}
-              loading={loading}
-              disabled={locked}
-              openEditor={openEditor}
-              schedule={(task, button) => {
-                trigger.current = button;
-                setScheduled(task);
-              }}
-              toggle={toggle}
-              remove={remove}
-            />
+            <TaskList {...listProps} total={tasks.length} loading={loading} />
           )}
         </section>
         {reviewing && (

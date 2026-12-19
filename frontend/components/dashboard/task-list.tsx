@@ -18,6 +18,7 @@ const statusStyles: Record<Status, string> = {
 };
 
 type ListProps = {
+  grouped?: boolean;
   today: string;
   visible: readonly Task[];
   total: number;
@@ -29,6 +30,7 @@ type ListProps = {
   remove: (task: Task) => void;
 };
 export function TaskList({
+  grouped,
   today,
   visible,
   total,
@@ -39,6 +41,7 @@ export function TaskList({
   toggle,
   remove,
 }: ListProps) {
+  const Title = grouped ? "h4" : "h3";
   return loading ? (
     <p role="status" className="panel p-8 text-center muted">
       Loading tasks…
@@ -55,11 +58,17 @@ export function TaskList({
       </p>
     </div>
   ) : (
-    <ul className="space-y-3">
+    <ul
+      className={grouped ? "panel divide-y divide-slate-700/60" : "space-y-3"}
+    >
       {visible.map((task) => (
         <li
           key={task.id}
-          className="panel relative flex flex-wrap items-start gap-4 p-4 sm:p-5"
+          className={
+            grouped
+              ? "relative flex flex-wrap items-center gap-3 p-3 sm:px-5"
+              : "panel relative flex flex-wrap items-start gap-4 p-4 sm:p-5"
+          }
         >
           <button
             type="button"
@@ -72,18 +81,32 @@ export function TaskList({
           >
             {task.status === "done" ? "✓" : ""}
           </button>
-          <div className="min-w-0 flex-1 basis-60">
-            <h3
-              className={`break-words font-semibold ${task.status === "done" ? "line-through text-slate-400" : ""}`}
+          <div
+            className={
+              grouped
+                ? "min-w-0 flex-1 basis-40 lg:flex lg:flex-wrap lg:items-center lg:gap-3"
+                : "min-w-0 flex-1 basis-60"
+            }
+          >
+            <div className="min-w-0 flex-1 basis-44">
+              <Title
+                className={`break-words font-semibold ${task.status === "done" ? "line-through text-slate-400" : ""}`}
+              >
+                {task.title}
+              </Title>
+              {task.description && (
+                <p className="mt-1 whitespace-pre-wrap break-words muted">
+                  {task.description}
+                </p>
+              )}
+            </div>
+            <div
+              className={
+                grouped
+                  ? "flex flex-wrap items-center gap-2 text-xs"
+                  : "mt-3 flex flex-wrap items-center gap-2 text-xs"
+              }
             >
-              {task.title}
-            </h3>
-            {task.description && (
-              <p className="mt-1 whitespace-pre-wrap break-words muted">
-                {task.description}
-              </p>
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
               <span
                 className={`rounded-md px-2 py-1 ${statusStyles[task.status]}`}
               >

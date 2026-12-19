@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Group upcoming open tasks by due date, starting tomorrow. Sort within
+  days, add a task for a selected date and move tasks between groups by
+  editing or rescheduling. Keep full upcoming counts while filtering.
+
 - See daily progress in Today and filter the list with status counts.
   New tasks in Today start with an editable local due date. Open drafts
   keep their date across midnight. Empty days, filtered lists and failed
