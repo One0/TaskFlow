@@ -21,8 +21,8 @@ and MySQL schema. PR #13 remains independent.
 | PROD-002 | Navigate six task views, check counts and filter by priority | Verified on PR #14 at eb9e431 |
 | PROD-003 | Sort the filtered list by five keys, in either direction | Verified on PR #14 at b6b8d5b |
 | PROD-004 | See deadline badges, exact dates, days late and a consistent Overdue count | Verified on PR #14 at 947decb |
-| PROD-004A | Due Now combines open overdue and due-today tasks | Implementation ready for review |
-| PROD-004B | Reschedule one task with date shortcuts and load hints | Planned |
+| PROD-004A | Due Now combines open overdue and due-today tasks | Verified on PR #14 at 716deba |
+| PROD-004B | Reschedule one task with date shortcuts and load hints | Implementation ready for review |
 | PROD-004C | Review overdue tasks together and preview a draft | Planned |
 | PROD-004D | Suggest dates deterministically and respect manual choices | Planned |
 | PROD-004E | Compare seven-day capacity, apply a plan and undo successful changes | Planned |
@@ -34,7 +34,7 @@ and MySQL schema. PR #13 remains independent.
 ### Deadlines V3
 
 Accepted on 2026-12-19. Mission 012 now has 21 review steps, with
-PROD-001 through PROD-004 verified. Each new step needs a signed commit
+PROD-001 through PROD-004A verified (5 of 21). Each new step needs a signed commit
 and its own checks on PR #14. The deadline preview uses sample data.
 Production uses the existing task API and the browser's local day.
 

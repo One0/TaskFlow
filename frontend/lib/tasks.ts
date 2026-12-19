@@ -23,6 +23,7 @@ async function request<T>(path = "", method = "GET", body?: TaskInput): Promise<
 }
 export const api = {
   list: () => request<Task[]>(),
+  get: (id: number) => request<Task>(`/${id}`),
   create: (body: TaskInput) => request<Task>("", "POST", body),
   update: (id: number, body: TaskInput) => request<Task>(`/${id}`, "PUT", body),
   remove: (id: number) => request<void>(`/${id}`, "DELETE"),

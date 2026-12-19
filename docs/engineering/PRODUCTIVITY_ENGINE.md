@@ -166,7 +166,7 @@ exact ISO date. A completed task due today stays in Today.
 
 The classifier reads validated task data. Rendering adds no requests,
 timers, local storage, raw HTML, writes, dependencies or permissions.
-The badges are informational. Use Edit for date changes. Check that
+PROD-004B adds a reschedule button around each indicator. Check that
 labels remain understandable in grayscale and wrap without hiding actions.
 
 ### Follow-up boundaries
@@ -217,6 +217,34 @@ only source of confirmed task changes.
   navigation, filters, sorting, refresh, tab resume and write failures.
 - tests/e2e/due-now.spec.ts exercises a 320 px viewport and Los Angeles
   midnight, then reschedules and completes tasks through the API.
+
+## PROD-004B — Quick Rescheduling
+
+Open the native dialog from a task's deadline, including No date.
+Today, Tomorrow and In a week save immediately. Apply date confirms a
+custom calendar date. Remove date clears it. Disable unchanged choices.
+Day offsets use calendar fields from the workspace clock across local
+midnight, daylight saving transitions and year boundaries. Load counts
+other open tasks in the full loaded collection, including hidden rows.
+This snapshot can change if someone edits the workspace.
+
+Keep the editor and F shortcut inactive during the dialog. Escape and
+Cancel discard the draft before submission. Lock dismissal and duplicate
+submission while saving. After closing, focus the original button or the
+view heading if the task has left the list. Retain the selection and
+announce errors in the dialog. Update the list only on confirmation.
+
+Use the existing same-origin proxy. GET the latest task before a PUT.
+If the requested date already matches, reconcile without writing.
+Otherwise reject changed timestamps or dates and ask the user to reload.
+Project only TaskInput fields from the fresh record and replace due_date.
+A write between GET and PUT can still win or be lost. Atomic protection
+requires server-side conditional updates. No new endpoints, permissions,
+storage, dependencies or schema changes are required.
+
+Run the reschedule unit, component and Playwright suites. Verify keyboard
+navigation at 320px, date persistence, preserved fields, a stale draft,
+and focus after a task leaves Due Now.
 
 ## Delivery sequence and acceptance checks
 

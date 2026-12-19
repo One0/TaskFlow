@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Reschedule a task from its deadline badge. Preview other open tasks for
+  today, tomorrow, a week ahead or a custom date, or remove the deadline.
+  Keep the draft after failed saves and detect stale dates before writing.
+
 - Toggle Due Now from any workspace view to focus on open tasks due today
   or earlier. Preserve filters, sorting and the previous destination.
 - Add an optional F shortcut, separate empty states and regression tests

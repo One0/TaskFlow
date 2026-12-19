@@ -1,3 +1,4 @@
+import { rescheduleTask } from "@/lib/reschedule";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   api,
@@ -78,6 +79,19 @@ export function useTaskWorkspace() {
       setBusy(false);
     }
   }
+  async function reschedule(task: Task, date: string | null) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const updated = await rescheduleTask(task, date);
+      setTasks((old) => old.map((t) => (t.id === task.id ? updated : t)));
+      setNotice(date ? `Due date updated to ${date}.` : "Due date removed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function toggle(task: Task) {
     setBusy(true);
     setError("");
@@ -124,6 +138,7 @@ export function useTaskWorkspace() {
     load,
     openEditor,
     save,
+    reschedule,
     toggle,
     remove,
   };

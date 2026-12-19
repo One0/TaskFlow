@@ -1,5 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { Task } from "@/lib/tasks";
+import { RescheduleDialog } from "./dashboard/reschedule-dialog";
 import { filterTasks, type TaskFilters } from "@/lib/task-selectors";
 import { getTaskStatistics } from "@/lib/task-statistics";
 import { sortTasks, type TaskOrder } from "@/lib/task-sort";
@@ -30,12 +32,25 @@ export default function Dashboard() {
     load,
     openEditor,
     save,
+    reschedule,
     toggle,
     remove,
   } = useTaskWorkspace();
   const [filters, setFilters] = useState<TaskFilters>(defaults);
   const [view, setView] = useState<View>("Overview");
   const heading = useRef<HTMLHeadingElement>(null);
+  const [scheduled, setScheduled] = useState<Task | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (!scheduled && trigger.current) {
+      // The confirmed date may remove the row from the active view.
+      const target = trigger.current.isConnected
+        ? trigger.current
+        : heading.current;
+      trigger.current = null;
+      target?.focus();
+    }
+  }, [scheduled]);
   const today = useLocalDay();
   const groups = groupTasks(tasks, today);
   const [order, setOrder] = useState<TaskOrder>("default");
@@ -43,7 +58,7 @@ export default function Dashboard() {
   const scope = dueNow ? dueNowTasks(tasks, today) : groups[view];
   const visible = sortTasks(filterTasks(scope, filters), order);
   const title = dueNow ? "Due Now" : view;
-  const locked = busy || editor !== null;
+  const locked = busy || editor !== null || scheduled !== null;
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
@@ -192,11 +207,25 @@ export default function Dashboard() {
               loading={loading}
               disabled={locked}
               openEditor={openEditor}
+              schedule={(task, button) => {
+                trigger.current = button;
+                setScheduled(task);
+              }}
               toggle={toggle}
               remove={remove}
             />
           )}
         </section>
+        {scheduled && (
+          <RescheduleDialog
+            task={scheduled}
+            tasks={tasks}
+            today={today}
+            busy={busy}
+            save={reschedule}
+            close={() => setScheduled(null)}
+          />
+        )}
       </main>
       <footer className="workspace-footer mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">
         TaskFlow · Open source · Built for focused work.

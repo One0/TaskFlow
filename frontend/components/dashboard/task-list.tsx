@@ -24,6 +24,7 @@ type ListProps = {
   loading: boolean;
   disabled: boolean;
   openEditor: (task: Task) => void;
+  schedule: (task: Task, trigger: HTMLButtonElement) => void;
   toggle: (task: Task) => void;
   remove: (task: Task) => void;
 };
@@ -34,6 +35,7 @@ export function TaskList({
   loading,
   disabled,
   openEditor,
+  schedule,
   toggle,
   remove,
 }: ListProps) {
@@ -92,7 +94,29 @@ export function TaskList({
               >
                 {priorityLabels[task.priority]} priority
               </span>
-              <DeadlineIndicator task={task} today={today} />
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={`Reschedule ${task.title}`}
+                aria-describedby={`deadline-${task.id}`}
+                disabled={disabled}
+                className="group inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-1 text-left enabled:hover:bg-slate-800"
+                onClick={(event) => schedule(task, event.currentTarget)}
+              >
+                <span id={`deadline-${task.id}`}>
+                  <DeadlineIndicator task={task} today={today} />
+                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="size-4 shrink-0 text-slate-400 group-hover:text-teal-200"
+                  stroke="currentColor"
+                  fill="none"
+                  strokeWidth="1.5"
+                >
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </button>
             </div>
           </div>
           <div className="flex gap-2">
