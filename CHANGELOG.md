@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- See daily progress in Today and filter the list with status counts.
+  New tasks in Today start with an editable local due date. Open drafts
+  keep their date across midnight. Empty days, filtered lists and failed
+  loads have separate recovery actions.
+
 - Compare open tasks before and after a seven-day plan in Overdue Review.
   Apply dates explicitly, inspect each result, retry unconfirmed changes
   and undo confirmed writes from the latest plan in the current page.

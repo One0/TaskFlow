@@ -14,6 +14,7 @@ const message = (error: unknown) =>
 
 export function useTaskWorkspace() {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [listFailed, setListFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -56,7 +57,9 @@ export function useTaskWorkspace() {
     setError("");
     try {
       setTasks(await api.list());
+      setListFailed(false);
     } catch (err) {
+      setListFailed(true);
       setError(message(err));
     } finally {
       setLoading(false);
@@ -70,7 +73,10 @@ export function useTaskWorkspace() {
         if (active) setTasks(items);
       })
       .catch((err) => {
-        if (active) setError(message(err));
+        if (active) {
+          setListFailed(true);
+          setError(message(err));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -80,11 +86,11 @@ export function useTaskWorkspace() {
     };
   }, []);
 
-  function openEditor(task?: Task) {
+  function openEditor(task?: Task, dueDate: string | null = null) {
     setError("");
     setNotice("");
     setEditingId(task?.id ?? null);
-    setEditor(task ? toInput(task) : { ...emptyTask });
+    setEditor(task ? toInput(task) : { ...emptyTask, due_date: dueDate });
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -160,6 +166,7 @@ export function useTaskWorkspace() {
 
   return {
     tasks,
+    listFailed,
     loading,
     busy,
     error,

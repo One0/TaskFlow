@@ -32,3 +32,27 @@ it("partitions open dates at New Year and counts completed tasks due today", () 
   expect(groups.Overdue).toEqual([tasks[0]]);
   expect(groups.Completed).toEqual([tasks[1], tasks[3], tasks[5], tasks[7]]);
 });
+
+it("keeps all statuses on the local calendar day across DST and leap day", () => {
+  for (const local of [
+    new Date(2027, 2, 28, 0, 5),
+    new Date(2027, 9, 31, 23, 55),
+    new Date(2028, 1, 29, 0, 5),
+  ]) {
+    const day = calendarDay(local);
+    const rows = [
+      task({ id: 8, due_date: day, status: "done" }),
+      task({ id: 9, due_date: day, status: "in_progress" }),
+      task({ id: 10, due_date: day, status: "todo" }),
+    ];
+    const next = new Date(local);
+    next.setDate(next.getDate() + 1);
+    const mixed = Object.freeze([
+      ...rows,
+      task({ id: 11, due_date: null }),
+      task({ id: 12, due_date: calendarDay(next) }),
+    ]);
+    expect(groupTasks(mixed, day).Today).toEqual(rows);
+    expect(groupTasks(mixed, calendarDay(next)).Today).toEqual([mixed[4]]);
+  }
+});

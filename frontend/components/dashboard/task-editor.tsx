@@ -32,6 +32,7 @@ export function TaskEditor({
           Title
           <input
             className="field mt-1"
+            autoFocus
             required
             maxLength={160}
             value={editor.title}

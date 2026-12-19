@@ -355,6 +355,41 @@ can still be overwritten. Atomic conflict prevention requires server-side
 conditional writes. There is no batch transaction or automatic rollback.
 Refresh after interruption to reconcile with the server.
 
+## PROD-005 — Today View
+
+Today uses the existing local day hook and the same group as the navigation
+badge. It includes every task whose due date equals the browser's calendar
+day, including completed tasks. Completion measures the share of that
+group marked done, regardless of when the user completed the work.
+Due Now remains a separate temporary scope for open work due by today.
+
+| Frontend path | Responsibility |
+| --- | --- |
+| components/dashboard.tsx | Pass the unfiltered day to the summary and filtered, sorted results to the shared task list |
+| components/dashboard/today-view.tsx | Render the local date, daily progress, status buttons and empty states |
+| components/dashboard/use-task-workspace.ts | Seed new drafts and retain list failure state independently of write errors |
+| components/dashboard/task-editor.tsx | Focus the title when the shared form opens |
+| tests/unit/workspace.test.ts | Verify calendar groups across DST dates and leap day |
+| tests/components/today.test.tsx | Exercise draft preservation, filtering, write failures and recovery |
+| tests/e2e/today.spec.ts | Check mobile persistence through FastAPI, local midnight and 23- and 25-hour Warsaw days |
+
+Status buttons share the dropdown's state. Selecting an active status again
+clears that status. Clear filters resets search, status and priority while
+preserving sort order. The daily counts include hidden rows. A failed
+list request suppresses progress and empty-day claims until a successful
+refresh. Previously loaded rows remain available with a warning.
+
+New task and Add task for today prefill the local day when opened in Today.
+Clearing or changing the date is allowed. Navigation, midnight and tab
+resume recalculate membership without changing open drafts. The shared
+editor keeps existing dates when editing. A successful move out of Today
+removes the row from the view. A failed write keeps the previous task.
+
+No new API requests are needed for navigation, filters or day rollover.
+Refresh fetches external changes. The feature adds no endpoint, dependency,
+migration, browser persistence or HTML injection. It retains the shared
+proxy, input validation and existing single-record write semantics.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each

@@ -9,6 +9,7 @@ import { getTaskStatistics } from "@/lib/task-statistics";
 import { sortTasks, type TaskOrder } from "@/lib/task-sort";
 import { DueNowToggle } from "./dashboard/due-now-toggle";
 import { TaskSort } from "./dashboard/task-sort";
+import { TodayEmpty, TodaySummary } from "./dashboard/today-view";
 import { TaskSummary } from "./dashboard/task-summary";
 import { TaskEditor } from "./dashboard/task-editor";
 import { TaskFilterBar } from "./dashboard/task-filters";
@@ -24,6 +25,7 @@ const defaults: TaskFilters = { search: "", status: "all", priority: "all" };
 export default function Dashboard() {
   const {
     tasks,
+    listFailed,
     loading,
     busy,
     error,
@@ -68,6 +70,8 @@ export default function Dashboard() {
   const visible = sortTasks(filterTasks(scope, filters), order);
   const title = dueNow ? "Due Now" : view;
   const locked = busy || editor !== null || scheduled !== null || reviewing;
+  const isToday = title === "Today";
+  const createTask = () => openEditor(undefined, isToday ? today : null);
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
@@ -78,7 +82,7 @@ export default function Dashboard() {
         <button
           className="action"
           disabled={loading || locked}
-          onClick={() => openEditor()}
+          onClick={createTask}
         >
           + New task
         </button>
@@ -120,6 +124,19 @@ export default function Dashboard() {
             </p>
           )}
         </div>
+        {isToday && !loading && listFailed && (
+          <p className="panel p-6 text-center">
+            Unable to confirm today’s schedule. Use Refresh to try again.
+          </p>
+        )}
+        {isToday && !loading && !listFailed && (
+          <TodaySummary
+            day={today}
+            tasks={scope}
+            status={filters.status}
+            onStatus={(status) => setFilters({ ...filters, status })}
+          />
+        )}
         {overview && (
           <TaskSummary
             statistics={getTaskStatistics(tasks)}
@@ -223,7 +240,19 @@ export default function Dashboard() {
           </div>
 
           <TaskFilterBar filters={filters} onChange={setFilters} />
-          {dueNow && !loading && visible.length === 0 ? (
+          {isToday && !loading && visible.length === 0 ? (
+            !listFailed && (
+              <TodayEmpty
+                filtered={scope.length > 0}
+                disabled={locked}
+                create={createTask}
+                clear={() => {
+                  setFilters(defaults);
+                  heading.current?.focus();
+                }}
+              />
+            )
+          ) : dueNow && !loading && visible.length === 0 ? (
             <div className="panel p-8 text-center">
               {scope.length > 0 ? (
                 <>
