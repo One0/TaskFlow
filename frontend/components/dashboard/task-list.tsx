@@ -1,3 +1,4 @@
+import { DeadlineIndicator } from "./deadline-indicator";
 import {
   priorityLabels,
   statusLabels,
@@ -17,6 +18,7 @@ const statusStyles: Record<Status, string> = {
 };
 
 type ListProps = {
+  today: string;
   visible: readonly Task[];
   total: number;
   loading: boolean;
@@ -26,6 +28,7 @@ type ListProps = {
   remove: (task: Task) => void;
 };
 export function TaskList({
+  today,
   visible,
   total,
   loading,
@@ -54,7 +57,7 @@ export function TaskList({
       {visible.map((task) => (
         <li
           key={task.id}
-          className="panel flex flex-wrap items-start gap-4 p-4 sm:p-5"
+          className="panel relative flex flex-wrap items-start gap-4 p-4 sm:p-5"
         >
           <button
             type="button"
@@ -67,7 +70,7 @@ export function TaskList({
           >
             {task.status === "done" ? "✓" : ""}
           </button>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-60">
             <h3
               className={`break-words font-semibold ${task.status === "done" ? "line-through text-slate-400" : ""}`}
             >
@@ -89,11 +92,7 @@ export function TaskList({
               >
                 {priorityLabels[task.priority]} priority
               </span>
-              {task.due_date && (
-                <time className="text-slate-400" dateTime={task.due_date}>
-                  Due {task.due_date}
-                </time>
-              )}
+              <DeadlineIndicator task={task} today={today} />
             </div>
           </div>
           <div className="flex gap-2">

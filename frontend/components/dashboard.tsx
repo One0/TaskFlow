@@ -136,6 +136,7 @@ export default function Dashboard() {
 
           <TaskFilterBar filters={filters} onChange={setFilters} />
           <TaskList
+            today={today}
             visible={visible}
             total={tasks.length}
             loading={loading}

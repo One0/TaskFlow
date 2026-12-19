@@ -1,3 +1,4 @@
+import { deadlineKind } from "./deadline";
 import type { Task } from "./tasks";
 
 export const views = [
@@ -22,12 +23,8 @@ export function groupTasks(tasks: readonly Task[], today: string) {
     Overview: tasks,
     "All Tasks": tasks,
     Today: tasks.filter((t) => t.due_date === today),
-    Upcoming: tasks.filter(
-      (t) => t.status !== "done" && t.due_date !== null && t.due_date > today,
-    ),
-    Overdue: tasks.filter(
-      (t) => t.status !== "done" && t.due_date !== null && t.due_date < today,
-    ),
+    Upcoming: tasks.filter((t) => deadlineKind(t, today) === "upcoming"),
+    Overdue: tasks.filter((t) => deadlineKind(t, today) === "overdue"),
     Completed: tasks.filter((t) => t.status === "done"),
   };
   return groups;

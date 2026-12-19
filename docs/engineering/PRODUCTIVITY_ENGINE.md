@@ -129,6 +129,56 @@ TZ=Europe/Warsaw npm run test -- tests/unit/task-sort.test.ts tests/components/t
 TZ=America/Los_Angeles npm run test -- tests/unit/task-sort.test.ts tests/components/task-sort.test.tsx
 ```
 
+## PROD-004 — Deadline indicators
+
+Deadlines V3 was accepted on 2026-12-19. This patch starts at
+`b6b8d5b94d3aa2208c09b342d6fac17d72e1961f` on PR #14. The previous
+list showed a raw date. Workspace navigation already had a global
+Overdue count. Both now share a single classification rule.
+
+| File under frontend | Responsibility |
+| --- | --- |
+| lib/deadline.ts | Classify tasks and derive relative labels from an injected local day |
+| lib/workspace.ts | Use the same classifier for Upcoming and Overdue membership |
+| components/dashboard.tsx | Pass the existing local day to the list |
+| components/dashboard/task-list.tsx | Preserve actions, filtering and order while letting badges wrap |
+| components/dashboard/deadline-indicator.tsx | Render text, decorative SVG, an overdue accent and a semantic time element |
+| tests/unit/deadline.test.ts | Check calendar arithmetic, cutoffs and membership |
+| tests/components/deadline.test.tsx | Check visible labels, status transitions and tab resume |
+| tests/e2e/deadline.spec.ts | Check Warsaw midnight, API persistence, editing and a 320 px viewport |
+
+| Situation | Row treatment |
+| --- | --- |
+| Missing date | No date, no time element |
+| Completed with a date | Neutral due date, no urgency |
+| Open and past due | 1 day late or N days late, warning icon and left accent |
+| Open and due today | Today |
+| Open and due tomorrow | Tomorrow |
+| Open and due in 2–7 days | In N days |
+| Open and due later | Upcoming |
+
+The dashboard owns a single local-midnight timer. A focus or visibility
+event refreshes it after suspension. Compare canonical API dates as
+calendar values. To count days, encode year, month and day as integer
+day numbers using a fixed UTC scale. This preserves the local date and
+avoids rounding 23-hour or 25-hour intervals. All dated rows keep the
+exact ISO date. A completed task due today stays in Today.
+
+The classifier reads validated task data. Rendering adds no requests,
+timers, local storage, raw HTML, writes, dependencies or permissions.
+The badges are informational. Use Edit for date changes. Check that
+labels remain understandable in grayscale and wrap without hiding actions.
+
+### Follow-up boundaries
+
+Due Now is an additional open-only filter. Counting scheduled open tasks
+measures task volume, not hours. A draft stays local until confirmation.
+The prototype's three-task target is an adjustable starting point. Planning
+should preserve manual choices, optionally skip weekends and leave overflow
+unchanged. The current API supports individual PUT requests. A batch cannot
+promise atomicity. Track successes, failures and conflicts separately.
+Refresh before retrying or undoing an edit and avoid overwriting newer work.
+
 ## Delivery sequence and acceptance checks
 
 Review each step before beginning the next one. Include tests with each
@@ -140,6 +190,11 @@ change. The final regression step verifies combinations across features.
 | PROD-002 | Add Overview, All Tasks, Today, Upcoming, Overdue and Completed navigation | One active destination, keyboard access and counts from the full collection. Use the same view predicate for counts and rows. |
 | PROD-003 | Sort a copy after view selection and filtering | Verify every key, ties, missing dates and frozen input. Preserve the existing order until a key is chosen. |
 | PROD-004 | Mark unfinished tasks before today | Show a text label and count. Verify done, today and undated exclusions. |
+| PROD-004A | Due Now | Include open tasks due today or earlier. Preserve search and sort. Test empty and rollover cases. |
+| PROD-004B | Quick rescheduling | Offer today, tomorrow, a week, a custom date or no date. Show open load. Retain prior data on failure. |
+| PROD-004C | Overdue review | Draft multiple changes oldest first. Preview before applying. Cancel without writes. |
+| PROD-004D | Deterministic suggestions | Fill available days by priority, original deadline and ID. Verify weekend skipping, manual overrides and overflow. |
+| PROD-004E | Capacity and undo | Compare seven days before and after. Test partial failure, conflicts and undo of confirmed writes. |
 | PROD-005 | Show tasks due today | Verify local midnight, edit, create, filter and empty states, including completed tasks. |
 | PROD-006 | Show future open tasks | Group by ascending day with sorting inside each group. Editing a date must move the row. |
 | PROD-007 | Show completed tasks | Reopen a task and verify removal from this view, updated counts and persistence after reload. |

@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Show local calendar deadlines with icons, text and exact dates. Open
+  overdue tasks show the number of days late. Completing a task clears
+  the warning and preserves its due date.
+- Verify deadline changes across midnight, daylight saving transitions,
+  leap years, mobile edits, completion and reopening.
+
 - Sort the visible task list by creation time, due date, priority, title
   or status in either direction. Default order restores the current
   collection order. Undated tasks stay last for both due-date directions.

@@ -19,12 +19,29 @@ and MySQL schema. PR #13 remains independent.
 | --- | --- | --- |
 | PROD-001 | Modular dashboard with independently tested views and controller | Verified on PR #14 at d17c1a0 |
 | PROD-002 | Navigate six task views, check counts and filter by priority | Verified on PR #14 at eb9e431 |
-| PROD-003 | Sort the filtered list by five keys, in either direction | Implementation ready for review |
-| PROD-004 | Identify late work with text and icons | Planned |
+| PROD-003 | Sort the filtered list by five keys, in either direction | Verified on PR #14 at b6b8d5b |
+| PROD-004 | See deadline badges, exact dates, days late and a consistent Overdue count | Implementation ready for review |
+| PROD-004A | Due Now combines open overdue and due-today tasks | Planned |
+| PROD-004B | Reschedule one task with date shortcuts and load hints | Planned |
+| PROD-004C | Review overdue tasks together and preview a draft | Planned |
+| PROD-004D | Suggest dates deterministically and respect manual choices | Planned |
+| PROD-004E | Compare seven-day capacity, apply a plan and undo successful changes | Planned |
 | PROD-005–007 | Plan today and upcoming work, reopen completed tasks, improve empty states | Planned |
 | PROD-008 / 008A | See overall progress and schedule work from a weekly planner | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
+
+### Deadlines V3
+
+Accepted on 2026-12-19. Mission 012 now has 21 review steps, with
+PROD-001 through PROD-003 verified. Each new step needs a signed commit
+and its own checks on PR #14. The deadline preview uses sample data.
+Production uses the existing task API and the browser's local day.
+
+The first delivery adds read-only indicators. Keep Today inclusive of
+completed tasks. Due Now will exclude them. Reuse the week projection in
+PROD-008A and the undo mechanism in PROD-009E. Keep simulation controls
+and the prototype's hard-coded identity out of the application.
 
 Keep tags on the backlog pending a storage decision. Frontend testing and
 dependency locking are already part of the project. Every increment must
