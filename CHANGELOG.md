@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Show seven days of unfiltered Upcoming workload with a daily limit and overload warnings.
+
 - Group upcoming open tasks by due date, starting tomorrow. Sort within
   days, add a task for a selected date and move tasks between groups by
   editing or rescheduling. Keep full upcoming counts while filtering.

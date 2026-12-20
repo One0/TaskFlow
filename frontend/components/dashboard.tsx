@@ -1,4 +1,5 @@
 "use client";
+import { WeekLoad } from "./dashboard/week-load";
 import { useLayoutEffect, useRef, useState } from "react";
 import { UpcomingTimeline } from "./dashboard/upcoming-timeline";
 import { shiftDay } from "@/lib/reschedule";
@@ -65,6 +66,7 @@ export default function Dashboard() {
     }
   }, [scheduled, reviewing]);
   const today = useLocalDay();
+  const [limit, setLimit] = useState(4);
   const groups = groupTasks(tasks, today);
   const [order, setOrder] = useState<TaskOrder>("default");
   const [dueNow, setDueNow] = useState(false);
@@ -155,6 +157,14 @@ export default function Dashboard() {
             </p>
           )}
         </div>
+        {upcoming && !loading && !listFailed && (
+          <WeekLoad
+            tasks={scope}
+            start={shiftDay(today, 1)}
+            limit={limit}
+            setLimit={setLimit}
+          />
+        )}
         {upcoming && !loading && listFailed && (
           <p className="panel p-6 text-center">
             Unable to confirm upcoming dates. Use Refresh to try again.
