@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Preview proposed dates, adjust selections and retry or undo confirmed plan changes.
+
 - Calculate deterministic Smart Balance proposals for eligible tasks within the selected seven days.
 
 - Drag the Move control to another day or activate it with keyboard or touch. Confirm the date before saving.

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import Dashboard from "@/components/dashboard";
@@ -96,4 +96,87 @@ it("requires confirmation for an internal drop and restores keyboard focus", asy
   await user.click(button("Apply date"));
   expect(lane(second)).toContainElement(button("Move Write"));
   expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+});
+it("checks overrides, opts out, cancels and invalidates a preview at midnight", async () => {
+  const user = await start([a, b, { ...a, id: 3, title: "Ship" }]);
+  await user.click(button("Smart Balance"));
+  expect(screen.getByText(/No feasible moves/)).toBeVisible();
+  fireEvent(screen.getByRole("dialog"), new Event("cancel"));
+  expect(button("Smart Balance")).toHaveFocus();
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  await user.click(button("High 1"));
+  await user.click(button("Smart Balance"));
+  expect(screen.getByLabelText("Destination for Write")).toHaveValue(
+    "2027-01-04",
+  );
+  await user.selectOptions(
+    screen.getByLabelText("Destination for Ship"),
+    "2027-01-04",
+  );
+  expect(button("Apply 2 changes")).toBeDisabled();
+  await user.click(screen.getByLabelText("Include Ship"));
+  expect(button("Apply 1 change")).toBeEnabled();
+  expect(screen.getByLabelText("Destination for Ship")).toBeDisabled();
+  await user.click(screen.getByLabelText("Include Ship"));
+  await user.click(screen.getByLabelText(/Skip weekend/));
+  expect(screen.getByLabelText("Destination for Write")).toHaveValue(second);
+  expect(button("Apply 2 changes")).toBeEnabled();
+  vi.setSystemTime(new Date(2027, 0, 1, 1));
+  act(() => window.dispatchEvent(new Event("focus")));
+  expect(screen.getByText(/Day changed/)).toBeVisible();
+  expect(button("Apply 0 changes")).toBeDisabled();
+  await user.click(button("Cancel"));
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+it("applies a selected proposal, retries unconfirmed work and undoes both", async () => {
+  const user = await start([a, b, { ...a, id: 3, title: "Ship" }]);
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  await user.click(button("Smart Balance"));
+  const saved = { ...a, due_date: "2027-01-04" };
+  const ship = { ...a, id: 3, title: "Ship" };
+  const sent = { ...ship, due_date: "2027-01-05" };
+  reply(a);
+  reply(saved);
+  vi.mocked(fetch).mockRejectedValueOnce(new Error("Offline"));
+  await user.click(button("Apply 2 changes"));
+  expect(await screen.findByText("Plan · 1 of 2 updated")).toHaveFocus();
+  reply(ship);
+  reply(sent);
+  await user.click(button("Retry unconfirmed"));
+  expect(await screen.findByText("Plan · 2 of 2 updated")).toBeVisible();
+  await user.click(button("Smart Balance"));
+  expect(screen.getByText(/Applying replaces/)).toBeVisible();
+  await user.click(button("Cancel"));
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  reply(saved);
+  reply(a);
+  reply(sent);
+  reply(ship);
+  await user.click(button("Undo plan"));
+  expect(await screen.findByText("Undo · 2 of 2 restored")).toBeVisible();
+});
+it("shows earlier destinations and applies only the included override", async () => {
+  const due_date = "2027-01-07";
+  const row = { ...a, due_date };
+  const user = await start([
+    row,
+    { ...b, due_date },
+    { ...row, id: 3, title: "Skip" },
+  ]);
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  await user.click(button("Smart Balance"));
+  await user.click(screen.getByLabelText("Include Skip"));
+  await user.selectOptions(
+    screen.getByLabelText("Destination for Write"),
+    first,
+  );
+  expect(screen.getByText("1 selected · 0 later")).toBeVisible();
+  reply(row);
+  reply(a);
+  await user.click(button("Apply 1 change"));
+  expect(await screen.findByText("Plan · 1 of 1 updated")).toBeVisible();
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(
+    JSON.parse(String(vi.mocked(fetch).mock.calls[2][1]?.body)).due_date,
+  ).toBe(first);
 });

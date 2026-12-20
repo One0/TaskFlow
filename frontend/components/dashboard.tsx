@@ -1,4 +1,5 @@
 "use client";
+import { BalanceDialog } from "./dashboard/balance-dialog";
 import { WeekBoard } from "./dashboard/week-board";
 import { WeekLoad } from "./dashboard/week-load";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -53,6 +54,7 @@ export default function Dashboard() {
   const [filters, setFilters] = useState<TaskFilters>(defaults);
   const [view, setView] = useState<View>("Overview");
   const heading = useRef<HTMLHeadingElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [scheduled, setScheduled] = useState<{
     task: Task;
@@ -60,7 +62,7 @@ export default function Dashboard() {
   } | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    if (!scheduled && !reviewing && trigger.current) {
+    if (!scheduled && !reviewing && !preview && trigger.current) {
       // The confirmed date may remove the row from the active view.
       const target = trigger.current.isConnected
         ? trigger.current
@@ -68,7 +70,7 @@ export default function Dashboard() {
       trigger.current = null;
       target?.focus();
     }
-  }, [scheduled, reviewing]);
+  }, [scheduled, reviewing, preview]);
   const today = useLocalDay();
   const [week, setWeek] = useState(false);
   const [anchor, setAnchor] = useState("");
@@ -97,7 +99,12 @@ export default function Dashboard() {
     activeOrder,
   );
   const title = dueNow ? "Due Now" : view;
-  const locked = busy || editor !== null || scheduled !== null || reviewing;
+  const locked =
+    busy ||
+    editor !== null ||
+    scheduled !== null ||
+    reviewing ||
+    preview !== null;
   const isToday = title === "Today";
   const createTask = () =>
     openEditor(undefined, isToday ? today : upcoming ? start : null);
@@ -193,6 +200,18 @@ export default function Dashboard() {
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                className="secondary min-h-11 text-teal-200"
+                aria-haspopup="dialog"
+                disabled={locked}
+                onClick={(event) => {
+                  trigger.current = event.currentTarget;
+                  setPreview(today);
+                }}
+              >
+                Smart Balance
+              </button>
               {week && (
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -428,6 +447,22 @@ export default function Dashboard() {
             <TaskList {...listProps} total={tasks.length} loading={loading} />
           )}
         </section>
+        {preview && (
+          <BalanceDialog
+            tasks={scope}
+            start={start}
+            limit={limit}
+            expired={preview !== today}
+            replacesReport={report !== null}
+            close={() => setPreview(null)}
+            apply={(changes) => {
+              trigger.current = null;
+              setPreview(null);
+              heading.current?.focus();
+              void applyPlan(changes);
+            }}
+          />
+        )}
         {reviewing && (
           <OverdueReview
             replacesReport={report !== null}
