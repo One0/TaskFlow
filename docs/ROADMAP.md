@@ -33,7 +33,7 @@ and MySQL schema. PR #13 remains independent.
 | PROD-006C | Drag to reschedule with confirmation and a keyboard alternative | Implementation ready for review |
 | PROD-006D | Smart Balance suggestions with deterministic capacity checks | Implementation ready for review |
 | PROD-006E | Preview selected moves, apply, retry and undo | Implementation ready for review |
-| PROD-006F | Accessibility and regression checks across both Upcoming views | Planned |
+| PROD-006F | Accessibility and regression checks across both Upcoming views | Implementation ready for review |
 | PROD-007 | Reopen completed tasks and improve empty states | Planned |
 | PROD-008 / 008A | Extend global metrics and connect Overview and Today to the shared week planner | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |

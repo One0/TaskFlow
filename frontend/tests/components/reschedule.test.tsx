@@ -8,13 +8,13 @@ import { installModalClock } from "../fixtures/modal-clock";
 installModalClock();
 const row = task({ title: "Review", due_date: "2026-12-30", priority: "high" });
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const trigger = () => button("Reschedule Review");
+const trigger = () => button(/^Reschedule Review\b/);
 const dialog = () => screen.getByRole("dialog", { name: "Reschedule" });
 async function setup(items = [row]) {
   const user = userEvent.setup();
   vi.mocked(fetch).mockResolvedValueOnce(Response.json(items));
   render(<Dashboard />);
-  await screen.findByRole("button", { name: "Reschedule Review" });
+  await screen.findByRole("button", { name: /^Reschedule Review\b/ });
   return user;
 }
 
@@ -63,7 +63,7 @@ it.each([
   ).toBeVisible();
   expect(trigger()).toHaveFocus();
   expect(trigger()).toHaveTextContent(date ?? "No date");
-  expect(button("Reschedule Unchanged")).toBeVisible();
+  expect(button("Reschedule Unchanged No date")).toBeVisible();
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 

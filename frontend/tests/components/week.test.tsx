@@ -124,7 +124,7 @@ it("checks overrides, opts out, cancels and invalidates a preview at midnight", 
   vi.setSystemTime(new Date(2027, 0, 1, 1));
   act(() => window.dispatchEvent(new Event("focus")));
   expect(screen.getByText(/Day changed/)).toBeVisible();
-  expect(button("Apply 0 changes")).toBeDisabled();
+  expect(button("Apply 2 changes")).toBeDisabled();
   await user.click(button("Cancel"));
   expect(fetch).toHaveBeenCalledTimes(1);
 });
@@ -179,4 +179,28 @@ it("shows earlier destinations and applies only the included override", async ()
   expect(
     JSON.parse(String(vi.mocked(fetch).mock.calls[2][1]?.body)).due_date,
   ).toBe(first);
+});
+it("jumps from the unbounded timeline to the requested day even after browsing ahead", async () => {
+  const user = await start();
+  await user.click(button("Week"));
+  await user.click(button("Next week"));
+  await user.click(button("Timeline"));
+  const jump = button("0 Sat 02 · Open 2027-01-02 · Limit 4");
+  jump.focus();
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("region", { name: second })).toHaveFocus();
+  expect(button("Week")).toHaveAttribute("aria-pressed", "true");
+  await user.click(button("2 Fri 01 · Open 2027-01-01 · Limit 4"));
+  expect(screen.getByRole("region", { name: first })).toHaveFocus();
+});
+it("offers weekend review when weekday capacity is exhausted", async () => {
+  const user = await start([
+    a,
+    b,
+    ...[4, 5, 6, 7].map((id) => task({ id, due_date: "2027-01-0" + id })),
+  ]);
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  expect(button("Smart Balance")).toHaveAccessibleDescription(
+    /Review weekend options/,
+  );
 });

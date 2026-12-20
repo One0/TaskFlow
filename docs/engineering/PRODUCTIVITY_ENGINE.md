@@ -393,8 +393,8 @@ proxy, input validation and existing single-record write semantics.
 ## PROD-006 — Upcoming Timeline
 
 The accepted Aurora V3 prototype splits planning into seven reviews.
-This increment implements the chronological timeline. Week navigation,
-capacity, drag and drop and automated suggestions follow separately.
+The first delivery covers the chronological timeline. The following
+six increments add week planning and regression checks.
 
 | Path under frontend | Responsibility |
 | --- | --- |
@@ -429,6 +429,45 @@ All grouping and filtering are local. Use the existing same-origin proxy,
 React text rendering, validation and confirmation flows. No additional
 storage, network calls for grouping, schema changes or third-party scripts
 are needed. Existing single-record write concurrency limits still apply.
+
+## PROD-006A–F — Upcoming week planner
+
+- A. WeekLoad projects seven calendar days from local tomorrow. The
+  in-memory limit starts at four and ranges from one to eight tasks.
+  The chart counts all open work even when filters hide cards.
+- B. Timeline keeps all future dates. Week shows seven consecutive days
+  including empty days. Navigation uses calendar dates and stops at
+  tomorrow when moving backwards. New task uses the range start in Week.
+  A day button uses that exact date. Sorting applies within each day.
+- C. Drag a card's Move button to a different day. Clicking or pressing
+  Enter on Move opens the same editable date dialog. External drops are
+  ignored. Dropping preselects a date and never writes by itself. A manual
+  move may exceed the suggested limit. It uses single-task rescheduling.
+- D. balanceWeek scans overloaded days chronologically. Only unstarted
+  low and medium tasks are eligible, in that order, then by ascending ID.
+  Each proposal reserves one free slot in the displayed week. Rank targets
+  by absolute calendar distance, projected count and earlier date.
+  Weekend exclusion applies only to destinations. The default skips them.
+  This greedy strategy may leave overload when tasks are protected or
+  capacity is insufficient. It makes no claim of global optimality.
+- E. Smart Balance includes filtered tasks. Review each old and proposed
+  date. Exclude rows or change destinations before applying. Changing
+  weekend policy rebuilds the choices. A day change invalidates the plan.
+  Reject empty plans and any increase above the greater of the original
+  load and the limit. Other days may remain over the limit.
+  Use the PROD-004E report with per-task read checks, sequential writes,
+  retry of unconfirmed work and undo of confirmed writes only. A new
+  applied plan or page reload ends the previous undo opportunity.
+  Capacity reflects the loaded snapshot. Concurrent edits between a read
+  and a write remain possible without transactional server support.
+- F. Activate a workload bar to focus its day, including an empty one.
+  Escape closes a modal and restores focus. A removed trigger falls back
+  to the heading. The report receives focus on completion. The dashboard
+  and week tests cover filtered load, stale plans, opt-outs, collisions,
+  partial failure and recovery. Playwright exercises Chromium with FastAPI
+  and SQLite, including 320 px, drag confirmation, keyboard focus, undo
+  and the Warsaw spring DST boundary. Check VoiceOver and touch gestures
+  on a physical device before release.
 
 ## Delivery sequence and acceptance checks
 

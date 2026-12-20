@@ -1,3 +1,4 @@
+import { balanceWeek } from "@/lib/balance";
 import { capacityWeek } from "@/lib/date-plan";
 import type { Task } from "@/lib/tasks";
 
@@ -11,13 +12,20 @@ export function WeekLoad({
   start,
   limit,
   setLimit,
+  disabled,
+  jump,
+  review,
 }: {
   tasks: readonly Task[];
   start: string;
   limit: number;
+  disabled: boolean;
+  jump: (date: string) => void;
+  review: (button: HTMLButtonElement) => void;
   setLimit: (value: number) => void;
 }) {
   const days = capacityWeek(tasks, [], start);
+  const count = balanceWeek(tasks, start, limit, true).moves.length;
   const max = Math.max(limit, ...days.map((d) => d.before));
   const over = days.filter((d) => d.before > limit);
   return (
@@ -29,13 +37,14 @@ export function WeekLoad({
         <div>
           <h2 className="font-semibold">Weekly workload</h2>
           <p className="text-xs text-slate-300">
-            All open tasks · Includes filtered tasks
+            All open tasks · Select a day to open Week
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm">
           Daily task limit
           <select
             className="min-h-11 rounded-lg border border-slate-600 bg-slate-900 px-3"
+            disabled={disabled}
             value={limit}
             onChange={(e) => setLimit(Number(e.target.value))}
           >
@@ -47,13 +56,19 @@ export function WeekLoad({
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1">
         {days.map(({ date, before }) => (
-          <div key={date} className="min-w-0 text-center text-xs tabular-nums">
+          <button
+            type="button"
+            disabled={disabled}
+            key={date}
+            onClick={() => jump(date)}
+            className="min-w-0 rounded-lg py-1 text-center text-xs tabular-nums hover:bg-teal-300/10 focus-visible:bg-teal-300/10"
+          >
             <strong
               className={before > limit ? "text-amber-200" : "text-teal-200"}
             >
               {before}
             </strong>
-            <div
+            <span
               aria-hidden="true"
               className="relative my-2 flex h-16 items-end justify-center"
             >
@@ -70,13 +85,15 @@ export function WeekLoad({
                 }
                 style={{ height: (before / max) * 100 + "%" }}
               />
-            </div>
-            <time dateTime={date} aria-label={date}>
-              {short.format(new Date(date))}
-              <br />
+            </span>{" "}
+            <time dateTime={date}>
+              {short.format(new Date(date))} <br />
               {date.slice(8)}
-            </time>
-          </div>
+            </time>{" "}
+            <span className="sr-only">
+              · Open {date} · Limit {limit}
+            </span>
+          </button>
         ))}
       </div>
       <p role="status" className="mt-4 text-sm text-slate-200">
@@ -93,6 +110,28 @@ export function WeekLoad({
           "All days within limit"
         )}
       </p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-300/20 bg-violet-400/10 p-3">
+        <p className="text-sm text-violet-100" id="balance-summary">
+          {count
+            ? count +
+              " suggested " +
+              (count === 1 ? "move" : "moves") +
+              " · Weekdays only"
+            : over.length
+              ? "No weekday moves available. Review weekend options."
+              : "No changes needed."}
+        </p>
+        <button
+          type="button"
+          aria-describedby="balance-summary"
+          aria-haspopup="dialog"
+          className="min-h-11 rounded-xl bg-violet-200 px-4 text-sm font-semibold text-slate-950 hover:bg-violet-100"
+          disabled={disabled}
+          onClick={(event) => review(event.currentTarget)}
+        >
+          Smart Balance
+        </button>
+      </div>
     </section>
   );
 }

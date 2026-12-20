@@ -46,7 +46,7 @@ test("groups future open work at 320px and persists edits and day-specific creat
   await page.getByLabel("Due date", { exact: true }).fill("2027-01-04");
   await button("Save task").click();
   await expect(titles).toHaveText(["Alpha", "Draft", "Later", "Zulu"]);
-  await button("Reschedule Alpha").click();
+  await button("Reschedule Alpha Tomorrow Due 2027-01-01").click();
   await button("Remove date").click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(titles).toHaveText(["Draft", "Later", "Zulu"]);

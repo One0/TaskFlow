@@ -1,5 +1,6 @@
 "use client";
 import { BalanceDialog } from "./dashboard/balance-dialog";
+import { flushSync } from "react-dom";
 import { WeekBoard } from "./dashboard/week-board";
 import { WeekLoad } from "./dashboard/week-load";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -54,7 +55,11 @@ export default function Dashboard() {
   const [filters, setFilters] = useState<TaskFilters>(defaults);
   const [view, setView] = useState<View>("Overview");
   const heading = useRef<HTMLHeadingElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{
+    day: string;
+    tasks: readonly Task[];
+    start: string;
+  } | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [scheduled, setScheduled] = useState<{
     task: Task;
@@ -200,18 +205,6 @@ export default function Dashboard() {
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                className="secondary min-h-11 text-teal-200"
-                aria-haspopup="dialog"
-                disabled={locked}
-                onClick={(event) => {
-                  trigger.current = event.currentTarget;
-                  setPreview(today);
-                }}
-              >
-                Smart Balance
-              </button>
               {week && (
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -245,6 +238,19 @@ export default function Dashboard() {
               start={start}
               limit={limit}
               setLimit={setLimit}
+              disabled={locked}
+              review={(button) => {
+                trigger.current = button;
+                setPreview({ day: today, tasks: scope, start });
+              }}
+              jump={(date) => {
+                // Commit the board before focusing a lane that may not be mounted yet.
+                flushSync(() => {
+                  setWeek(true);
+                  setAnchor(start);
+                });
+                document.getElementById("week-" + date)!.focus();
+              }}
             />
           </>
         )}
@@ -374,7 +380,9 @@ export default function Dashboard() {
 
           {upcoming && (
             <p className="mb-3 text-sm text-slate-400">
-              Earliest day first. Sorting applies within each day.
+              {board
+                ? "Drag Move to another day or select Move to change the date."
+                : "Earliest day first. Sorting applies within each day."}
             </p>
           )}
           <TaskFilterBar filters={filters} onChange={setFilters} />
@@ -449,10 +457,10 @@ export default function Dashboard() {
         </section>
         {preview && (
           <BalanceDialog
-            tasks={scope}
-            start={start}
+            tasks={preview.tasks}
+            start={preview.start}
             limit={limit}
-            expired={preview !== today}
+            expired={preview.day !== today}
             replacesReport={report !== null}
             close={() => setPreview(null)}
             apply={(changes) => {
@@ -490,7 +498,7 @@ export default function Dashboard() {
           />
         )}
       </main>
-      <footer className="workspace-footer mt-12 border-t border-slate-800 pt-4 text-xs text-slate-500">
+      <footer className="workspace-footer mt-12 border-t border-slate-800 pt-4 text-xs text-slate-400">
         TaskFlow · Open source · Built for focused work.
       </footer>
     </div>

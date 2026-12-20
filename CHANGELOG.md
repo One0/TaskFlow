@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Open a day from the workload chart with keyboard focus and test week navigation, drag confirmation and mobile undo.
+
 - Preview proposed dates, adjust selections and retry or undo confirmed plan changes.
 
 - Calculate deterministic Smart Balance proposals for eligible tasks within the selected seven days.

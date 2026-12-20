@@ -120,15 +120,12 @@ export function TaskList({
               <button
                 type="button"
                 aria-haspopup="dialog"
-                aria-label={`Reschedule ${task.title}`}
-                aria-describedby={`deadline-${task.id}`}
                 disabled={disabled}
                 className="group inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-1 text-left enabled:hover:bg-slate-800"
                 onClick={(event) => schedule(task, event.currentTarget)}
               >
-                <span id={`deadline-${task.id}`}>
-                  <DeadlineIndicator task={task} today={today} />
-                </span>
+                <span className="sr-only">Reschedule {task.title}</span>{" "}
+                <DeadlineIndicator task={task} today={today} />
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 16 16"

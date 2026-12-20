@@ -46,6 +46,8 @@ export function WeekBoard({
           <section
             key={date}
             aria-label={date}
+            tabIndex={-1}
+            id={"week-" + date}
             data-active={allowed && hover === date ? "yes" : "no"}
             onDragOver={(event) => {
               if (allowed) {
@@ -58,7 +60,7 @@ export function WeekBoard({
               if (allowed) schedule(drag.task, drag.button, date);
               setDrag(null);
             }}
-            className="data-[active=yes]:ring-2 data-[active=yes]:ring-teal-300 min-w-0 rounded-2xl border border-slate-700 bg-slate-900/50 p-2"
+            className="scroll-mt-4 focus:ring-2 focus:ring-teal-300 data-[active=yes]:ring-2 data-[active=yes]:ring-teal-300 min-w-0 rounded-2xl border border-slate-700 bg-slate-900/50 p-2"
           >
             <h3 className="flex flex-wrap items-center justify-between gap-1 px-1 text-sm font-semibold">
               <time dateTime={date}>{label.format(new Date(date))}</time>
