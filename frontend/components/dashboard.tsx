@@ -54,7 +54,10 @@ export default function Dashboard() {
   const [view, setView] = useState<View>("Overview");
   const heading = useRef<HTMLHeadingElement>(null);
   const [reviewing, setReviewing] = useState(false);
-  const [scheduled, setScheduled] = useState<Task | null>(null);
+  const [scheduled, setScheduled] = useState<{
+    task: Task;
+    date?: string;
+  } | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
     if (!scheduled && !reviewing && trigger.current) {
@@ -98,9 +101,9 @@ export default function Dashboard() {
   const isToday = title === "Today";
   const createTask = () =>
     openEditor(undefined, isToday ? today : upcoming ? start : null);
-  function schedule(task: Task, button: HTMLButtonElement) {
+  function schedule(task: Task, button: HTMLButtonElement, date?: string) {
     trigger.current = button;
-    setScheduled(task);
+    setScheduled({ task, date });
   }
   const listProps = {
     today,
@@ -358,6 +361,7 @@ export default function Dashboard() {
           <TaskFilterBar filters={filters} onChange={setFilters} />
           {board && !loading && !listFailed ? (
             <WeekBoard
+              schedule={schedule}
               start={start}
               limit={limit}
               tasks={scope}
@@ -441,7 +445,8 @@ export default function Dashboard() {
         )}
         {scheduled && (
           <RescheduleDialog
-            task={scheduled}
+            task={scheduled.task}
+            initialDate={scheduled.date}
             tasks={tasks}
             today={today}
             busy={busy}

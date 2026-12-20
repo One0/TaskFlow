@@ -4,6 +4,7 @@ import type { Task } from "@/lib/tasks";
 
 type Props = {
   task: Task;
+  initialDate?: string;
   tasks: readonly Task[];
   today: string;
   busy: boolean;
@@ -13,6 +14,7 @@ type Props = {
 
 export function RescheduleDialog({
   task,
+  initialDate,
   tasks,
   today,
   busy,
@@ -21,7 +23,7 @@ export function RescheduleDialog({
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef(false);
-  const [custom, setCustom] = useState(task.due_date ?? "");
+  const [custom, setCustom] = useState(initialDate ?? task.due_date ?? "");
   const [failure, setFailure] = useState("");
   const choices = [
     ["Today", today],

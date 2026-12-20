@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Drag the Move control to another day or activate it with keyboard or touch. Confirm the date before saving.
+
 - Navigate upcoming weeks and create tasks on any day, including empty days.
 
 - Show seven days of unfiltered Upcoming workload with a daily limit and overload warnings.

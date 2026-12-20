@@ -1,11 +1,12 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import Dashboard from "@/components/dashboard";
 import { createTaskFixture as task } from "../fixtures/tasks";
 import { installModalClock } from "../fixtures/modal-clock";
 installModalClock();
-const first = "2027-01-01";
+const first = "2027-01-01",
+  second = "2027-01-02";
 const a = task({ title: "Write", due_date: first, priority: "low" });
 const b = task({ id: 2, title: "Review", due_date: first, priority: "high" });
 const button = (name: string) => screen.getByRole("button", { name });
@@ -60,4 +61,39 @@ it("navigates adjacent weeks, seeds drafts and restores the entire timeline", as
   expect(button("Previous week")).toBeDisabled();
   await user.click(button("Timeline"));
   expect(screen.getByRole("heading", { name: "Review" })).toBeVisible();
+});
+it("requires confirmation for an internal drop and restores keyboard focus", async () => {
+  const user = await start();
+  await user.click(button("Week"));
+  const move = button("Move Write");
+  const lane = (name: string) => screen.getByRole("region", { name });
+  const dataTransfer = { setData: vi.fn() };
+  fireEvent.dragOver(lane(second));
+  fireEvent.drop(lane(second));
+  fireEvent.dragStart(move, { dataTransfer });
+  fireEvent.drop(lane(first));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.dragStart(move, { dataTransfer });
+  fireEvent.dragOver(lane(second));
+  expect(lane(second)).toHaveAttribute("data-active", "yes");
+  fireEvent.drop(lane(second));
+  fireEvent.dragEnd(move);
+  expect(screen.getByLabelText("Custom date")).toHaveValue(second);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await user.click(button("Cancel"));
+  expect(move).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(screen.getByLabelText("Custom date")).toHaveValue(first);
+  fireEvent.change(screen.getByLabelText("Custom date"), {
+    target: { value: second },
+  });
+  vi.mocked(fetch).mockRejectedValueOnce(new Error("Offline"));
+  await user.click(button("Apply date"));
+  expect(screen.getByRole("alert")).toHaveTextContent("Offline");
+  expect(lane(first)).toContainElement(move);
+  reply(a);
+  reply({ ...a, due_date: second });
+  await user.click(button("Apply date"));
+  expect(lane(second)).toContainElement(button("Move Write"));
+  expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
 });

@@ -30,7 +30,7 @@ and MySQL schema. PR #13 remains independent.
 | PROD-006 | Upcoming Timeline with open future dates and per-day creation | Verified on PR #14 at b016182 |
 | PROD-006A | Weekly workload, daily limit and overload indicators | Implementation ready for review |
 | PROD-006B | Interactive Week view and shared date navigation | Implementation ready for review |
-| PROD-006C | Drag to reschedule with confirmation and a keyboard alternative | Planned |
+| PROD-006C | Drag to reschedule with confirmation and a keyboard alternative | Implementation ready for review |
 | PROD-006D | Smart Balance suggestions with deterministic capacity checks | Planned |
 | PROD-006E | Preview selected moves, apply, retry and undo | Planned |
 | PROD-006F | Accessibility and regression checks across both Upcoming views | Planned |
