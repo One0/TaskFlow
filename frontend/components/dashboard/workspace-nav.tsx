@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { priorities, priorityLabels, type Task } from "@/lib/tasks";
 import { views, type View, type groupTasks } from "@/lib/workspace";
 import type { TaskFilters } from "@/lib/task-selectors";
@@ -51,6 +51,30 @@ export function WorkspaceNav({
 }: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const media = window.matchMedia?.("(max-width: 42rem)");
+    if (!media) return;
+    const panel = document.getElementById("workspace-panel")!;
+    let last = document.activeElement;
+    const remember = () => {
+      last = document.activeElement;
+    };
+    function resize(event: MediaQueryListEvent) {
+      if (event.matches && panel.contains(last)) trigger.current!.focus();
+      if (!event.matches && last === trigger.current)
+        (
+          panel.querySelector<HTMLButtonElement>("[aria-current]") ??
+          panel.querySelector("button")!
+        ).focus();
+      setOpen(false);
+    }
+    document.addEventListener("focusin", remember);
+    media.addEventListener("change", resize);
+    return () => {
+      media.removeEventListener("change", resize);
+      document.removeEventListener("focusin", remember);
+    };
+  }, []);
   function close() {
     setOpen(false);
     if (open) trigger.current?.focus();
@@ -68,7 +92,7 @@ export function WorkspaceNav({
           <path d="M1 9L13 21 19 14 12 6H4Z" fill="#a0ffe8" />
           <path d="M13 21L13 34 23 23Z" fill="#0ab19f" />
         </svg>
-        TaskFlow
+        <strong className="nav-caption">TaskFlow</strong>
         <button
           ref={trigger}
           className="workspace-toggle"
@@ -85,6 +109,7 @@ export function WorkspaceNav({
           {views.map((name) => (
             <button
               key={name}
+              title={name}
               aria-current={name === view ? "page" : undefined}
               onClick={() => {
                 close();
@@ -92,7 +117,7 @@ export function WorkspaceNav({
               }}
             >
               <Icon path={paths[name]} />
-              {name}{" "}
+              <strong className="nav-caption font-normal">{name}</strong>{" "}
               {name !== "Overview" && name !== "Analytics" && (
                 <span className={name === "Overdue" ? "text-rose-300" : ""}>
                   {loading ? "—" : groups[name].length}
@@ -106,6 +131,7 @@ export function WorkspaceNav({
           {[...priorities].reverse().map((level) => (
             <button
               key={level}
+              title={priorityLabels[level]}
               data-priority={level}
               aria-pressed={priority === level}
               onClick={() => {
@@ -114,7 +140,9 @@ export function WorkspaceNav({
               }}
             >
               <Icon path="M5 22V4c6-5 8 4 15-1v11c-7 5-9-4-15 1" />
-              {priorityLabels[level]}{" "}
+              <strong className="nav-caption font-normal">
+                {priorityLabels[level]}
+              </strong>{" "}
               <span>
                 {loading
                   ? "—"

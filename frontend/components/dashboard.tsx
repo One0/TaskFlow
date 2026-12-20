@@ -149,18 +149,6 @@ export default function Dashboard() {
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
-      <header className="workspace-header">
-        <span className="text-sm text-slate-400">
-          Workspace / <strong className="text-slate-100">{title}</strong>
-        </span>
-        <button
-          className="action"
-          disabled={loading || locked}
-          onClick={createTask}
-        >
-          + New task
-        </button>
-      </header>
       <WorkspaceNav
         groups={groups}
         view={dueNow ? null : view}
@@ -179,6 +167,18 @@ export default function Dashboard() {
           heading.current?.focus();
         }}
       />
+      <header className="workspace-header">
+        <span className="text-sm text-slate-400">
+          Workspace / <strong className="text-slate-100">{title}</strong>
+        </span>
+        <button
+          className="action"
+          disabled={loading || locked}
+          onClick={createTask}
+        >
+          + New task
+        </button>
+      </header>
       <main className="workspace-main">
         <div
           className={
