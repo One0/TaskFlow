@@ -48,20 +48,26 @@ and MySQL schema. PR #13 remains independent.
 | PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Verified at 17826fb |
 | PROD-008E | Smart Balance preview, apply and undo from Analytics | Verified at 17826fb |
 | PROD-008F | Accessibility, mobile and cross-view regression checks | Verified at 17826fb |
-| PROD-009 | Aurora V4 contrast and focus visibility | Joint review pending |
-| PROD-009A | Editor focus return and draft protection | Joint review pending |
-| PROD-009B | Responsive navigation and tablet rail | Joint review pending |
-| PROD-009C | Skip link and searchable command palette | Joint review pending |
-| PROD-009D | Mobile navigation and touch targets | Joint review pending |
-| PROD-009E | Status undo, feedback and reduced motion | Joint review pending |
-| PROD-009F | Keyboard and responsive regression suite | Joint review pending |
-| PROD-010 | Verify the integrated experience and merged main | Planned |
+| PROD-009 | Aurora V4 contrast and focus visibility | Verified on PR #14 at dfe7ebd |
+| PROD-009A | Editor focus return and draft protection | Verified on PR #14 at dfe7ebd |
+| PROD-009B | Responsive navigation and tablet rail | Verified on PR #14 at dfe7ebd |
+| PROD-009C | Skip link and searchable command palette | Verified on PR #14 at dfe7ebd |
+| PROD-009D | Mobile navigation and touch targets | Verified on PR #14 at dfe7ebd |
+| PROD-009E | Status undo, feedback and reduced motion | Verified on PR #14 at dfe7ebd |
+| PROD-009F | Keyboard and responsive regression suite | Verified on PR #14 at dfe7ebd |
+| PROD-010 | Guard updates and deletion against stale revisions | Joint verification pending |
+| PROD-010A | Exercise conflicts across clients | Joint verification pending |
+| PROD-010B | Check accessible command names and keyboard focus | Joint verification pending |
+| PROD-010C | Smoke test Firefox, mobile WebKit and Chromium touch | Joint verification pending |
+| PROD-010D | Run HTTP and browser checks on standalone builds | Joint verification pending |
+| PROD-010E | Check mutation evidence and revision propagation | Joint verification pending |
+| PROD-010F | Verify PR and merged main | Joint verification pending |
 
 ### Aurora V4 · Adaptive Workspace
 
-Accepted 2026-12-20. The seventh adaptive step brings the plan to 39
-reviews, with 31 verified through PROD-008F. Review all seven signed
-commits together on PR #14. PROD-010 remains the integration gate.
+Accepted 2026-12-20. All seven adaptive commits passed joint review at dfe7ebd.
+The expanded plan has 45 steps, with 38 verified through PROD-009F.
+See [the integration gate](engineering/PROD-010.md) for the final seven.
 Keep the existing date-only API, local day, status model and planner.
 Use the system motion preference and a guarded single-status undo.
 

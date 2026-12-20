@@ -6,7 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject outdated dashboard updates and deletes while retaining editor drafts on conflict.
+- Align command labels with their accessible names.
+
 ### Added
+
+- Return a task revision and accept an optional X-Task-Revision write precondition.
+- Exercise production builds, accessibility, browser compatibility and conflict recovery in CI.
 
 - Improve field, checkbox and keyboard focus contrast in the adaptive workspace.
 - Navigate with a tablet rail, phone dock and searchable command palette.
