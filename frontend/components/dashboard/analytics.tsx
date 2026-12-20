@@ -1,3 +1,4 @@
+import { shiftDay } from "@/lib/reschedule";
 import { useRef, useState } from "react";
 import { capacityWeek } from "@/lib/date-plan";
 import { getTaskStatistics } from "@/lib/task-statistics";
@@ -8,6 +9,8 @@ type Props = {
   overdue: readonly Task[];
   today: string;
   limit: number;
+  setLimit: (value: number) => void;
+  create: (date: string) => void;
   loading: boolean;
   failed: boolean;
   disabled: boolean;
@@ -19,11 +22,16 @@ export function Analytics({
   overdue,
   today,
   limit,
+  setLimit,
+  create,
   loading,
   failed,
   disabled,
   refresh,
 }: Props) {
+  const [anchor, setAnchor] = useState("");
+  const start = anchor > today ? anchor : today;
+  const [selected, select] = useState("");
   const modal = useRef<HTMLDialogElement>(null);
   const [detail, setDetail] = useState("");
   function inspect(name: string) {
@@ -48,7 +56,15 @@ export function Analytics({
       </div>
     );
   const { total, done, inProgress, todo, progress } = getTaskStatistics(tasks);
-  const days = capacityWeek(tasks, [], today);
+  const days = capacityWeek(tasks, [], start);
+  const focusDay = days.some((d) => d.date === selected) ? selected : start;
+  const agenda = tasks.filter(
+    (t) => t.status !== "done" && t.due_date === focusDay,
+  );
+  function jump(date: string) {
+    setAnchor(date);
+    select(date);
+  }
   const scheduled = days.reduce((sum, d) => sum + d.before, 0);
   const capacity = limit * days.length;
   const excess = days.reduce(
@@ -151,8 +167,41 @@ export function Analytics({
         <section className="panel p-4 sm:p-6" aria-label="Weekly workload">
           <h2 className="text-lg font-semibold">Weekly workload</h2>
           <p className="muted">
-            {today} – {days[6].date}
+            {start} – {days[6].date}
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              className="secondary"
+              aria-label="Previous week"
+              disabled={start === today}
+              onClick={() => jump(shiftDay(start, -7))}
+            >
+              ←
+            </button>
+            <button className="secondary" onClick={() => jump(today)}>
+              Today
+            </button>
+            <button
+              className="secondary"
+              aria-label="Next week"
+              onClick={() => jump(shiftDay(start, 7))}
+            >
+              →
+            </button>
+            <label className="text-sm">
+              Daily limit{" "}
+              <select
+                className="secondary bg-slate-900"
+                disabled={disabled}
+                value={limit}
+                onChange={(e) => setLimit(Number(e.target.value))}
+              >
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <p className="mt-4 text-xs text-teal-200">
             Open tasks · Daily limit {limit}{" "}
             <span className="ml-2 text-rose-300">Above limit</span>
@@ -166,25 +215,38 @@ export function Analytics({
             <ol className="grid grid-cols-7 gap-1">
               {days.map(({ date, before }) => (
                 <li key={date} className="text-center text-xs">
-                  <div className="relative mx-auto flex h-36 max-w-10 flex-col justify-end">
-                    <span className="mb-1 font-semibold">{before}</span>
-                    <div
-                      aria-hidden="true"
-                      className="shrink-0 rounded-t-md bg-rose-400"
-                      style={{
-                        height: (144 * Math.max(0, before - limit)) / peak,
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="shrink-0 rounded-t-sm bg-linear-to-t from-teal-700 to-teal-200"
-                      style={{ height: (144 * Math.min(before, limit)) / peak }}
-                    />
-                  </div>
-                  <time dateTime={date} className="mt-2 block text-slate-300">
-                    <span className="sr-only"> open on {date.slice(0, 8)}</span>
-                    {date.slice(8)}
-                  </time>
+                  <button
+                    type="button"
+                    className="block w-full rounded-md pt-6 -mt-6 aria-pressed:bg-teal-400/10 aria-pressed:ring-1 aria-pressed:ring-teal-300"
+                    title={date}
+                    aria-pressed={date === focusDay}
+                    onClick={() => select(date)}
+                  >
+                    <div className="relative mx-auto flex h-36 max-w-10 flex-col justify-end">
+                      <span className="mb-1 font-semibold">{before}</span>
+                      <div
+                        aria-hidden="true"
+                        className="shrink-0 rounded-t-md bg-rose-400"
+                        style={{
+                          height: (144 * Math.max(0, before - limit)) / peak,
+                        }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="shrink-0 rounded-t-sm bg-linear-to-t from-teal-700 to-teal-200"
+                        style={{
+                          height: (144 * Math.min(before, limit)) / peak,
+                        }}
+                      />
+                    </div>
+                    <time dateTime={date} className="mt-2 block text-slate-300">
+                      <span className="sr-only">
+                        {" "}
+                        open on {date.slice(0, 8)}
+                      </span>
+                      {date.slice(8)}
+                    </time>
+                  </button>
                 </li>
               ))}
             </ol>
@@ -192,6 +254,23 @@ export function Analytics({
           <p className="muted mt-5 border-t border-slate-700 pt-3">
             Tasks above daily limits · {excess}
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <h3 aria-live="polite">
+              {focusDay} · {agenda.length} open
+            </h3>
+            <button
+              className="secondary"
+              disabled={disabled}
+              onClick={() => create(focusDay)}
+            >
+              Add task on {focusDay}
+            </button>
+          </div>
+          {agenda.map((t) => (
+            <p key={t.id} className="mt-2 text-sm wrap-anywhere">
+              {t.title} · {t.priority}
+            </p>
+          ))}
         </section>
         <section className="panel p-4 sm:p-6" aria-label="Task status">
           <h2 className="text-lg font-semibold">Task status</h2>

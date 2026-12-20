@@ -185,7 +185,7 @@ export default function Dashboard() {
           </h1>
           {analytics && (
             <p className="mt-2 text-slate-200">
-              Workspace progress and the next seven days
+              Workspace progress and weekly workload
             </p>
           )}
           {completed && !loading && !listFailed && (
@@ -399,6 +399,8 @@ export default function Dashboard() {
         )}
         {analytics ? (
           <Analytics
+            setLimit={setLimit}
+            create={(date) => openEditor(undefined, date)}
             tasks={tasks}
             overdue={groups.Overdue}
             today={today}
