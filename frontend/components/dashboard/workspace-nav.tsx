@@ -31,6 +31,8 @@ function Icon({ path }: { path: string }) {
 }
 
 type Props = {
+  create: () => void;
+  locked: boolean;
   groups: ReturnType<typeof groupTasks>;
   view: View | null;
   scope: readonly Task[];
@@ -41,6 +43,8 @@ type Props = {
 };
 
 export function WorkspaceNav({
+  create,
+  locked,
   groups,
   scope,
   view,
@@ -61,7 +65,10 @@ export function WorkspaceNav({
     };
     function resize(event: MediaQueryListEvent) {
       if (event.matches && panel.contains(last)) trigger.current!.focus();
-      if (!event.matches && last === trigger.current)
+      if (
+        !event.matches &&
+        (last === trigger.current || last?.closest(".dock"))
+      )
         (
           panel.querySelector<HTMLButtonElement>("[aria-current]") ??
           panel.querySelector("button")!
@@ -80,78 +87,127 @@ export function WorkspaceNav({
     if (open) trigger.current?.focus();
   }
   return (
-    <aside
-      className="workspace-side"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") close();
-      }}
-    >
-      <div className="workspace-brand">
-        <svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M1 22L13 34 39 5H27L13 21 8 16Z" fill="#52e3ca" />
-          <path d="M1 9L13 21 19 14 12 6H4Z" fill="#a0ffe8" />
-          <path d="M13 21L13 34 23 23Z" fill="#0ab19f" />
-        </svg>
-        <strong className="nav-caption">TaskFlow</strong>
-        <button
-          ref={trigger}
-          className="workspace-toggle"
-          aria-expanded={open}
-          aria-controls="workspace-panel"
-          onClick={() => setOpen(!open)}
-        >
-          <Icon path="M3 5h18M3 12h18M3 19h18" /> Menu
-        </button>
-      </div>
-      <div id="workspace-panel" data-open={open}>
-        <nav aria-label="Workspace">
-          <p>Workspace</p>
-          {views.map((name) => (
-            <button
-              key={name}
-              title={name}
-              aria-current={name === view ? "page" : undefined}
-              onClick={() => {
-                close();
-                onView(name);
-              }}
-            >
-              <Icon path={paths[name]} />
-              <strong className="nav-caption font-normal">{name}</strong>{" "}
-              {name !== "Overview" && name !== "Analytics" && (
-                <span className={name === "Overdue" ? "text-rose-300" : ""}>
-                  {loading ? "—" : groups[name].length}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-        <div role="group" aria-label="Quick priority filters">
-          <p>Priority</p>
-          {[...priorities].reverse().map((level) => (
-            <button
-              key={level}
-              title={priorityLabels[level]}
-              data-priority={level}
-              aria-pressed={priority === level}
-              onClick={() => {
-                close();
-                onPriority(priority === level ? "all" : level);
-              }}
-            >
-              <Icon path="M5 22V4c6-5 8 4 15-1v11c-7 5-9-4-15 1" />
-              <strong className="nav-caption font-normal">
-                {priorityLabels[level]}
-              </strong>{" "}
-              <span>
-                {loading
-                  ? "—"
-                  : scope.filter((t) => t.priority === level).length}
-              </span>
-            </button>
-          ))}
+    <>
+      {" "}
+      <aside
+        className="workspace-side"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") close();
+        }}
+      >
+        <div className="workspace-brand">
+          <svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M1 22L13 34 39 5H27L13 21 8 16Z" fill="#52e3ca" />
+            <path d="M1 9L13 21 19 14 12 6H4Z" fill="#a0ffe8" />
+            <path d="M13 21L13 34 23 23Z" fill="#0ab19f" />
+          </svg>
+          <strong className="nav-caption">TaskFlow</strong>
+          <button
+            ref={trigger}
+            className="workspace-toggle"
+            aria-expanded={open}
+            aria-controls="workspace-panel"
+            onClick={() => setOpen(!open)}
+          >
+            <Icon path="M3 5h18M3 12h18M3 19h18" /> Menu
+          </button>
         </div>
-      </div>
-    </aside>
+        <div id="workspace-panel" data-open={open}>
+          <nav aria-label="Workspace">
+            <p>Workspace</p>
+            {views.map((name) => (
+              <button
+                key={name}
+                title={name}
+                aria-current={name === view ? "page" : undefined}
+                onClick={() => {
+                  close();
+                  onView(name);
+                }}
+              >
+                <Icon path={paths[name]} />
+                <strong className="nav-caption font-normal">{name}</strong>{" "}
+                {name !== "Overview" && name !== "Analytics" && (
+                  <span className={name === "Overdue" ? "text-rose-300" : ""}>
+                    {loading ? "—" : groups[name].length}
+                  </span>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div role="group" aria-label="Quick priority filters">
+            <p>Priority</p>
+            {[...priorities].reverse().map((level) => (
+              <button
+                key={level}
+                title={priorityLabels[level]}
+                data-priority={level}
+                aria-pressed={priority === level}
+                onClick={() => {
+                  close();
+                  onPriority(priority === level ? "all" : level);
+                }}
+              >
+                <Icon path="M5 22V4c6-5 8 4 15-1v11c-7 5-9-4-15 1" />
+                <strong className="nav-caption font-normal">
+                  {priorityLabels[level]}
+                </strong>{" "}
+                <span>
+                  {loading
+                    ? "—"
+                    : scope.filter((t) => t.priority === level).length}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </aside>
+      <nav className="dock" aria-label="Quick navigation">
+        {(["Today", "Upcoming", "Add", "Completed", "More"] as const).map(
+          (name) => {
+            if (name === "Add")
+              return (
+                <button
+                  key={name}
+                  disabled={loading || locked}
+                  className="dock-add"
+                  aria-label="Quick create"
+                  onClick={create}
+                >
+                  <Icon path="M12 3v18M3 12h18" />
+                </button>
+              );
+            if (name === "More")
+              return (
+                <button
+                  key={name}
+                  aria-expanded={open}
+                  aria-controls="workspace-panel"
+                  onClick={() => {
+                    setOpen(!open);
+                    trigger.current!.focus();
+                  }}
+                >
+                  <Icon path="M3 12h2m6 0h2m6 0h2" />
+                  More
+                </button>
+              );
+            return (
+              <button
+                key={name}
+                aria-current={view === name ? "page" : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  onView(name);
+                }}
+              >
+                <Icon path={paths[name]} />
+                {name === "Completed" ? "Done" : name}
+              </button>
+            );
+          },
+        )}
+      </nav>
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { capacityWeek } from "@/lib/date-plan";
+import { sortTasks } from "@/lib/task-sort";
 import { getTaskStatistics } from "@/lib/task-statistics";
 import type { TaskFilters } from "@/lib/task-selectors";
 import { statuses, statusLabels, type Task } from "@/lib/tasks";
@@ -118,5 +120,76 @@ export function TodayEmpty({
         {filtered ? "Clear filters" : "Add task for today"}
       </button>
     </div>
+  );
+}
+
+export function TodayOutlook({
+  tasks,
+  start,
+  limit,
+  disabled,
+  jump,
+  edit,
+}: {
+  tasks: readonly Task[];
+  start: string;
+  limit: number;
+  disabled: boolean;
+  jump: (date: string) => void;
+  edit: (task: Task) => void;
+}) {
+  const days = capacityWeek(tasks, [], start);
+  const max = Math.max(limit, ...days.map((d) => d.before));
+  return (
+    <section
+      aria-label="Planning outlook"
+      className="panel mt-8 min-w-0 self-start p-4"
+    >
+      <h2 className="font-semibold">Weekly workload</h2>
+      <p className="muted">Next seven days · Daily limit {limit}</p>
+      <div className="my-4 grid grid-cols-7 gap-1">
+        {days.map(({ date, before }) => (
+          <button
+            key={date}
+            disabled={disabled}
+            aria-label={"Open " + date + " · " + before + " tasks"}
+            onClick={() => jump(date)}
+            className="min-w-0 rounded-lg py-2 text-xs tabular-nums hover:bg-slate-800"
+          >
+            {before}
+            <span
+              className="mx-auto my-2 flex h-16 w-4 items-end rounded bg-slate-700"
+              aria-hidden="true"
+            >
+              <span
+                className={
+                  "w-full rounded " +
+                  (before > limit ? "bg-amber-300" : "bg-teal-300")
+                }
+                style={{ height: (before / max) * 100 + "%" }}
+              />
+            </span>
+            {date.slice(-2)}
+          </button>
+        ))}
+      </div>
+      <h2 className="font-semibold">Up next</h2>
+      {tasks.length === 0 ? (
+        <p className="muted">No upcoming tasks</p>
+      ) : (
+        sortTasks(tasks, "earliest")
+          .slice(0, 3)
+          .map((task) => (
+            <button
+              key={task.id}
+              disabled={disabled}
+              onClick={() => edit(task)}
+              className="block min-h-11 w-full wrap-anywhere border-t border-slate-700 py-3 text-left text-sm hover:text-teal-200"
+            >
+              {task.title} · {task.due_date}
+            </button>
+          ))
+      )}
+    </section>
   );
 }

@@ -19,7 +19,7 @@ import { getTaskStatistics } from "@/lib/task-statistics";
 import { sortTasks, type TaskOrder } from "@/lib/task-sort";
 import { DueNowToggle } from "./dashboard/due-now-toggle";
 import { TaskSort } from "./dashboard/task-sort";
-import { TodayEmpty, TodaySummary } from "./dashboard/today-view";
+import { TodayOutlook, TodayEmpty, TodaySummary } from "./dashboard/today-view";
 import { TaskSummary } from "./dashboard/task-summary";
 import { TaskEditor } from "./dashboard/task-editor";
 import { TaskFilterBar } from "./dashboard/task-filters";
@@ -160,6 +160,8 @@ export default function Dashboard() {
         Skip to main content
       </a>
       <WorkspaceNav
+        create={createTask}
+        locked={locked}
         groups={groups}
         view={dueNow ? null : view}
         scope={scope}
@@ -199,7 +201,7 @@ export default function Dashboard() {
       <main className="workspace-main">
         <div
           className={
-            overview || upcoming || completed || analytics
+            overview || upcoming || completed || analytics || isToday
               ? "aurora-banner"
               : "mb-6"
           }
@@ -463,128 +465,158 @@ export default function Dashboard() {
             tasks={scope}
           />
         ) : (
-          <section className="mt-8" aria-labelledby="tasks-heading">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <h2 id="tasks-heading" className="text-xl font-semibold">
-                  {board ? "Week" : upcoming ? "Timeline" : "Your tasks"}{" "}
-                  <span className="ml-1 text-sm font-normal text-slate-400">
-                    {visible.length}
-                  </span>
-                </h2>
-                <DueNowToggle
-                  active={dueNow}
-                  disabled={loading || locked}
-                  onChange={setDueNow}
-                />
-                {groups.Overdue.length > 0 && (
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-xl border border-rose-300/30 bg-rose-400/10 px-3 text-sm font-medium text-rose-200 hover:bg-rose-400/20"
-                    aria-haspopup="dialog"
+          <div
+            className={
+              isToday
+                ? "grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]"
+                : "contents"
+            }
+          >
+            <section className="mt-8 min-w-0" aria-labelledby="tasks-heading">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 id="tasks-heading" className="text-xl font-semibold">
+                    {board ? "Week" : upcoming ? "Timeline" : "Your tasks"}{" "}
+                    <span className="ml-1 text-sm font-normal text-slate-400">
+                      {visible.length}
+                    </span>
+                  </h2>
+                  <DueNowToggle
+                    active={dueNow}
                     disabled={loading || locked}
-                    onClick={(event) => {
-                      trigger.current = event.currentTarget;
-                      setReviewing(true);
-                    }}
+                    onChange={setDueNow}
+                  />
+                  {groups.Overdue.length > 0 && (
+                    <button
+                      type="button"
+                      className="min-h-11 rounded-xl border border-rose-300/30 bg-rose-400/10 px-3 text-sm font-medium text-rose-200 hover:bg-rose-400/20"
+                      aria-haspopup="dialog"
+                      disabled={loading || locked}
+                      onClick={(event) => {
+                        trigger.current = event.currentTarget;
+                        setReviewing(true);
+                      }}
+                    >
+                      Review overdue · {groups.Overdue.length}
+                    </button>
+                  )}
+                </div>
+                <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+                  <TaskSort
+                    withinDay={upcoming}
+                    order={activeOrder}
+                    onChange={setOrder}
+                  />
+                  <button
+                    className="secondary"
+                    disabled={loading || locked}
+                    onClick={() => void load()}
                   >
-                    Review overdue · {groups.Overdue.length}
+                    Refresh
                   </button>
-                )}
+                </div>
               </div>
-              <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-                <TaskSort
-                  withinDay={upcoming}
-                  order={activeOrder}
-                  onChange={setOrder}
-                />
-                <button
-                  className="secondary"
-                  disabled={loading || locked}
-                  onClick={() => void load()}
-                >
-                  Refresh
-                </button>
-              </div>
-            </div>
 
-            {upcoming && (
-              <p className="mb-3 text-sm text-slate-400">
-                {board
-                  ? "Drag Move to another day or select Move to change the date."
-                  : "Earliest day first. Sorting applies within each day."}
-              </p>
-            )}
-            <TaskFilterBar filters={filters} onChange={setFilters} />
-            {board && !loading && !listFailed ? (
-              <WeekBoard
-                schedule={schedule}
-                start={start}
-                limit={limit}
-                tasks={scope}
-                visible={visible}
-                disabled={locked}
-                edit={openEditor}
-                create={(date) => openEditor(undefined, date)}
-              />
-            ) : upcoming && !loading ? (
-              <UpcomingTimeline
-                {...listProps}
-                total={scope.length}
-                failed={listFailed}
-                create={(date) => openEditor(undefined, date)}
-                clear={() => {
-                  setFilters(defaults);
-                  heading.current?.focus();
-                }}
-              />
-            ) : isToday && !loading && visible.length === 0 ? (
-              !listFailed && (
-                <TodayEmpty
-                  filtered={scope.length > 0}
+              {upcoming && (
+                <p className="mb-3 text-sm text-slate-400">
+                  {board
+                    ? "Drag Move to another day or select Move to change the date."
+                    : "Earliest day first. Sorting applies within each day."}
+                </p>
+              )}
+              <TaskFilterBar filters={filters} onChange={setFilters} />
+              {board && !loading && !listFailed ? (
+                <WeekBoard
+                  schedule={schedule}
+                  start={start}
+                  limit={limit}
+                  tasks={scope}
+                  visible={visible}
                   disabled={locked}
-                  create={createTask}
+                  edit={openEditor}
+                  create={(date) => openEditor(undefined, date)}
+                />
+              ) : upcoming && !loading ? (
+                <UpcomingTimeline
+                  {...listProps}
+                  total={scope.length}
+                  failed={listFailed}
+                  create={(date) => openEditor(undefined, date)}
                   clear={() => {
                     setFilters(defaults);
                     heading.current?.focus();
                   }}
                 />
-              )
-            ) : dueNow && !loading && visible.length === 0 ? (
-              <div className="panel p-8 text-center">
-                {scope.length > 0 ? (
-                  <>
-                    <p className="font-semibold">No matching tasks</p>
-                    <button
-                      className="secondary mt-3"
-                      onClick={() => setFilters(defaults)}
-                    >
-                      Clear filters
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <p className="font-semibold">
-                      {error
-                        ? "Unable to confirm deadlines"
-                        : "Nothing due right now"}
-                    </p>
-                    <button
-                      className="secondary mt-3"
-                      onClick={() => {
-                        setDueNow(false);
-                        heading.current?.focus();
-                      }}
-                    >
-                      Back to {view}
-                    </button>
-                  </>
-                )}
-              </div>
-            ) : (
-              <TaskList {...listProps} total={tasks.length} loading={loading} />
+              ) : isToday && !loading && visible.length === 0 ? (
+                !listFailed && (
+                  <TodayEmpty
+                    filtered={scope.length > 0}
+                    disabled={locked}
+                    create={createTask}
+                    clear={() => {
+                      setFilters(defaults);
+                      heading.current?.focus();
+                    }}
+                  />
+                )
+              ) : dueNow && !loading && visible.length === 0 ? (
+                <div className="panel p-8 text-center">
+                  {scope.length > 0 ? (
+                    <>
+                      <p className="font-semibold">No matching tasks</p>
+                      <button
+                        className="secondary mt-3"
+                        onClick={() => setFilters(defaults)}
+                      >
+                        Clear filters
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold">
+                        {error
+                          ? "Unable to confirm deadlines"
+                          : "Nothing due right now"}
+                      </p>
+                      <button
+                        className="secondary mt-3"
+                        onClick={() => {
+                          setDueNow(false);
+                          heading.current?.focus();
+                        }}
+                      >
+                        Back to {view}
+                      </button>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <TaskList
+                  {...listProps}
+                  total={tasks.length}
+                  loading={loading}
+                />
+              )}
+            </section>
+            {isToday && !loading && !listFailed && (
+              <TodayOutlook
+                tasks={groups.Upcoming}
+                start={tomorrow}
+                limit={limit}
+                disabled={locked}
+                edit={openEditor}
+                jump={(date) => {
+                  flushSync(() => {
+                    setWeek(true);
+                    setView("Upcoming");
+                    setAnchor(tomorrow);
+                    setFilters(defaults);
+                  });
+                  document.getElementById("week-" + date)!.focus();
+                }}
+              />
             )}
-          </section>
+          </div>
         )}
         {preview && (
           <BalanceDialog
