@@ -26,7 +26,7 @@ async function setup() {
 }
 const input = () =>
   screen.getByRole("combobox", { name: "Search commands and tasks" });
-const palette = () => btn("Command palette");
+const palette = () => btn("Commands — Command palette");
 const check = () => screen.getByRole("checkbox", { name: "Complete Ship" });
 it("filters commands, wraps the active option and dispatches views and edits", async () => {
   const user = await setup();
@@ -46,7 +46,7 @@ it("filters commands, wraps the active option and dispatches views and edits", a
   await user.click(screen.getByRole("option", { name: /High priority/ }));
   expect(screen.getByLabelText("Filter by priority")).toHaveValue("high");
   await user.click(palette());
-  await user.click(screen.getByRole("option", { name: /Today View/ }));
+  await user.click(screen.getByRole("option", { name: /Today\s*View/ }));
   expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   await user.click(palette());
   await user.type(input(), "Ship{Enter}");

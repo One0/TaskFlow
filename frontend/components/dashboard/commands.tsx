@@ -50,7 +50,7 @@ export function Commands(props: Props) {
         ref={trigger}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+k Control+k Alt+k"
-        aria-label="Command palette"
+        aria-label="Commands — Command palette"
         disabled={props.disabled}
         onClick={() => setOpen(true)}
       >
@@ -127,7 +127,7 @@ function Palette({
   return (
     <dialog
       ref={ref}
-      aria-label="Command palette"
+      aria-label="Commands — Command palette"
       className="panel m-auto w-[min(94vw,36rem)] p-4 text-slate-100 backdrop:bg-black/70 backdrop:backdrop-blur-sm"
       onCancel={close}
     >
@@ -173,12 +173,11 @@ function Palette({
             id={"cmd-" + i}
             key={kind + label}
             role="option"
-            aria-label={label + " " + kind}
             aria-selected={i === active}
             onClick={() => select(i)}
             className="flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 hover:bg-slate-800 aria-selected:bg-teal-950 aria-selected:text-teal-200"
           >
-            <span className="wrap-anywhere">{label}</span>
+            <span className="wrap-anywhere">{label}{" "}</span>
             <small className="shrink-0 text-slate-300">{kind}</small>
           </div>
         ))}
