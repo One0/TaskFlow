@@ -1,4 +1,5 @@
 "use client";
+import { ProgressRing } from "./dashboard/history-summary";
 import { CompletedView } from "./dashboard/completed-view";
 import { BalanceDialog } from "./dashboard/balance-dialog";
 import { flushSync } from "react-dom";
@@ -31,6 +32,7 @@ const defaults: TaskFilters = { search: "", status: "all", priority: "all" };
 
 export default function Dashboard() {
   const {
+    historyChanges,
     tasks,
     listFailed,
     loading,
@@ -166,6 +168,9 @@ export default function Dashboard() {
             overview || upcoming || completed ? "aurora-banner" : "mb-6"
           }
         >
+          {completed && !loading && !listFailed && (
+            <ProgressRing done={scope.length} total={tasks.length} />
+          )}
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             ref={heading}
@@ -175,7 +180,7 @@ export default function Dashboard() {
           </h1>
           {completed && !loading && !listFailed && (
             <p className="mt-2 text-slate-200">
-              {scope.length} of {tasks.length} tasks done ·{" "}
+              {scope.length} of {tasks.length} done ·{" "}
               {tasks.length - scope.length} open
             </p>
           )}
@@ -357,7 +362,9 @@ export default function Dashboard() {
             refresh={load}
             edit={openEditor}
             remove={remove}
-            reopen={toggle}
+            changes={historyChanges}
+            today={today}
+            tasks={scope}
           />
         ) : (
           <section className="mt-8" aria-labelledby="tasks-heading">

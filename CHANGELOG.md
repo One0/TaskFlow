@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Show workspace progress, seven local update days and all-date priority counts in Completed.
+- Confirm a visible selection, retry unconfirmed status changes and undo the last confirmed reopen operation.
+
 - Browse completed tasks by local update day, filter history and reopen individual tasks with their original deadlines.
 
 - Open a day from the workload chart with keyboard focus and test week navigation, drag confirmation and mobile undo.

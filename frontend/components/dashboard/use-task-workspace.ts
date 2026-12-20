@@ -1,3 +1,4 @@
+import { useReopen } from "./use-reopen";
 import { runPlan, undoChanges, type DateChange } from "@/lib/date-plan";
 import type { Report } from "./plan-report";
 import { rescheduleTask } from "@/lib/reschedule";
@@ -19,6 +20,7 @@ export function useTaskWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const historyChanges = useReopen(setTasks, setBusy, setError, setNotice);
   const [editor, setEditor] = useState<TaskInput | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -165,6 +167,7 @@ export function useTaskWorkspace() {
   }
 
   return {
+    historyChanges,
     tasks,
     listFailed,
     loading,

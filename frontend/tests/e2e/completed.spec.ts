@@ -46,3 +46,33 @@ test("Completed filters and reopens without losing fields across reload", async 
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
+test("mobile batch confirmation and undo persist, including past deadlines", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  for (const title of ["Plan", "Review"])
+    await seedTask(request, { title, status: "done", due_date: "2026-01-02" });
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Menu");
+  await click("Completed 2");
+  await click("Select");
+  await click("Select visible");
+  page.once("dialog", (d) => d.accept());
+  await click("Reopen selected (2)");
+  await expect(page.getByText("No completed tasks")).toBeVisible();
+  expect((await listTasks(request)).map((t) => t.status)).toEqual([
+    "todo",
+    "todo",
+  ]);
+  await click("Undo reopen");
+  await expect(page.getByText("Restored 2 · Unconfirmed 0")).toBeVisible();
+  await page.reload();
+  await click("Menu");
+  await click("Completed 2");
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  for (const t of await listTasks(request))
+    expect(t).toMatchObject({ status: "done", due_date: "2026-01-02" });
+});

@@ -35,12 +35,12 @@ and MySQL schema. PR #13 remains independent.
 | PROD-006E | Preview selected moves, apply, retry and undo | Verified on PR #14 at dfe9407 |
 | PROD-006F | Accessibility and regression checks across both Upcoming views | Verified on PR #14 at c6fb583 |
 | PROD-007 | Completed history, filters, individual reopen and empty states | Implementation ready for review |
-| PROD-007A | Workspace progress ring using all tasks | Planned |
-| PROD-007B | Interactive seven-day chart of last updates to done tasks | Planned |
-| PROD-007C | Completed priority distribution across all dates | Planned |
-| PROD-007D | Visible selection and confirmed batch reopen | Planned |
-| PROD-007E | Undo confirmed changes and recover partial failures | Planned |
-| PROD-007F | Keyboard, mobile, accessibility and regression checks | Planned |
+| PROD-007A | Workspace progress ring using all tasks | Implemented · joint review pending |
+| PROD-007B | Interactive seven-day chart of last updates to done tasks | Implemented · joint review pending |
+| PROD-007C | Completed priority distribution across all dates | Implemented · joint review pending |
+| PROD-007D | Visible selection and confirmed batch reopen | Implemented · joint review pending |
+| PROD-007E | Undo confirmed changes and recover partial failures | Implemented · joint review pending |
+| PROD-007F | Keyboard, mobile, accessibility and regression checks | Implemented · joint review pending |
 | PROD-008 / 008A | Extend global metrics and connect Overview and Today to the shared week planner | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
@@ -49,8 +49,7 @@ and MySQL schema. PR #13 remains independent.
 
 Accepted 2026-12-20. The six follow-ups bring the plan to 33 reviews.
 17 steps through PROD-006F are verified. The maintainer confirmed the
-reruns for PROD-006C through F. Each remaining delivery needs its own
-signed commit and checks on PR #14.
+reruns for PROD-006C through F. PROD-007A–F share one signed delivery and a joint review on PR #14 after implementation. PROD-007 is the base at 570bc1f. Other deliveries retain their own checks.
 
 History groups current Done records by the local day of their last update.
 The API has no completion timestamp. Edits can move records between days.

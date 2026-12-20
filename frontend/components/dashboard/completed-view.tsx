@@ -1,3 +1,5 @@
+import { colors, instant, HistorySummary } from "./history-summary";
+import type { useReopen } from "./use-reopen";
 import { useRef, useState } from "react";
 import type { TaskFilters } from "@/lib/task-selectors";
 import { sortTasks } from "@/lib/task-sort";
@@ -15,18 +17,10 @@ type Props = {
   refresh: () => void;
   edit: (task: Task) => void;
   remove: (task: Task) => void;
-  reopen: (task: Task) => Promise<void>;
+  changes: ReturnType<typeof useReopen>;
+  today: string;
+  tasks: readonly Task[];
 };
-const colors = {
-  high: "text-rose-300",
-  medium: "text-amber-300",
-  low: "text-sky-300",
-};
-// FastAPI can serialize a UTC timestamp without its offset.
-function instant(t: Task) {
-  const iso = t.updated_at;
-  return new Date(/Z$|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + "Z");
-}
 function compareUpdates(a: Task, b: Task) {
   const fraction = (t: Task) =>
     t.updated_at[19] === "." ? Number.parseFloat(t.updated_at.slice(19)) : 0;
@@ -35,7 +29,7 @@ function compareUpdates(a: Task, b: Task) {
   );
 }
 export function CompletedView({
-  rows,
+  rows: filtered,
   count,
   filters,
   change,
@@ -45,8 +39,26 @@ export function CompletedView({
   refresh,
   edit,
   remove,
-  reopen,
+  changes,
+  today,
+  tasks,
 }: Props) {
+  const [date, setDate] = useState("");
+  const [selection, setSelection] = useState<Task[] | null>(null);
+  const { receipt, run } = changes;
+  const rows = filtered.filter(
+    (t) => !date || calendarDay(instant(t)) === date,
+  );
+  const chosen = rows.filter((t) => selection?.includes(t));
+  function chooseDate(value: string) {
+    setSelection(null);
+    setDate(value);
+  }
+  function apply(items: Task[], undo = false, previous: Task[] = []) {
+    heading.current?.focus();
+    setSelection(null);
+    void run(items, undo, previous);
+  }
   const [sort, setSort] = useState("recent");
   const heading = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -60,6 +72,47 @@ export function CompletedView({
         );
   return (
     <section aria-labelledby="history-heading">
+      {!loading && !failed && (
+        <HistorySummary
+          tasks={tasks}
+          today={today}
+          selected={date}
+          choose={chooseDate}
+        />
+      )}
+      {receipt && (
+        <div className="panel mb-4 flex flex-wrap items-center gap-3 p-4">
+          <p role="status">
+            {receipt.undo ? "Restored" : "Reopened"} {receipt.saved.length} ·
+            Unconfirmed {receipt.pending.length}
+          </p>
+          {receipt.pending.length > 0 && (
+            <>
+              <span className="muted wrap-anywhere">
+                {receipt.pending.map((t) => t.title).join(", ")}
+              </span>
+              <button
+                className="secondary"
+                disabled={disabled || loading || failed}
+                onClick={() =>
+                  apply(receipt.pending, receipt.undo, receipt.saved)
+                }
+              >
+                Retry unconfirmed
+              </button>
+            </>
+          )}
+          {!receipt.undo && receipt.saved.length > 0 && (
+            <button
+              className="secondary"
+              disabled={disabled || loading || failed}
+              onClick={() => apply(receipt.saved, true)}
+            >
+              Undo reopen
+            </button>
+          )}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <h2
           id="history-heading"
@@ -83,7 +136,10 @@ export function CompletedView({
         <button
           className="secondary"
           disabled={loading || disabled}
-          onClick={refresh}
+          onClick={() => {
+            setSelection(null);
+            refresh();
+          }}
         >
           Refresh
         </button>
@@ -103,6 +159,47 @@ export function CompletedView({
         </div>
       ) : (
         <>
+          <div className="mb-3 flex flex-wrap gap-2">
+            {date && (
+              <button className="secondary" onClick={() => chooseDate("")}>
+                {date} ×
+              </button>
+            )}
+            <button
+              className="secondary"
+              disabled={disabled}
+              onClick={() => setSelection(selection ? null : [])}
+            >
+              {selection ? "Cancel selection" : "Select"}
+            </button>
+            {selection && (
+              <>
+                <button
+                  className="secondary"
+                  disabled={disabled}
+                  onClick={() => setSelection(rows)}
+                >
+                  Select visible
+                </button>
+                <button
+                  className="action"
+                  disabled={disabled || !chosen.length}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Move " +
+                          chosen.length +
+                          " selected tasks to To do and keep their due dates?",
+                      )
+                    )
+                      apply(chosen);
+                  }}
+                >
+                  Reopen selected ({chosen.length})
+                </button>
+              </>
+            )}
+          </div>
           <div className="mb-4 flex flex-wrap gap-2">
             <input
               className="field min-w-0 flex-1 basis-64"
@@ -110,7 +207,10 @@ export function CompletedView({
               aria-label="Search completed tasks"
               placeholder="Search completed tasks…"
               value={filters.search}
-              onChange={(e) => change({ ...filters, search: e.target.value })}
+              onChange={(e) => {
+                setSelection(null);
+                change({ ...filters, search: e.target.value });
+              }}
             />
             <div
               className="flex flex-wrap gap-1"
@@ -122,7 +222,10 @@ export function CompletedView({
                   key={p}
                   className="secondary px-2 aria-pressed:border-teal-300 aria-pressed:bg-teal-300/10"
                   aria-pressed={filters.priority === p}
-                  onClick={() => change({ ...filters, priority: p })}
+                  onClick={() => {
+                    setSelection(null);
+                    change({ ...filters, priority: p });
+                  }}
                 >
                   {p === "all" ? "All" : priorityLabels[p]}
                 </button>
@@ -135,6 +238,7 @@ export function CompletedView({
               <button
                 className="secondary mt-3"
                 onClick={() => {
+                  chooseDate("");
                   change({ priority: "all", status: "all", search: "" });
                   search.current?.focus();
                 }}
@@ -162,12 +266,28 @@ export function CompletedView({
                           </p>
                         )}
                       <div className="panel flex flex-wrap items-center gap-3 p-4">
-                        <span
-                          className="grid size-8 place-items-center rounded-full bg-teal-400/10 text-teal-300"
-                          aria-hidden="true"
-                        >
-                          ✓
-                        </span>
+                        {selection ? (
+                          <input
+                            type="checkbox"
+                            className="size-6 accent-teal-300"
+                            aria-label={"Select " + t.title}
+                            checked={chosen.includes(t)}
+                            onChange={(e) =>
+                              setSelection(
+                                e.target.checked
+                                  ? [...chosen, t]
+                                  : chosen.filter((x) => x !== t),
+                              )
+                            }
+                          />
+                        ) : (
+                          <span
+                            className="grid size-8 place-items-center rounded-full bg-teal-400/10 text-teal-300"
+                            aria-hidden="true"
+                          >
+                            ✓
+                          </span>
+                        )}
                         <div className="min-w-0 flex-1 basis-48">
                           <h3 className="font-semibold wrap-anywhere">
                             {t.title}
@@ -193,10 +313,7 @@ export function CompletedView({
                             className="secondary text-teal-200"
                             aria-label={"Reopen " + t.title}
                             disabled={disabled}
-                            onClick={async () => {
-                              heading.current?.focus();
-                              await reopen(t);
-                            }}
+                            onClick={() => apply([t])}
                           >
                             ↶ Reopen
                           </button>

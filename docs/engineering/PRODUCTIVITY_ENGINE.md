@@ -573,4 +573,16 @@ no atomic optimistic concurrency guard.
 Review with a past deadline and a filtered list. Reopen using Enter,
 check the global and filtered counts, reload and verify the deadline,
 priority, description and To do status. Also test a failed request and
-the no-results reset. Batch operations and undo are later deliveries.
+the no-results reset. See the integrated follow-up below.
+
+
+### PROD-007A–F · Integrated review
+
+- A. Progress is the rounded Done share of all tasks, zero for an empty workspace.
+- B. Count one latest update per currently Done task over today and the six preceding local dates. The seven buttons intersect search and priority. Activate again to clear. This is not a completion event log.
+- C. Priority totals include every Done record, even those outside the seven days.
+- D. Selection uses visible snapshots. Review the selected count in the native confirmation before sequential writes. Cancelling leaves the selection intact.
+- E. Keep one in-memory receipt across navigation. Retry only unconfirmed rows. Undo uses confirmed server snapshots and restores Done, which changes updated_at. Starting another operation replaces the receipt. Reload discards it. After ambiguous responses refresh to reconcile. The read before each PUT checks identity, timestamps and editable fields. It cannot eliminate concurrent writes between GET and PUT. Batches are not atomic.
+- F. Exercise dates, selection, cancellation, partial failure, stale data and retry in Vitest. Playwright checks mobile confirmation, persistence, keyboard access and preserved deadlines against a disposable database.
+
+Review the six steps together on PR #14. No schema, endpoint or dependency changes.
