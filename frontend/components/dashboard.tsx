@@ -211,6 +211,43 @@ export default function Dashboard() {
             </p>
           )}
         </div>
+        {(overview || isToday) && !loading && !listFailed && (
+          <div className="my-4 flex flex-wrap gap-2">
+            <button
+              className="secondary"
+              disabled={locked}
+              onClick={() => {
+                setView("Upcoming");
+                setWeek(true);
+                setAnchor(tomorrow);
+                setFilters(defaults);
+                heading.current?.focus();
+              }}
+            >
+              Plan upcoming week
+            </button>
+            <button
+              className="secondary"
+              disabled={locked}
+              onClick={() => {
+                setView("Analytics");
+                setFilters(defaults);
+                heading.current?.focus();
+              }}
+            >
+              View analytics
+            </button>
+            {overview && (
+              <button
+                className="secondary"
+                disabled={locked}
+                onClick={() => openEditor(undefined, today)}
+              >
+                Add for today
+              </button>
+            )}
+          </div>
+        )}
         {upcoming && !loading && !listFailed && (
           <>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">

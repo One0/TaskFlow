@@ -42,7 +42,7 @@ and MySQL schema. PR #13 remains independent.
 | PROD-007E | Undo confirmed changes and recover partial failures | Verified at bdd4410 |
 | PROD-007F | Keyboard, mobile, accessibility and regression checks | Verified at bdd4410 |
 | PROD-008 | Analytics dashboard, global metrics and read-only charts | Ready for review |
-| PROD-008A | Connect Overview and Today to the shared weekly planner and date-specific creation | Planned |
+| PROD-008A | Connect Overview and Today to the shared weekly planner and date-specific creation | Joint review pending |
 | PROD-008B | Open the matching task list from KPI cards | Planned |
 | PROD-008C | Navigate weeks, adjust capacity and inspect individual days | Planned |
 | PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Planned |
