@@ -297,6 +297,7 @@ jobs:
         run: |
           test -s reports/mutation/index.html
           test -s reports/mutation/mutation.json
+          node mutation-review.mjs
 
       - name: Upload mutation reports
         if: ${{ !cancelled() }}

@@ -114,3 +114,12 @@ it("sends the snapshot revision on guarded writes", async () => {
     headers: expect.objectContaining({ "X-Task-Revision": "original" }),
   }));
 });
+
+it("guards deletion without attaching a request body", async () => {
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await api.remove(7, "r7");
+  expect(fetch).toHaveBeenCalledWith("/api/tasks/7", expect.objectContaining({
+    method: "DELETE", body: undefined,
+    headers: expect.objectContaining({ "X-Task-Revision": "r7" }),
+  }));
+});

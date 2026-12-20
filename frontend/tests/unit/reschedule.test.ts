@@ -56,6 +56,7 @@ it.each([{ due_date: null }, { updated_at: "2027-01-01T10:00:00Z" }])(
 it("reads the current record and preserves its fields on PUT", async () => {
   const current = {
     ...original,
+    revision: "r2",
     title: "New title",
     description: "Updated",
     status: "in_progress",
@@ -74,7 +75,7 @@ it("reads the current record and preserves its fields on PUT", async () => {
   expect(fetch).toHaveBeenNthCalledWith(
     2,
     "/api/tasks/8",
-    expect.objectContaining({ method: "PUT" }),
+    expect.objectContaining({ method: "PUT", headers: expect.objectContaining({ "X-Task-Revision": "r2" }) }),
   );
   expect(JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body))).toEqual({
     title: "New title",

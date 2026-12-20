@@ -148,3 +148,11 @@ it("reconciles an ambiguous PUT without writing twice or granting undo", async (
   expect(fetch).toHaveBeenCalledTimes(3);
   expect(undoChanges(retry)).toEqual([]);
 });
+
+it("binds a plan write to the exact snapshot read before the PUT", async () => {
+  vi.mocked(fetch)
+    .mockResolvedValueOnce(Response.json({ ...original, revision: "latest" }))
+    .mockResolvedValueOnce(Response.json({ detail: "Task changed" }, { status: 409 }));
+  expect(await runPlan([change])).toMatchObject([{ state: "unconfirmed" }]);
+  expect(vi.mocked(fetch).mock.calls[1][1]?.headers).toHaveProperty("X-Task-Revision", "latest");
+});
