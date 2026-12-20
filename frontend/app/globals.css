@@ -16,8 +16,9 @@ button:disabled {
   opacity: 0.55;
 }
 :focus-visible {
-  outline: 2px solid #65e8c8;
-  outline-offset: 3px;
+  outline: 3px solid #ffdb86;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #090e16;
 }
 ::selection {
   background: #125a52;
@@ -28,7 +29,7 @@ button:disabled {
     @apply rounded-2xl border border-slate-800 bg-[#121821];
   }
   .field {
-    @apply w-full rounded-lg border border-slate-700 bg-[#0b0f15] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500;
+    @apply w-full rounded-lg border border-slate-500 bg-[#0b0f15] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-400;
   }
   .action {
     @apply rounded-lg bg-[#65e8c8] px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-teal-200;

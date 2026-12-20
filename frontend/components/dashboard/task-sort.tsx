@@ -39,7 +39,7 @@ export function TaskSort({ order, onChange, withinDay }: Props) {
       <select
         value={order}
         onChange={(event) => onChange(event.target.value as TaskOrder)}
-        className="min-w-0 flex-1 cursor-pointer bg-[#121821] py-2 focus-visible:outline-none"
+        className="min-w-0 flex-1 cursor-pointer bg-[#121821] py-2 focus-visible:outline-offset-1"
       >
         {Object.entries(labels)
           .filter(

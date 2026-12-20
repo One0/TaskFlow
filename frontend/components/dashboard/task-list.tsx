@@ -77,7 +77,7 @@ export function TaskList({
             aria-label={`Complete ${task.title}`}
             disabled={disabled}
             onClick={() => void toggle(task)}
-            className={`mt-1 grid size-6 shrink-0 place-items-center rounded-md border ${task.status === "done" ? "border-emerald-400 bg-emerald-400 text-slate-950" : "border-slate-600"}`}
+            className={`mt-1 grid size-6 shrink-0 place-items-center rounded-md border ${task.status === "done" ? "border-emerald-400 bg-emerald-400 text-slate-950" : "border-slate-500"}`}
           >
             {task.status === "done" ? "✓" : ""}
           </button>

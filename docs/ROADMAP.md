@@ -41,15 +41,29 @@ and MySQL schema. PR #13 remains independent.
 | PROD-007D | Visible selection and confirmed batch reopen | Verified at bdd4410 |
 | PROD-007E | Undo confirmed changes and recover partial failures | Verified at bdd4410 |
 | PROD-007F | Keyboard, mobile, accessibility and regression checks | Verified at bdd4410 |
-| PROD-008 | Analytics dashboard, global metrics and read-only charts | Ready for review |
-| PROD-008A | Connect Overview and Today to the shared weekly planner and date-specific creation | Joint review pending |
-| PROD-008B | Open the matching task list from KPI cards | Joint review pending |
-| PROD-008C | Navigate weeks, adjust capacity and inspect individual days | Joint review pending |
-| PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Joint review pending |
-| PROD-008E | Smart Balance preview, apply and undo from Analytics | Joint review pending |
-| PROD-008F | Accessibility, mobile and cross-view regression checks | Joint review pending |
-| PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
+| PROD-008 | Analytics dashboard, global metrics and read-only charts | Verified at 17826fb |
+| PROD-008A | Connect Overview and Today to the shared weekly planner and date-specific creation | Verified at 17826fb |
+| PROD-008B | Open the matching task list from KPI cards | Verified at 17826fb |
+| PROD-008C | Navigate weeks, adjust capacity and inspect individual days | Verified at 17826fb |
+| PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Verified at 17826fb |
+| PROD-008E | Smart Balance preview, apply and undo from Analytics | Verified at 17826fb |
+| PROD-008F | Accessibility, mobile and cross-view regression checks | Verified at 17826fb |
+| PROD-009 | Aurora V4 contrast and focus visibility | Joint review pending |
+| PROD-009A | Editor focus return and draft protection | Joint review pending |
+| PROD-009B | Responsive navigation and tablet rail | Joint review pending |
+| PROD-009C | Skip link and searchable command palette | Joint review pending |
+| PROD-009D | Mobile navigation and touch targets | Joint review pending |
+| PROD-009E | Status undo, feedback and reduced motion | Joint review pending |
+| PROD-009F | Keyboard and responsive regression suite | Joint review pending |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
+
+### Aurora V4 · Adaptive Workspace
+
+Accepted 2026-12-20. The seventh adaptive step brings the plan to 39
+reviews, with 31 verified through PROD-008F. Review all seven signed
+commits together on PR #14. PROD-010 remains the integration gate.
+Keep the existing date-only API, local day, status model and planner.
+Use the system motion preference and a guarded single-status undo.
 
 ### Aurora V3 · Analytics
 
@@ -81,7 +95,7 @@ Accepted on 2026-12-19. The timeline is the first delivery. Six additional
 reviews brought the total from 21 to 27. PROD-006A reuses the capacity projection from PROD-004E.
 PROD-006B owns the week UI. PROD-008A reuses it for cross-view navigation,
 jumping to today and creating tasks on a selected date. PROD-006C moves
-dates while PROD-009A changes statuses. PROD-006E reuses the guarded
+dates while PROD-009E handles status undo. PROD-006E reuses the guarded
 writes and recovery flow from PROD-004E.
 
 The prototype's sample data and fixed date are excluded. Capacity counts
