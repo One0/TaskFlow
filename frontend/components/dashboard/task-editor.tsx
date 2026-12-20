@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   priorities,
   priorityLabels,
@@ -22,12 +23,34 @@ export function TaskEditor({
   setEditor,
   save,
 }: EditorProps) {
+  const [initial] = useState(editor);
+  function cancel() {
+    if (
+      !busy &&
+      (JSON.stringify(initial) === JSON.stringify(editor) ||
+        window.confirm("Discard unsaved changes?"))
+    )
+      setEditor(null);
+  }
   return (
     <section className="panel mt-6 p-5 sm:p-6" aria-labelledby="editor-title">
       <h2 id="editor-title" className="mb-4 text-xl font-semibold">
         {editingId === null ? "Create task" : "Edit task"}
       </h2>
-      <form onSubmit={save} className="space-y-4">
+      <form
+        onKeyDown={(event) => {
+          if (
+            event.key === "Escape" &&
+            !event.nativeEvent.isComposing &&
+            !event.defaultPrevented
+          ) {
+            event.preventDefault();
+            cancel();
+          }
+        }}
+        onSubmit={save}
+        className="space-y-4"
+      >
         <label className="block text-sm">
           Title
           <input
@@ -108,7 +131,7 @@ export function TaskEditor({
             type="button"
             className="secondary"
             disabled={busy}
-            onClick={() => setEditor(null)}
+            onClick={cancel}
           >
             Cancel
           </button>

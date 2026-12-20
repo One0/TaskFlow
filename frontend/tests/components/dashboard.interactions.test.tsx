@@ -92,6 +92,7 @@ describe("Dashboard user interactions", () => {
     );
 
     const editor = getEditor("Create task");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
 
     await user.type(
       editor.getByRole("textbox", { name: "Title" }),

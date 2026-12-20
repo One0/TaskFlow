@@ -44,7 +44,7 @@ export default function Dashboard() {
     editingId,
     setEditor,
     load,
-    openEditor,
+    openEditor: beginEdit,
     save,
     reschedule,
     planning,
@@ -59,6 +59,20 @@ export default function Dashboard() {
   const [filters, setFilters] = useState<TaskFilters>(defaults);
   const [view, setView] = useState<View>("Overview");
   const heading = useRef<HTMLHeadingElement>(null);
+  const editorSource = useRef<Element | null>(null);
+  function openEditor(...args: Parameters<typeof beginEdit>) {
+    editorSource.current = document.activeElement;
+    beginEdit(...args);
+  }
+  useLayoutEffect(() => {
+    const source = editorSource.current;
+    if (editor || !source) return;
+    editorSource.current = null;
+    if (source instanceof HTMLButtonElement && source.isConnected)
+      source.focus();
+    if (document.activeElement !== source || source === document.body)
+      heading.current?.focus();
+  }, [editor]);
   const [preview, setPreview] = useState<{
     day: string;
     tasks: readonly Task[];

@@ -126,6 +126,7 @@ test("E2E-007: validates blank titles and cancels without persistence", async ({
   await editor.getByRole("textbox", { name: "Title" }).fill("   ");
   await expect(editor.getByRole("button", { name: "Save task" })).toBeDisabled();
   await editor.getByRole("textbox", { name: "Title" }).fill("Unsaved work");
+  page.once("dialog", dialog => dialog.accept());
   await editor.getByRole("button", { name: "Cancel" }).click();
   await expect(editor).toHaveCount(0);
   expect(await listTasks(request)).toEqual([]);
