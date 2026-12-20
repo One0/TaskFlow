@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { capacityWeek } from "@/lib/date-plan";
 import { getTaskStatistics } from "@/lib/task-statistics";
 import type { Task } from "@/lib/tasks";
@@ -23,6 +24,12 @@ export function Analytics({
   disabled,
   refresh,
 }: Props) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [detail, setDetail] = useState("");
+  function inspect(name: string) {
+    setDetail(name);
+    modal.current!.showModal();
+  }
   if (loading)
     return (
       <p className="panel p-6" role="status">
@@ -75,6 +82,16 @@ export function Analytics({
       "text-amber-300",
     ],
   ] as const;
+  const open = tasks.filter((t) => t.status !== "done");
+  const lists: Record<string, readonly Task[]> = {
+    Completion: tasks.filter((t) => t.status === "done"),
+    "In progress": tasks.filter((t) => t.status === "in_progress"),
+    Overdue: overdue,
+    "Capacity used": open.filter((t) =>
+      days.some((d) => d.date === t.due_date),
+    ),
+  };
+  const matches = lists[detail] ?? [];
   const edge = total ? (done * 360) / total : 0;
   const second = total ? ((done + inProgress) * 360) / total : 0;
   return (
@@ -86,15 +103,50 @@ export function Analytics({
       {!total && (
         <p className="muted">Create a task to start tracking your workspace.</p>
       )}
-      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map(([name, value, hint, color]) => (
-          <div key={name} className="panel p-3 sm:p-5">
-            <dt className="text-sm">{name}</dt>
-            <dd className={"mt-2 text-2xl font-bold " + color}>{value}</dd>
-            <dd className="mt-1 text-xs text-slate-400">{hint}</dd>
-          </div>
+          <button
+            key={name}
+            className="panel p-3 sm:p-5 text-left hover:border-teal-300"
+            aria-haspopup="dialog"
+            onClick={() => inspect(name)}
+          >
+            <span className="block text-sm">{name}</span>
+            <span className={"block mt-2 text-2xl font-bold " + color}>
+              {value}
+            </span>
+            <span className="block mt-1 text-xs text-slate-400">{hint}</span>
+          </button>
         ))}
-      </dl>
+      </div>
+      <dialog
+        ref={modal}
+        aria-labelledby="inspector-heading"
+        className="panel m-auto w-[min(92vw,32rem)] max-h-[80dvh] overflow-auto p-5 text-slate-100 backdrop:bg-black/70"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold" id="inspector-heading">
+            {detail} · {matches.length}
+          </h2>
+          <button className="secondary" onClick={() => modal.current!.close()}>
+            Close
+          </button>
+        </div>
+        {matches.length ? (
+          <ul className="divide-y divide-slate-700">
+            {matches.map((t) => (
+              <li className="py-3 wrap-anywhere" key={t.id}>
+                {t.title}
+                <p className="muted">
+                  {t.priority} · {t.due_date ?? "No date"}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted mt-4">No matching tasks</p>
+        )}
+      </dialog>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(14rem,1fr)]">
         <section className="panel p-4 sm:p-6" aria-label="Weekly workload">
           <h2 className="text-lg font-semibold">Weekly workload</h2>
