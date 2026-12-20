@@ -28,7 +28,7 @@ test("mobile navigation, keyboard focus and real status updates", async ({
   await menu.click();
   await expect(nav.getByRole("button", { name: "Overdue 0" })).toBeVisible();
   await nav.getByRole("button", { name: "Completed 1" }).click();
-  await page.getByRole("checkbox", { name: "Complete Renew" }).click();
+  await page.getByRole("button", { name: "Reopen Renew" }).click();
   await expect(page.getByRole("listitem")).toHaveCount(0);
   await expect(page.getByText("Status updated.")).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 800 });

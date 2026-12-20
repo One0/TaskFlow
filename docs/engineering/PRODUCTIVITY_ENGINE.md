@@ -552,3 +552,25 @@ staged paths explicitly. Next.js may generate an unrelated AGENTS.md.
 After local signing, verify the signature, compare the remote PR head
 with the local SHA and inspect the Actions jobs including MySQL integration.
 Recheck main after merge before awarding mission credit.
+
+### PROD-007 · Completed history
+
+The accepted Aurora V3 design starts with a dedicated Completed view.
+Use the existing workspace collection and its Done scope. Keep the hero
+counts global while search and priority affect the history count.
+Recent and oldest orders use the instant, fractional seconds and ascending
+ID for ties. Offset-free API timestamps use UTC. Local day labels describe
+updates, including later edits. Title and priority reuse the shared sorter.
+
+Reopen uses the existing status toggle and PUT contract, retains editable
+fields and moves focus to History. The row leaves Done only after a successful
+response. On failure it remains available for retry. A failed list request
+must not look like a confirmed empty history. Clearing filters restores
+search focus. Refresh and reload read server state. No browser demo state,
+schema change or new endpoint is required. Existing PUT operations have
+no atomic optimistic concurrency guard.
+
+Review with a past deadline and a filtered list. Reopen using Enter,
+check the global and filtered counts, reload and verify the deadline,
+priority, description and To do status. Also test a failed request and
+the no-results reset. Batch operations and undo are later deliveries.

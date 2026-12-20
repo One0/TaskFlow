@@ -28,22 +28,40 @@ and MySQL schema. PR #13 remains independent.
 | PROD-004E | Compare seven-day capacity, apply a plan and undo successful changes | Verified on PR #14 at 479a888 |
 | PROD-005 | See daily progress, filter by status and create tasks due today | Verified on PR #14 at 336a1db |
 | PROD-006 | Upcoming Timeline with open future dates and per-day creation | Verified on PR #14 at b016182 |
-| PROD-006A | Weekly workload, daily limit and overload indicators | Implementation ready for review |
-| PROD-006B | Interactive Week view and shared date navigation | Implementation ready for review |
-| PROD-006C | Drag to reschedule with confirmation and a keyboard alternative | Implementation ready for review |
-| PROD-006D | Smart Balance suggestions with deterministic capacity checks | Implementation ready for review |
-| PROD-006E | Preview selected moves, apply, retry and undo | Implementation ready for review |
-| PROD-006F | Accessibility and regression checks across both Upcoming views | Implementation ready for review |
-| PROD-007 | Reopen completed tasks and improve empty states | Planned |
+| PROD-006A | Weekly workload, daily limit and overload indicators | Verified on PR #14 at 4870bf7 |
+| PROD-006B | Interactive Week view and shared date navigation | Verified on PR #14 at 89152a3 |
+| PROD-006C | Drag to reschedule with confirmation and a keyboard alternative | Verified on PR #14 at f978215 |
+| PROD-006D | Smart Balance suggestions with deterministic capacity checks | Verified on PR #14 at cf7ad5e |
+| PROD-006E | Preview selected moves, apply, retry and undo | Verified on PR #14 at dfe9407 |
+| PROD-006F | Accessibility and regression checks across both Upcoming views | Verified on PR #14 at c6fb583 |
+| PROD-007 | Completed history, filters, individual reopen and empty states | Implementation ready for review |
+| PROD-007A | Workspace progress ring using all tasks | Planned |
+| PROD-007B | Interactive seven-day chart of last updates to done tasks | Planned |
+| PROD-007C | Completed priority distribution across all dates | Planned |
+| PROD-007D | Visible selection and confirmed batch reopen | Planned |
+| PROD-007E | Undo confirmed changes and recover partial failures | Planned |
+| PROD-007F | Keyboard, mobile, accessibility and regression checks | Planned |
 | PROD-008 / 008A | Extend global metrics and connect Overview and Today to the shared week planner | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
 
+### Aurora V3 · Completed
+
+Accepted 2026-12-20. The six follow-ups bring the plan to 33 reviews.
+17 steps through PROD-006F are verified. The maintainer confirmed the
+reruns for PROD-006C through F. Each remaining delivery needs its own
+signed commit and checks on PR #14.
+
+History groups current Done records by the local day of their last update.
+The API has no completion timestamp. Edits can move records between days.
+Keep progress and priority totals independent of history filters. For
+batch operations, limit writes to visible selections, confirm the scope
+and only undo confirmed changes after rechecking current records.
+
 ### Aurora V3 · Upcoming
 
 Accepted on 2026-12-19. The timeline is the first delivery. Six additional
-reviews bring the total from 21 to 27. The eleven verified steps retain their
-status. PROD-006A reuses the capacity projection from PROD-004E.
+reviews brought the total from 21 to 27. PROD-006A reuses the capacity projection from PROD-004E.
 PROD-006B owns the week UI. PROD-008A reuses it for cross-view navigation,
 jumping to today and creating tasks on a selected date. PROD-006C moves
 dates while PROD-009A changes statuses. PROD-006E reuses the guarded
@@ -55,7 +73,7 @@ explicit approval. The API and database contract remain unchanged.
 
 ### Deadlines V3
 
-Accepted on 2026-12-19. PROD-001 through PROD-006 verified (11 of 27).
+Accepted on 2026-12-19. PROD-001 through PROD-006 were the first eleven verified steps.
 Each new step needs a signed commit
 and its own checks on PR #14. The deadline preview uses sample data.
 Production uses the existing task API and the browser's local day.

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Browse completed tasks by local update day, filter history and reopen individual tasks with their original deadlines.
+
 - Open a day from the workload chart with keyboard focus and test week navigation, drag confirmation and mobile undo.
 
 - Preview proposed dates, adjust selections and retry or undo confirmed plan changes.

@@ -38,8 +38,8 @@ test("creates, completes and moves a task at 320px while UTC is already tomorrow
   await expect(button("Today 0")).toBeVisible();
   await button("Completed 1").click();
   await expect(
-    page.getByRole("checkbox", { name: "Complete Final review" }),
-  ).toBeChecked();
+    page.getByRole("button", { name: "Reopen Final review" }),
+  ).toBeEnabled();
 });
 test("changes rows automatically at local midnight without a reload", async ({
   page,
