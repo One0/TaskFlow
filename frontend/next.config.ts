@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // Keep the mobile Today button clear of the idle Next.js badge.
+  devIndicators: false,
   poweredByHeader: false,
   output: "standalone",
   async headers() {

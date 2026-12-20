@@ -625,3 +625,43 @@ Existing plan results, retry, guarded writes and confirmed undo apply.
 Verify the six commits together. Check keyboard focus after Escape, the
 320px layout and mobile plan persistence after undo and reload. Test New
 Year boundaries, empty filters and the shared limit across destinations.
+
+## PROD-009 through PROD-009F · Aurora V4
+
+Use the existing task API, browser calendar, task ordering and planner.
+Today shows seven future days starting tomorrow, like Upcoming. The chart
+and the three earliest open tasks ignore local search and priority filters.
+A day opens its Week lane. The editor remains inline so switching views
+preserves the draft. There is no account badge, demo data or time-of-day field.
+
+### Navigation and input
+
+- The first Tab reveals Skip to main content. It targets the workspace heading.
+- Up to 42rem, use Menu or the safe-area dock. Above 42rem through 69rem
+  use the icon rail. Full labels and counts remain in the accessibility tree.
+- Ctrl+K, Command+K and Alt+K open the command palette. Alt+N creates a task.
+  Shortcuts defer to dialogs and disabled triggers. Search across titles,
+  actions and views. Arrow keys wrap, Enter runs one action and Escape closes.
+  Suppress native Enter submission when a command mounts the editor.
+- Escape in the editor and Cancel confirm changed drafts. Save errors keep
+  the draft. Restore the invoking control, falling back to the heading when
+  navigation or filtering removed it. Keep the existing opt-out for F.
+- Respect prefers-reduced-motion. Preserve status messages without animation.
+
+### Undo and concurrency
+
+The latest successful single-task toggle retains its previous status and
+the returned task in memory. Replacing the row invalidates this affordance.
+Undo reads the current task and compares identifiers, timestamps and all
+editable fields before sending the previous status. A mismatch stops the
+write. A failed request permits a fresh check. The read and PUT are separate
+requests, so a concurrent edit after the check can still race the PUT.
+Atomic protection requires server support. Batch reopen and planning keep
+their independent recovery mechanisms.
+
+### Joint verification
+
+Run frontend lint, typecheck, coverage, production build, Playwright and
+Stryker at the seventh commit. Mutation scope remains lib and the API proxy.
+Exercise keyboard-only navigation, VoiceOver in Safari, device safe areas
+and zoom at 200% and 400% manually before accessibility sign-off.

@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Improve field, checkbox and keyboard focus contrast in the adaptive workspace.
+- Navigate with a tablet rail, phone dock and searchable command palette.
+- Keep editor focus, confirm discarded changes and undo a task status change after checking the latest record.
+- Inspect upcoming workload from Today and follow system reduced-motion settings.
 
 - Inspect Analytics metrics, priorities and dates, edit weekly capacity and use Smart Balance with preview and undo.
 - Open weekly planning from Overview or Today and create a task for a selected day.
