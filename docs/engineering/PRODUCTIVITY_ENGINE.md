@@ -606,3 +606,22 @@ cannot cancel an overload. The chart is a snapshot, not an event log.
 Check an overloaded day with spare weekly capacity, a year boundary,
 a completed task due today, undated work, a failed refresh and a narrow
 mobile viewport. No endpoint, migration or package changes are needed.
+
+### PROD-008A–F · Interactive Analytics
+
+Overview and Today open the Upcoming board at tomorrow or Analytics
+at the local current day. Overview also prefills a task for today.
+Analytics has its own rolling seven-day anchor. Previous clamps to today.
+Day selection prefills a task date without changing the existing dashboard
+draft. Upcoming and Analytics share the daily limit during the session.
+
+KPI cards and status, open-priority and undated controls inspect live
+subsets in a native dialog. Capacity uses the displayed week. Other
+metrics remain global. Selecting a chart day changes only the agenda.
+Smart Balance uses all workspace tasks and the displayed start date.
+The existing preview handles weekend exclusions and expiry at midnight.
+Existing plan results, retry, guarded writes and confirmed undo apply.
+
+Verify the six commits together. Check keyboard focus after Escape, the
+320px layout and mobile plan persistence after undo and reload. Test New
+Year boundaries, empty filters and the shared limit across destinations.

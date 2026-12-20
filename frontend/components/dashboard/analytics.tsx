@@ -135,6 +135,7 @@ export function Analytics({
         {cards.map(([name, value, hint, color]) => (
           <button
             key={name}
+            aria-label={[name, value, hint].join(" ")}
             className="panel p-3 sm:p-5 text-left hover:border-teal-300"
             aria-haspopup="dialog"
             onClick={() => inspect(name)}
@@ -345,6 +346,7 @@ export function Analytics({
           {levels.map(([, name, color]) => (
             <button
               key={name}
+              aria-label={name + " " + lists[name].length}
               className="block w-full py-2 text-sm hover:text-teal-200"
               aria-haspopup="dialog"
               onClick={() => inspect(name)}

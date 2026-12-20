@@ -62,3 +62,57 @@ it("distinguishes an empty collection from loading and an API error", async () =
   expect(screen.getByText("0 of 28 weekly slots")).toBeVisible();
   expect(screen.getByText(/Create a task to start/)).toBeVisible();
 });
+it("navigates from Overview and Today, shares capacity and prefills the chosen day", async () => {
+  const user = userEvent.setup();
+  const a = task({ title: "Draft", due_date: "2027-01-08", priority: "low" });
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json([
+      a,
+      task({ id: 2, title: "Waiting", status: "in_progress" }),
+    ]),
+  );
+  render(<Dashboard />);
+  const click = (name: string) =>
+    user.click(screen.getByRole("button", { name }));
+  await screen.findByText("0 of 2 tasks completed");
+  await click("Add for today");
+  expect(screen.getByLabelText("Due date")).toHaveValue("2026-12-31");
+  await click("Cancel");
+  await click("Plan upcoming week");
+  expect(screen.getByRole("heading", { name: "Upcoming" })).toHaveFocus();
+  await click("Today 0");
+  await click("View analytics");
+  const view = within(
+    screen.getByRole("region", { name: "Workspace analytics" }),
+  );
+  const hit = (name: string | RegExp) =>
+    user.click(view.getByRole("button", { name }));
+  await hit("Next week");
+  await user.selectOptions(view.getByLabelText("Daily limit"), "1");
+  expect(view.getByText("1 of 7 weekly slots")).toBeVisible();
+  await hit(/^Capacity used/);
+  expect(within(screen.getByRole("dialog")).getByText("Draft")).toBeVisible();
+  await click("Close");
+  await hit("Low 1");
+  await click("Close");
+  await hit("In progress");
+  expect(within(screen.getByRole("dialog")).getByText(/No date/)).toBeVisible();
+  await click("Close");
+  await hit("No due date · 1");
+  await click("Close");
+  await hit(/^Completion/);
+  expect(screen.getByText("No matching tasks")).toBeVisible();
+  await click("Close");
+  await user.click(view.getAllByRole("listitem")[1].querySelector("button")!);
+  await hit("Add task on 2027-01-08");
+  expect(screen.getByLabelText("Due date")).toHaveValue("2027-01-08");
+  await click("Cancel");
+  await hit("Previous week");
+  await hit("Next week");
+  await hit("Today");
+  await hit("Smart Balance");
+  await click("Cancel");
+  expect(view.getByText("Smart Balance")).toHaveFocus();
+  await click("Upcoming 1");
+  expect(screen.getByLabelText("Daily task limit")).toHaveValue("1");
+});

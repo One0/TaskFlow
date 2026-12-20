@@ -47,7 +47,7 @@ and MySQL schema. PR #13 remains independent.
 | PROD-008C | Navigate weeks, adjust capacity and inspect individual days | Joint review pending |
 | PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Joint review pending |
 | PROD-008E | Smart Balance preview, apply and undo from Analytics | Joint review pending |
-| PROD-008F | Accessibility, mobile and cross-view regression checks | Planned |
+| PROD-008F | Accessibility, mobile and cross-view regression checks | Joint review pending |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
 
@@ -60,7 +60,8 @@ the mutation job limit. Keep the 98% mutation threshold.
 
 The first delivery reads real workspace data. The prototype's sample
 tasks, fixed dates and reset control stay outside the application.
-Use the existing planner and API for subsequent interactive deliveries.
+PROD-008A through F reuse the existing planner and API. Review the six
+signed commits together at the final PR head after a single push.
 
 ### Aurora V3 · Completed
 

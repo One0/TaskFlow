@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Inspect Analytics metrics, priorities and dates, edit weekly capacity and use Smart Balance with preview and undo.
+- Open weekly planning from Overview or Today and create a task for a selected day.
+
 - View global progress, in-progress and overdue counts, status distribution and seven-day workload against daily capacity in Analytics.
 
 - Show workspace progress, seven local update days and all-date priority counts in Completed.
@@ -140,6 +143,9 @@ First official GitHub Release, including CI hardening, repository security impro
 
 ### Added
 
+- Inspect Analytics metrics, priorities and dates, edit weekly capacity and use Smart Balance with preview and undo.
+- Open weekly planning from Overview or Today and create a task for a selected day.
+
 - Automated Python and npm dependency vulnerability audits.
 - Committed Python and npm dependency lockfiles.
 - Backend statement and branch coverage reporting.
@@ -204,6 +210,9 @@ First official GitHub Release, including CI hardening, repository security impro
 Historical initial project tag, created before CI stabilization and hardening. No official GitHub Release was published for this version.
 
 ### Added
+
+- Inspect Analytics metrics, priorities and dates, edit weekly capacity and use Smart Balance with preview and undo.
+- Open weekly planning from Overview or Today and create a task for a selected day.
 
 - Responsive personal task dashboard with CRUD, search, filters and completion metrics.
 - FastAPI endpoints, typed schemas, MySQL ORM and initial Alembic migration.
