@@ -237,8 +237,8 @@ jobs:
       - name: Install locked frontend dependencies
         run: npm ci --no-audit --strict-peer-deps --engine-strict
 
-      - name: Install Chromium and OS dependencies
-        run: npm exec --no -- playwright install --with-deps chromium
+      - name: Install Playwright engines and OS dependencies
+        run: npm exec --no -- playwright install --with-deps chromium firefox webkit
 
       - name: Run isolated browser and HTTP tests
         run: npm run test:e2e

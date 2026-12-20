@@ -27,6 +27,9 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", testMatch: "**/smoke.spec.ts", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testMatch: "**/smoke.spec.ts", use: { ...devices["iPhone 13"] } },
+    { name: "touch", testMatch: "**/smoke.spec.ts", use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     {

@@ -25,8 +25,10 @@ for (const width of [320, 1280]) {
     const box = page.getByRole("combobox", { name: /Search commands/ });
     await expect(box).toBeFocused();
     await scan("palette");
-    await box.press("Shift+Tab");
+    await box.press("Tab");
     await expect(page.getByRole("button", { name: "Close", exact: true })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(box).toBeFocused();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "+ New task", exact: true }).click();
     await scan("editor");
