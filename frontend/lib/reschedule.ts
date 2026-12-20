@@ -2,7 +2,7 @@ import { api, toInput, type Task } from "./tasks";
 
 // The reference is already the user's local calendar day. Advance civil
 // fields on a fixed scale so the duration of a local day never matters.
-export function shiftDay(today: string, days: 1 | 7): string {
+export function shiftDay(today: string, days: 1 | 7 | -7): string {
   const [year, month, day] = today.split("-").map(Number);
   const date = new Date(0);
   date.setUTCFullYear(year, month - 1, day + days);

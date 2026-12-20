@@ -1,4 +1,5 @@
 "use client";
+import { WeekBoard } from "./dashboard/week-board";
 import { WeekLoad } from "./dashboard/week-load";
 import { useLayoutEffect, useRef, useState } from "react";
 import { UpcomingTimeline } from "./dashboard/upcoming-timeline";
@@ -66,26 +67,37 @@ export default function Dashboard() {
     }
   }, [scheduled, reviewing]);
   const today = useLocalDay();
+  const [week, setWeek] = useState(false);
+  const [anchor, setAnchor] = useState("");
+  const tomorrow = shiftDay(today, 1);
   const [limit, setLimit] = useState(4);
   const groups = groupTasks(tasks, today);
   const [order, setOrder] = useState<TaskOrder>("default");
   const [dueNow, setDueNow] = useState(false);
   const scope = dueNow ? dueNowTasks(tasks, today) : groups[view];
   const upcoming = !dueNow && view === "Upcoming";
+  const board = upcoming && week;
+  const start = board && anchor > tomorrow ? anchor : tomorrow;
+  const end = shiftDay(start, 7);
   const dayCount = upcoming ? new Set(scope.map((t) => t.due_date)).size : 0;
   const activeOrder =
     upcoming && (order === "latest" || order === "earliest")
       ? "default"
       : order;
-  const visible = sortTasks(filterTasks(scope, filters), activeOrder);
+  const visible = sortTasks(
+    filterTasks(
+      board
+        ? scope.filter((t) => t.due_date! >= start && t.due_date! < end)
+        : scope,
+      filters,
+    ),
+    activeOrder,
+  );
   const title = dueNow ? "Due Now" : view;
   const locked = busy || editor !== null || scheduled !== null || reviewing;
   const isToday = title === "Today";
   const createTask = () =>
-    openEditor(
-      undefined,
-      isToday ? today : upcoming ? shiftDay(today, 1) : null,
-    );
+    openEditor(undefined, isToday ? today : upcoming ? start : null);
   function schedule(task: Task, button: HTMLButtonElement) {
     trigger.current = button;
     setScheduled(task);
@@ -158,12 +170,61 @@ export default function Dashboard() {
           )}
         </div>
         {upcoming && !loading && !listFailed && (
-          <WeekLoad
-            tasks={scope}
-            start={shiftDay(today, 1)}
-            limit={limit}
-            setLimit={setLimit}
-          />
+          <>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div
+                role="group"
+                aria-label="Upcoming view"
+                className="flex gap-1 rounded-xl bg-slate-900 p-1"
+              >
+                {["Timeline", "Week"].map((mode) => (
+                  <button
+                    type="button"
+                    key={mode}
+                    aria-pressed={week === (mode === "Week")}
+                    disabled={locked}
+                    className="min-h-11 rounded-lg px-4 text-sm aria-pressed:bg-teal-300 aria-pressed:text-slate-950"
+                    onClick={() => setWeek(mode === "Week")}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+              {week && (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="secondary min-h-11"
+                    aria-label="Previous week"
+                    disabled={locked || start === tomorrow}
+                    onClick={() => setAnchor(shiftDay(start, -7))}
+                  >
+                    ←
+                  </button>
+                  <button
+                    className="secondary min-h-11"
+                    disabled={locked}
+                    onClick={() => setAnchor("")}
+                  >
+                    Next 7 days
+                  </button>
+                  <button
+                    className="secondary min-h-11"
+                    aria-label="Next week"
+                    disabled={locked}
+                    onClick={() => setAnchor(end)}
+                  >
+                    →
+                  </button>
+                </div>
+              )}
+            </div>
+            <WeekLoad
+              tasks={scope}
+              start={start}
+              limit={limit}
+              setLimit={setLimit}
+            />
+          </>
         )}
         {upcoming && !loading && listFailed && (
           <p className="panel p-6 text-center">
@@ -248,7 +309,7 @@ export default function Dashboard() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <h2 id="tasks-heading" className="text-xl font-semibold">
-                {upcoming ? "Timeline" : "Your tasks"}{" "}
+                {board ? "Week" : upcoming ? "Timeline" : "Your tasks"}{" "}
                 <span className="ml-1 text-sm font-normal text-slate-400">
                   {visible.length}
                 </span>
@@ -295,7 +356,17 @@ export default function Dashboard() {
             </p>
           )}
           <TaskFilterBar filters={filters} onChange={setFilters} />
-          {upcoming && !loading ? (
+          {board && !loading && !listFailed ? (
+            <WeekBoard
+              start={start}
+              limit={limit}
+              tasks={scope}
+              visible={visible}
+              disabled={locked}
+              edit={openEditor}
+              create={(date) => openEditor(undefined, date)}
+            />
+          ) : upcoming && !loading ? (
             <UpcomingTimeline
               {...listProps}
               total={scope.length}

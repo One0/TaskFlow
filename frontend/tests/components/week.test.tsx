@@ -32,3 +32,32 @@ it("counts the whole range independently of filters", async () => {
     "2 open · Over limit: 2027-01-01 (+1)",
   );
 });
+it("navigates adjacent weeks, seeds drafts and restores the entire timeline", async () => {
+  const user = await start([
+    a,
+    b,
+    task({ id: 3, title: "Later", due_date: "2027-01-08" }),
+  ]);
+  await user.click(button("Week"));
+  expect(button("Previous week")).toBeDisabled();
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  expect(screen.getAllByText("Free day")).toHaveLength(6);
+  await user.click(button("Edit Write"));
+  expect(screen.getByLabelText("Title")).toHaveValue("Write");
+  await user.click(button("Cancel"));
+  await user.click(button("High 1"));
+  await user.click(button("Next week"));
+  expect(screen.getByText("Filtered out")).toBeVisible();
+  await user.click(button("Add task for 2027-01-12"));
+  expect(screen.getByLabelText("Due date")).toHaveValue("2027-01-12");
+  await user.click(button("Cancel"));
+  await user.click(button("Previous week"));
+  await user.click(button("Next week"));
+  await user.click(button("+ New task"));
+  expect(screen.getByLabelText("Due date")).toHaveValue("2027-01-08");
+  await user.click(button("Cancel"));
+  await user.click(button("Next 7 days"));
+  expect(button("Previous week")).toBeDisabled();
+  await user.click(button("Timeline"));
+  expect(screen.getByRole("heading", { name: "Review" })).toBeVisible();
+});
