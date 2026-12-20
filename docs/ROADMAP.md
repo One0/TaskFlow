@@ -45,7 +45,7 @@ and MySQL schema. PR #13 remains independent.
 | PROD-008A | Connect Overview and Today to the shared weekly planner and date-specific creation | Joint review pending |
 | PROD-008B | Open the matching task list from KPI cards | Joint review pending |
 | PROD-008C | Navigate weeks, adjust capacity and inspect individual days | Joint review pending |
-| PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Planned |
+| PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Joint review pending |
 | PROD-008E | Smart Balance preview, apply and undo from Analytics | Planned |
 | PROD-008F | Accessibility, mobile and cross-view regression checks | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |

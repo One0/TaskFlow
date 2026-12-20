@@ -107,6 +107,16 @@ export function Analytics({
       days.some((d) => d.date === t.due_date),
     ),
   };
+  lists.Done = lists.Completion;
+  lists["To do"] = open.filter((t) => t.status === "todo");
+  lists["No due date"] = open.filter((t) => t.due_date === null);
+  const levels = [
+    ["high", "High", "bg-rose-300"],
+    ["medium", "Medium", "bg-amber-300"],
+    ["low", "Low", "bg-sky-300"],
+  ] as const;
+  for (const [key, name] of levels)
+    lists[name] = open.filter((t) => t.priority === key);
   const matches = lists[detail] ?? [];
   const edge = total ? (done * 360) / total : 0;
   const second = total ? ((done + inProgress) * 360) / total : 0;
@@ -305,12 +315,51 @@ export function Analytics({
                   <span aria-hidden="true" className={color}>
                     ●{" "}
                   </span>
-                  {label}
+                  <button
+                    className="hover:underline"
+                    aria-haspopup="dialog"
+                    onClick={() => inspect(label)}
+                  >
+                    {label}
+                  </button>
                 </dt>
                 <dd>{n}</dd>
               </div>
             ))}
           </dl>
+          <h3 className="mt-5 border-t border-slate-700 pt-4 font-semibold">
+            Open by priority
+          </h3>
+          {levels.map(([, name, color]) => (
+            <button
+              key={name}
+              className="block w-full py-2 text-sm hover:text-teal-200"
+              aria-haspopup="dialog"
+              onClick={() => inspect(name)}
+            >
+              <span className="flex justify-between">
+                {name}
+                <span>{lists[name].length}</span>
+              </span>
+              <span className="mt-2 block h-2 overflow-hidden rounded bg-slate-700">
+                <span
+                  className={"block h-full " + color}
+                  style={{
+                    width:
+                      (100 * lists[name].length) / Math.max(1, open.length) +
+                      "%",
+                  }}
+                />
+              </span>
+            </button>
+          ))}
+          <button
+            className="mt-3 text-sm text-teal-200"
+            aria-haspopup="dialog"
+            onClick={() => inspect("No due date")}
+          >
+            No due date · {lists["No due date"].length}
+          </button>
         </section>
       </div>
     </section>
