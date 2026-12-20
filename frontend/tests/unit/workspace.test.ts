@@ -24,8 +24,10 @@ it("partitions open dates at New Year and counts completed tasks due today", () 
     "Upcoming",
     "Overdue",
     "Completed",
+    "Analytics",
   ]);
   expect(groups.Overview).toBe(tasks);
+  expect(groups.Analytics).toBe(tasks);
   expect(groups["All Tasks"]).toBe(tasks);
   expect(groups.Today).toEqual([tasks[2], tasks[3]]);
   expect(groups.Upcoming).toEqual([tasks[4]]);

@@ -1,4 +1,5 @@
 "use client";
+import { Analytics } from "./dashboard/analytics";
 import { ProgressRing } from "./dashboard/history-summary";
 import { CompletedView } from "./dashboard/completed-view";
 import { BalanceDialog } from "./dashboard/balance-dialog";
@@ -114,6 +115,7 @@ export default function Dashboard() {
     reviewing ||
     preview !== null;
   const completed = title === "Completed";
+  const analytics = title === "Analytics";
   const isToday = title === "Today";
   const createTask = () =>
     openEditor(undefined, isToday ? today : upcoming ? start : null);
@@ -158,6 +160,7 @@ export default function Dashboard() {
           heading.current?.focus();
         }}
         onPriority={(priority) => {
+          if (analytics) setView("All Tasks");
           setFilters({ ...filters, priority });
           heading.current?.focus();
         }}
@@ -165,7 +168,9 @@ export default function Dashboard() {
       <main className="workspace-main">
         <div
           className={
-            overview || upcoming || completed ? "aurora-banner" : "mb-6"
+            overview || upcoming || completed || analytics
+              ? "aurora-banner"
+              : "mb-6"
           }
         >
           {completed && !loading && !listFailed && (
@@ -178,6 +183,11 @@ export default function Dashboard() {
           >
             {overview ? "Make progress visible." : title}
           </h1>
+          {analytics && (
+            <p className="mt-2 text-slate-200">
+              Workspace progress and the next seven days
+            </p>
+          )}
           {completed && !loading && !listFailed && (
             <p className="mt-2 text-slate-200">
               {scope.length} of {tasks.length} done ·{" "}
@@ -350,7 +360,18 @@ export default function Dashboard() {
             save={save}
           />
         )}
-        {completed ? (
+        {analytics ? (
+          <Analytics
+            tasks={tasks}
+            overdue={groups.Overdue}
+            today={today}
+            limit={limit}
+            loading={loading}
+            failed={listFailed}
+            disabled={locked}
+            refresh={load}
+          />
+        ) : completed ? (
           <CompletedView
             rows={visible}
             count={scope.length}

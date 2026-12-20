@@ -10,6 +10,7 @@ const paths: Record<View, string> = {
   Upcoming: "M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M10 13l3 2-3 2",
   Overdue: "M12 3a9 9 0 1 0 .01 0M12 7v6m0 3v.1",
   Completed: "M21 12a9 9 0 1 1-5-8M8 11l4 4 9-10",
+  Analytics: "M4 20v-8M12 20V4M20 20V9",
 };
 function Icon({ path }: { path: string }) {
   return (
@@ -92,7 +93,7 @@ export function WorkspaceNav({
             >
               <Icon path={paths[name]} />
               {name}{" "}
-              {name !== "Overview" && (
+              {name !== "Overview" && name !== "Analytics" && (
                 <span className={name === "Overdue" ? "text-rose-300" : ""}>
                   {loading ? "—" : groups[name].length}
                 </span>

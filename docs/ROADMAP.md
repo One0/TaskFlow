@@ -34,21 +34,38 @@ and MySQL schema. PR #13 remains independent.
 | PROD-006D | Smart Balance suggestions with deterministic capacity checks | Verified on PR #14 at cf7ad5e |
 | PROD-006E | Preview selected moves, apply, retry and undo | Verified on PR #14 at dfe9407 |
 | PROD-006F | Accessibility and regression checks across both Upcoming views | Verified on PR #14 at c6fb583 |
-| PROD-007 | Completed history, filters, individual reopen and empty states | Implementation ready for review |
-| PROD-007A | Workspace progress ring using all tasks | Implemented · joint review pending |
-| PROD-007B | Interactive seven-day chart of last updates to done tasks | Implemented · joint review pending |
-| PROD-007C | Completed priority distribution across all dates | Implemented · joint review pending |
-| PROD-007D | Visible selection and confirmed batch reopen | Implemented · joint review pending |
-| PROD-007E | Undo confirmed changes and recover partial failures | Implemented · joint review pending |
-| PROD-007F | Keyboard, mobile, accessibility and regression checks | Implemented · joint review pending |
-| PROD-008 / 008A | Extend global metrics and connect Overview and Today to the shared week planner | Planned |
+| PROD-007 | Completed history, filters, individual reopen and empty states | Verified at bdd4410 |
+| PROD-007A | Workspace progress ring using all tasks | Verified at bdd4410 |
+| PROD-007B | Interactive seven-day chart of last updates to done tasks | Verified at bdd4410 |
+| PROD-007C | Completed priority distribution across all dates | Verified at bdd4410 |
+| PROD-007D | Visible selection and confirmed batch reopen | Verified at bdd4410 |
+| PROD-007E | Undo confirmed changes and recover partial failures | Verified at bdd4410 |
+| PROD-007F | Keyboard, mobile, accessibility and regression checks | Verified at bdd4410 |
+| PROD-008 | Analytics dashboard, global metrics and read-only charts | Ready for review |
+| PROD-008A | Connect Overview and Today to the shared weekly planner and date-specific creation | Planned |
+| PROD-008B | Open the matching task list from KPI cards | Planned |
+| PROD-008C | Navigate weeks, adjust capacity and inspect individual days | Planned |
+| PROD-008D | Interactive status breakdown, priority distribution and undated tasks | Planned |
+| PROD-008E | Smart Balance preview, apply and undo from Analytics | Planned |
+| PROD-008F | Accessibility, mobile and cross-view regression checks | Planned |
 | PROD-009 / 009A–009E | Responsive shell, grouped list, board, editor, commands, preferences and undo | Planned |
 | PROD-010 | Verify the integrated experience and merged main | Planned |
+
+### Aurora V3 · Analytics
+
+Accepted on 2026-12-20. PROD-008 and 008A were already planned.
+Adding B through F gives 38 reviews, with 24 verified through PROD-007F.
+PR #14 passed all ten checks at bdd4410 after CI-FIX-007 extended
+the mutation job limit. Keep the 98% mutation threshold.
+
+The first delivery reads real workspace data. The prototype's sample
+tasks, fixed dates and reset control stay outside the application.
+Use the existing planner and API for subsequent interactive deliveries.
 
 ### Aurora V3 · Completed
 
 Accepted 2026-12-20. The six follow-ups bring the plan to 33 reviews.
-17 steps through PROD-006F are verified. The maintainer confirmed the
+17 steps through PROD-006F were verified. The maintainer confirmed the
 reruns for PROD-006C through F. PROD-007A–F share one signed delivery and a joint review on PR #14 after implementation. PROD-007 is the base at 570bc1f. Other deliveries retain their own checks.
 
 History groups current Done records by the local day of their last update.

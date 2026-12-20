@@ -1,0 +1,13 @@
+import { expect, seedTask, test } from "./fixtures";
+test("Analytics uses server data and stays readable at 320px", async ({ page, request }) => {
+  await page.clock.setFixedTime(new Date("2026-12-20T12:00:00Z"));
+  await seedTask(request, { title: "Ship", status: "done" });
+  await seedTask(request, { title: "Review", due_date: "2026-12-21" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Analytics" }).click();
+  await expect(page.getByRole("heading", { name: "Analytics", exact: true })).toBeFocused();
+  await expect(page.getByText("1 of 28 weekly slots")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(page.getByText("1 of 2 tasks")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

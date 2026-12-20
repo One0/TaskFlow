@@ -586,3 +586,23 @@ the no-results reset. See the integrated follow-up below.
 - F. Exercise dates, selection, cancellation, partial failure, stale data and retry in Vitest. Playwright checks mobile confirmation, persistence, keyboard access and preserved deadlines against a disposable database.
 
 Review the six steps together on PR #14. No schema, endpoint or dependency changes.
+
+
+### PROD-008 · Aurora Analytics
+
+Analytics reads the shared workspace collection and resets list filters
+on entry. Priority shortcuts open All Tasks with the selected priority.
+Refresh uses the workspace loader. Hide metrics while loading or after
+a failed fetch. A confirmed empty workspace has zero completion.
+
+Completion is the rounded Done share of all tasks. Status counts include
+undated tasks. Overdue uses the existing deadline classification.
+The rolling interval covers local today through day six inclusive.
+Count open dated tasks once each. Weekly usage divides that sum by
+seven times the shared daily limit and can exceed 100%. Daily overflow
+sums the excess on each day independently. Spare slots on another date
+cannot cancel an overload. The chart is a snapshot, not an event log.
+
+Check an overloaded day with spare weekly capacity, a year boundary,
+a completed task due today, undated work, a failed refresh and a narrow
+mobile viewport. No endpoint, migration or package changes are needed.

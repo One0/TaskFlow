@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- View global progress, in-progress and overdue counts, status distribution and seven-day workload against daily capacity in Analytics.
+
 - Show workspace progress, seven local update days and all-date priority counts in Completed.
 - Confirm a visible selection, retry unconfirmed status changes and undo the last confirmed reopen operation.
 

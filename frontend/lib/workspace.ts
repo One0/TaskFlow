@@ -8,6 +8,7 @@ export const views = [
   "Upcoming",
   "Overdue",
   "Completed",
+  "Analytics",
 ] as const;
 export type View = (typeof views)[number];
 
@@ -21,6 +22,7 @@ export function calendarDay(now: Date): string {
 export function groupTasks(tasks: readonly Task[], today: string) {
   const groups: Record<View, readonly Task[]> = {
     Overview: tasks,
+    Analytics: tasks,
     "All Tasks": tasks,
     Today: tasks.filter((t) => t.due_date === today),
     Upcoming: tasks.filter((t) => deadlineKind(t, today) === "upcoming"),
