@@ -1,4 +1,5 @@
 "use client";
+import { Commands } from "./dashboard/commands";
 import { Analytics } from "./dashboard/analytics";
 import { ProgressRing } from "./dashboard/history-summary";
 import { CompletedView } from "./dashboard/completed-view";
@@ -146,21 +147,25 @@ export default function Dashboard() {
     toggle,
     remove,
   };
+  function navigate(next: View, priority: Task["priority"] | "all" = "all") {
+    setDueNow(false);
+    setView(next);
+    setFilters({ ...defaults, priority });
+    heading.current?.focus();
+  }
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
+      <a className="skip" href="#workspace-title">
+        Skip to main content
+      </a>
       <WorkspaceNav
         groups={groups}
         view={dueNow ? null : view}
         scope={scope}
         priority={filters.priority}
         loading={loading}
-        onView={(next) => {
-          setDueNow(false);
-          setView(next);
-          setFilters(defaults);
-          heading.current?.focus();
-        }}
+        onView={navigate}
         onPriority={(priority) => {
           if (analytics) setView("All Tasks");
           setFilters({ ...filters, priority });
@@ -171,7 +176,19 @@ export default function Dashboard() {
         <span className="text-sm text-slate-400">
           Workspace / <strong className="text-slate-100">{title}</strong>
         </span>
+        <Commands
+          disabled={locked || loading}
+          tasks={tasks}
+          navigate={navigate}
+          edit={openEditor}
+          create={createTask}
+          sort={() => {
+            setOrder("high");
+            navigate("All Tasks");
+          }}
+        />
         <button
+          id="create-task"
           className="action"
           disabled={loading || locked}
           onClick={createTask}
@@ -191,6 +208,7 @@ export default function Dashboard() {
             <ProgressRing done={scope.length} total={tasks.length} />
           )}
           <h1
+            id="workspace-title"
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             ref={heading}
             tabIndex={-1}

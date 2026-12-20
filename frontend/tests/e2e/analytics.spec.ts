@@ -7,7 +7,7 @@ test("Analytics uses server data and stays readable at 320px", async ({
   await seedTask(request, { title: "Ship", status: "done" });
   await seedTask(request, { title: "Review", due_date: "2026-12-21" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Analytics" }).click();
+  await page.getByRole("button", { name: "Analytics", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Analytics", exact: true }),
   ).toBeFocused();
