@@ -54,3 +54,13 @@ test("E2E-014: returns the expected HTTP security headers", async ({ request }) 
   expect(api.status()).toBe(200);
   expect(api.headers()["cache-control"]).toContain("no-store");
 });
+
+test("conflicting delete preserves storage and returns a safe error", async ({ request }) => {
+  const task = await seedTask(request, { title: "Keep" });
+  const result = await request.delete("/api/tasks/" + task.id, {
+    headers: { "X-Task-Revision": "outdated" },
+  });
+  expect(result.status()).toBe(409);
+  expect(await result.json()).toEqual({ detail: "Task changed. Refresh before continuing." });
+  expect(await listTasks(request)).toEqual([task]);
+});

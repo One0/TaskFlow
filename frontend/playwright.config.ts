@@ -41,9 +41,11 @@ export default defineConfig({
       gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
     },
     {
-      command: "npm run dev -- --hostname 127.0.0.1 --port 3037",
+      command: process.env.E2E_PRODUCTION === "1"
+        ? "node .next/standalone/server.js"
+        : "npm run dev -- --hostname 127.0.0.1 --port 3037",
       url: frontendURL,
-      env: { API_ORIGIN: backendURL, NEXT_TELEMETRY_DISABLED: "1" },
+      env: { HOSTNAME: "127.0.0.1", PORT: "3037", API_ORIGIN: backendURL, NEXT_TELEMETRY_DISABLED: "1" },
       reuseExistingServer: false,
       timeout: 120_000,
       gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },

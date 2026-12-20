@@ -240,7 +240,15 @@ jobs:
       - name: Install Playwright engines and OS dependencies
         run: npm exec --no -- playwright install --with-deps chromium firefox webkit
 
+      - name: Prepare standalone production server
+        run: |
+          npm run build
+          cp -R public .next/standalone/
+          cp -R .next/static .next/standalone/.next/
+
       - name: Run isolated browser and HTTP tests
+        env:
+          E2E_PRODUCTION: "1"
         run: npm run test:e2e
 
       - name: Verify Playwright reports
