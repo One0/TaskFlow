@@ -2,7 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import { api, toInput, type Task } from "@/lib/tasks";
 
 // A second read guards against stale views, including same-second edits.
-function matches(a: Task, b: Task) {
+export function matches(a: Task, b: Task) {
   return (
     a.id === b.id &&
     a.created_at === b.created_at &&

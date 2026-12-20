@@ -8,6 +8,7 @@ import {
 import { views, type View } from "@/lib/workspace";
 
 type Props = {
+  undo?: () => void;
   disabled: boolean;
   tasks: readonly Task[];
   create: () => void;
@@ -68,6 +69,7 @@ export function Commands(props: Props) {
   );
 }
 function Palette({
+  undo,
   create,
   edit,
   navigate,
@@ -86,6 +88,9 @@ function Palette({
   }, []);
   const terms = query.trim().toLowerCase().split(/\s+/);
   const items = [
+    ...(undo
+      ? [{ kind: "Action", label: "Undo status change", run: undo }]
+      : []),
     { kind: "Action", label: "New task", run: create },
     { kind: "Sort", label: "All tasks by priority", run: sort },
     ...views.map((view) => ({

@@ -1,4 +1,4 @@
-import { useReopen } from "./use-reopen";
+import { matches, useReopen } from "./use-reopen";
 import { runPlan, undoChanges, type DateChange } from "@/lib/date-plan";
 import type { Report } from "./plan-report";
 import { rescheduleTask } from "@/lib/reschedule";
@@ -132,6 +132,37 @@ export function useTaskWorkspace() {
     }
   }
 
+  const [lastStatus, setLastStatus] = useState<{
+    saved: Task;
+    previous: Task["status"];
+  } | null>(null);
+  async function undoStatus() {
+    if (!lastStatus || busy) return;
+    const { saved, previous } = lastStatus;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const latest = await api.get(saved.id);
+      if (!matches(latest, saved)) {
+        setLastStatus(null);
+        throw new Error("Task changed. Refresh before continuing.");
+      }
+      const restored = await api.update(saved.id, {
+        ...toInput(latest),
+        status: previous,
+      });
+      if (restored.id !== saved.id || restored.status !== previous)
+        throw new Error("Unexpected response. Refresh to check the task.");
+      setTasks((old) => old.map((t) => (t.id === saved.id ? restored : t)));
+      setLastStatus(null);
+      setNotice("Status restored.");
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function toggle(task: Task) {
     setBusy(true);
     setError("");
@@ -142,6 +173,7 @@ export function useTaskWorkspace() {
         status: task.status === "done" ? "todo" : "done",
       });
       setTasks((old) => old.map((t) => (t.id === item.id ? item : t)));
+      setLastStatus({ saved: item, previous: task.status });
       setNotice("Status updated.");
     } catch (err) {
       setError(message(err));
@@ -168,6 +200,8 @@ export function useTaskWorkspace() {
 
   return {
     historyChanges,
+    undoStatus,
+    canUndo: !!lastStatus && tasks.includes(lastStatus.saved),
     tasks,
     listFailed,
     loading,

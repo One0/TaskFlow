@@ -228,3 +228,20 @@ button:disabled {
   .workspace-main :is(.action,.secondary,.field),.workspace-header button { min-height:44px; }
   .workspace-main .field { font-size:1rem; }
 }
+@keyframes aurora-in {
+  from { opacity:.55; transform:translateY(.4rem); }
+}
+@keyframes aurora-check {
+  50% { transform:scale(1.09); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .workspace :is(dialog[open], [role=status]) { animation:aurora-in 180ms ease-out; }
+  .workspace :is([aria-checked=true],.dock [aria-current] svg) { animation:aurora-check 220ms ease-out; }
+  .workspace circle[pathLength] { transition:stroke-dasharray 420ms ease-out; }
+  .workspace button:not(:disabled):active { scale:.98; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .workspace *, .workspace *::before, .workspace *::after {
+    animation:none!important; transition:none!important; scroll-behavior:auto!important;
+  }
+}

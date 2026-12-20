@@ -35,6 +35,8 @@ const defaults: TaskFilters = { search: "", status: "all", priority: "all" };
 export default function Dashboard() {
   const {
     historyChanges,
+    undoStatus,
+    canUndo,
     tasks,
     listFailed,
     loading,
@@ -153,6 +155,10 @@ export default function Dashboard() {
     setFilters({ ...defaults, priority });
     heading.current?.focus();
   }
+  function restoreStatus() {
+    heading.current!.focus();
+    void undoStatus();
+  }
   const overview = !dueNow && view === "Overview";
   return (
     <div className="workspace">
@@ -179,6 +185,7 @@ export default function Dashboard() {
           Workspace / <strong className="text-slate-100">{title}</strong>
         </span>
         <Commands
+          undo={canUndo ? restoreStatus : undefined}
           disabled={locked || loading}
           tasks={tasks}
           navigate={navigate}
@@ -390,6 +397,15 @@ export default function Dashboard() {
           </p>
         )}
 
+        {canUndo && (
+          <button
+            className="secondary mt-2"
+            disabled={locked || loading}
+            onClick={restoreStatus}
+          >
+            Undo status change
+          </button>
+        )}
         {planning ? (
           <p className="panel mt-5 p-4 text-teal-200" role="status">
             Checking and updating dates… Keep this page open.
