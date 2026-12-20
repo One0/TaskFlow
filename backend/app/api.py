@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from sqlalchemy import URL, create_engine, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
@@ -60,18 +60,32 @@ def create_app(url: str | URL) -> FastAPI:
     def get_task(task_id: int, db: Annotated[Session, Depends(get_db)]):
         return find_task(task_id, db)
 
-    @app.put("/tasks/{task_id}", response_model=TaskOutput)
-    def update_task(task_id: int, payload: TaskInput, db: Annotated[Session, Depends(get_db)]):
-        task = find_task(task_id, db)
-        for field, value in payload.model_dump().items():
-            setattr(task, field, value)
-        db.commit()
-        db.refresh(task)
+    def lock_task(task_id: int, db: Session, revision: str | None) -> Task:
+        if engine.dialect.name == "sqlite":
+            db.execute(text("BEGIN IMMEDIATE"))
+        task = db.get(Task, task_id, with_for_update=True)
+        if task is None:
+            raise HTTPException(404, "Task not found")
+        if revision is not None and TaskOutput.model_validate(task).revision != revision:
+            raise HTTPException(409, "Task changed. Refresh before continuing.")
         return task
 
+    @app.put("/tasks/{task_id}", response_model=TaskOutput)
+    def update_task(task_id: int, payload: TaskInput, db: Annotated[Session, Depends(get_db)],
+                    x_task_revision: Annotated[str | None, Header()] = None):
+        task = lock_task(task_id, db, x_task_revision)
+        for field, value in payload.model_dump().items():
+            setattr(task, field, value)
+        db.flush()
+        db.refresh(task)
+        result = TaskOutput.model_validate(task)
+        db.commit()
+        return result
+
     @app.delete("/tasks/{task_id}", status_code=204, response_class=Response)
-    def delete_task(task_id: int, db: Annotated[Session, Depends(get_db)]):
-        db.delete(find_task(task_id, db))
+    def delete_task(task_id: int, db: Annotated[Session, Depends(get_db)],
+                    x_task_revision: Annotated[str | None, Header()] = None):
+        db.delete(lock_task(task_id, db, x_task_revision))
         db.commit()
         return Response(status_code=204)
 

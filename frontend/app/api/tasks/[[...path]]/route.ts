@@ -17,9 +17,10 @@ async function proxy(request: NextRequest, context: Context) {
     if (body && new TextEncoder().encode(body).length > 32_768) {
       return NextResponse.json({ detail: "Request too large" }, { status: 413 });
     }
+    const revision = request.headers.get("x-task-revision");
     const response = await fetch(`${origin.replace(/\/$/, "")}/tasks${path.length ? `/${path[0]}` : ""}`, {
       method: request.method,
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...(revision !== null ? { "X-Task-Revision": revision } : {}) },
       body,
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),

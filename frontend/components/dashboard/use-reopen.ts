@@ -32,7 +32,7 @@ export function useReopen(
         if (!matches(latest, row))
           throw new Error("Task changed. Refresh before continuing.");
         const status = undo ? "done" : "todo";
-        const result = await api.update(row.id, { ...toInput(latest), status });
+        const result = await api.update(row.id, { ...toInput(latest), status }, latest.revision);
         if (result.id !== row.id || result.status !== status)
           throw new Error("Unexpected response. Refresh to check the task.");
         updates.set(row.id, result);

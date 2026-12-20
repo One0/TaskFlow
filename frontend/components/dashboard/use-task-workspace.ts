@@ -22,6 +22,7 @@ export function useTaskWorkspace() {
   const [notice, setNotice] = useState("");
   const historyChanges = useReopen(setTasks, setBusy, setError, setNotice);
   const [editor, setEditor] = useState<TaskInput | null>(null);
+  const [editingRevision, setEditingRevision] = useState<string>();
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const [report, setReport] = useState<Report | null>(null);
@@ -91,6 +92,7 @@ export function useTaskWorkspace() {
   function openEditor(task?: Task, dueDate: string | null = null) {
     setError("");
     setNotice("");
+    setEditingRevision(task?.revision);
     setEditingId(task?.id ?? null);
     setEditor(task ? toInput(task) : { ...emptyTask, due_date: dueDate });
   }
@@ -105,7 +107,7 @@ export function useTaskWorkspace() {
       const item =
         editingId === null
           ? await api.create(payload)
-          : await api.update(editingId, payload);
+          : await api.update(editingId, payload, editingRevision);
       setTasks((old) =>
         editingId === null
           ? [item, ...old]
@@ -151,7 +153,7 @@ export function useTaskWorkspace() {
       const restored = await api.update(saved.id, {
         ...toInput(latest),
         status: previous,
-      });
+      }, latest.revision);
       if (restored.id !== saved.id || restored.status !== previous)
         throw new Error("Unexpected response. Refresh to check the task.");
       setTasks((old) => old.map((t) => (t.id === saved.id ? restored : t)));
@@ -171,7 +173,7 @@ export function useTaskWorkspace() {
       const item = await api.update(task.id, {
         ...toInput(task),
         status: task.status === "done" ? "todo" : "done",
-      });
+      }, task.revision);
       setTasks((old) => old.map((t) => (t.id === item.id ? item : t)));
       setLastStatus({ saved: item, previous: task.status });
       setNotice("Status updated.");
@@ -188,7 +190,7 @@ export function useTaskWorkspace() {
     setError("");
     setNotice("");
     try {
-      await api.remove(task.id);
+      await api.remove(task.id, task.revision);
       setTasks((old) => old.filter((t) => t.id !== task.id));
       setNotice("Task deleted.");
     } catch (err) {

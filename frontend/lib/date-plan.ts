@@ -60,7 +60,7 @@ async function write(change: DateChange): Promise<Outcome> {
     const saved = await api.update(task.id, {
       ...toInput(current),
       due_date: date,
-    });
+    }, current.revision);
     if (
       saved.due_date === date &&
       sameFields(current, saved) &&

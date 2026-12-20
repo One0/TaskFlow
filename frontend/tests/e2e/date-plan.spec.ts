@@ -44,6 +44,7 @@ test("previews seven days at 320px and restores both dates durably", async ({
   for (const t of before)
     expect(after.find((x) => x.id === t.id)).toEqual({
       ...t,
+      revision: expect.stringMatching(/^[a-f0-9]{64}$/),
       updated_at: expect.any(String),
     });
 });

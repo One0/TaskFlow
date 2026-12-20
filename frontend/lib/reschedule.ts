@@ -28,5 +28,5 @@ export async function rescheduleTask(task: Task, date: string | null) {
       "Task changed. Close this dialog and refresh before rescheduling.",
     );
   }
-  return api.update(task.id, { ...toInput(current), due_date: date });
+  return api.update(task.id, { ...toInput(current), due_date: date }, current.revision);
 }

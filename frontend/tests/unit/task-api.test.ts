@@ -106,3 +106,11 @@ describe("Task API client", () => {
     expectRequest("/api/tasks", "GET");
   });
 });
+
+it("sends the snapshot revision on guarded writes", async () => {
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json(createTaskFixture()));
+  await api.update(1, payload, "original");
+  expect(fetch).toHaveBeenCalledWith("/api/tasks/1", expect.objectContaining({
+    headers: expect.objectContaining({ "X-Task-Revision": "original" }),
+  }));
+});

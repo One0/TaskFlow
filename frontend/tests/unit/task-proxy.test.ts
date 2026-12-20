@@ -279,3 +279,10 @@ describe("Task API route handler — mocked upstream", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+it("forwards the revision and preserves conflicts", async () => {
+  mockResponse({ detail: "Task changed" }, 409);
+  const response = await PUT(request("PUT", payload, { "X-Task-Revision": "old" }), context(["1"]));
+  expect(response.status).toBe(409);
+  expect(vi.mocked(fetch).mock.calls[0][1]?.headers).toHaveProperty("X-Task-Revision", "old");
+});
