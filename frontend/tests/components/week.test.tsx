@@ -5,8 +5,7 @@ import Dashboard from "@/components/dashboard";
 import { createTaskFixture as task } from "../fixtures/tasks";
 import { installModalClock } from "../fixtures/modal-clock";
 installModalClock();
-const first = "2027-01-01",
-  second = "2027-01-02";
+const first = "2027-01-01";
 const a = task({ title: "Write", due_date: first, priority: "low" });
 const b = task({ id: 2, title: "Review", due_date: first, priority: "high" });
 const button = (name: string) => screen.getByRole("button", { name });
