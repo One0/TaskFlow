@@ -9,6 +9,7 @@ type Props = {
   overdue: readonly Task[];
   today: string;
   limit: number;
+  review: (start: string, trigger: HTMLButtonElement) => void;
   setLimit: (value: number) => void;
   create: (date: string) => void;
   loading: boolean;
@@ -23,6 +24,7 @@ export function Analytics({
   today,
   limit,
   setLimit,
+  review,
   create,
   loading,
   failed,
@@ -175,7 +177,17 @@ export function Analytics({
       </dialog>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(14rem,1fr)]">
         <section className="panel p-4 sm:p-6" aria-label="Weekly workload">
-          <h2 className="text-lg font-semibold">Weekly workload</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">Weekly workload</h2>
+            <button
+              className="action"
+              disabled={disabled}
+              aria-haspopup="dialog"
+              onClick={(e) => review(start, e.currentTarget)}
+            >
+              Smart Balance
+            </button>
+          </div>
           <p className="muted">
             {start} – {days[6].date}
           </p>

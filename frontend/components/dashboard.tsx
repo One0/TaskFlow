@@ -399,6 +399,10 @@ export default function Dashboard() {
         )}
         {analytics ? (
           <Analytics
+            review={(rangeStart, button) => {
+              trigger.current = button;
+              setPreview({ day: today, tasks, start: rangeStart });
+            }}
             setLimit={setLimit}
             create={(date) => openEditor(undefined, date)}
             tasks={tasks}
