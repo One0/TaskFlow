@@ -55,18 +55,19 @@ and MySQL schema. PR #13 remains independent.
 | PROD-009D | Mobile navigation and touch targets | Verified on PR #14 at dfe7ebd |
 | PROD-009E | Status undo, feedback and reduced motion | Verified on PR #14 at dfe7ebd |
 | PROD-009F | Keyboard and responsive regression suite | Verified on PR #14 at dfe7ebd |
-| PROD-010 | Guard updates and deletion against stale revisions | Joint verification pending |
-| PROD-010A | Exercise conflicts across clients | Joint verification pending |
-| PROD-010B | Check accessible command names and keyboard focus | Joint verification pending |
-| PROD-010C | Smoke test Firefox, mobile WebKit and Chromium touch | Joint verification pending |
-| PROD-010D | Run HTTP and browser checks on standalone builds | Joint verification pending |
-| PROD-010E | Check mutation evidence and revision propagation | Joint verification pending |
-| PROD-010F | Verify PR and merged main | Joint verification pending |
+| PROD-010 | Guard updates and deletion against stale revisions | Verified on PR #14 at 4cfdcf6 |
+| PROD-010A | Exercise conflicts across clients | Verified on PR #14 at 4cfdcf6 |
+| PROD-010B | Check accessible command names and keyboard focus | Verified on PR #14 at 4cfdcf6 |
+| PROD-010C | Smoke test Firefox, mobile WebKit and Chromium touch | Verified on PR #14 at 4cfdcf6 |
+| PROD-010D | Run HTTP and browser checks on standalone builds | Verified on PR #14 at 4cfdcf6 |
+| PROD-010E | Check mutation evidence and revision propagation | Verified on PR #14 at 4cfdcf6 |
+| PROD-010F | Verify PR and merged main | PR checks passed at 4cfdcf6, merged main pending |
 
 ### Aurora V4 · Adaptive Workspace
 
 Accepted 2026-12-20. All seven adaptive commits passed joint review at dfe7ebd.
-The expanded plan has 45 steps, with 38 verified through PROD-009F.
+The expanded plan has 45 steps, with 44 verified through PROD-010E.
+Final acceptance awaits the keyboard and Smart balance follow-up checks, manual QA and merged main.
 See [the integration gate](engineering/PROD-010.md) for the final seven.
 Keep the existing date-only API, local day, status model and planner.
 Use the system motion preference and a guarded single-status undo.

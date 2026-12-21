@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Preserve international text entry in workspace search and respect AltGraph.
+- Restore the Upcoming Smart balance card and interactive seven-day comparison.
+
 - Reject outdated dashboard updates and deletes while retaining editor drafts on conflict.
 - Align command labels with their accessible names.
 

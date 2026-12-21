@@ -458,8 +458,10 @@ are needed. Existing single-record write concurrency limits still apply.
   Use the PROD-004E report with per-task read checks, sequential writes,
   retry of unconfirmed work and undo of confirmed writes only. A new
   applied plan or page reload ends the previous undo opportunity.
-  Capacity reflects the loaded snapshot. Concurrent edits between a read
-  and a write remain possible without transactional server support.
+  Capacity reflects the loaded snapshot. Each write checks its task revision.
+  Other tasks can still change while a plan is being applied. Review suggestions
+  opens a seven-day comparison. Destination counts show the original load
+  and limit. The chart recalculates the projected load for selected moves.
 - F. Activate a workload bar to focus its day, including an empty one.
   Escape closes a modal and restores focus. A removed trigger falls back
   to the heading. The report receives focus on completion. The dashboard
@@ -538,7 +540,7 @@ git diff --cached --check
 python3 scripts/check_tracked_files.py
 python3 -m unittest discover -s scripts/tests -v
 (cd backend && uv run --locked --extra dev --python 3.13 pytest -q --cov=app --cov-branch --cov-fail-under=80)
-(cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npx playwright install chromium && npm run test:e2e && npm run test:mutation)
+(cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npx playwright install chromium firefox webkit && npm run test:e2e && npm run test:mutation)
 git status --short
 ```
 
@@ -567,8 +569,8 @@ fields and moves focus to History. The row leaves Done only after a successful
 response. On failure it remains available for retry. A failed list request
 must not look like a confirmed empty history. Clearing filters restores
 search focus. Refresh and reload read server state. No browser demo state,
-schema change or new endpoint is required. Existing PUT operations have
-no atomic optimistic concurrency guard.
+schema change or new endpoint is required. Dashboard PUT operations use
+revision checks for each task.
 
 Review with a past deadline and a filtered list. Reopen using Enter,
 check the global and filtered counts, reload and verify the deadline,
@@ -582,7 +584,7 @@ the no-results reset. See the integrated follow-up below.
 - B. Count one latest update per currently Done task over today and the six preceding local dates. The seven buttons intersect search and priority. Activate again to clear. This is not a completion event log.
 - C. Priority totals include every Done record, even those outside the seven days.
 - D. Selection uses visible snapshots. Review the selected count in the native confirmation before sequential writes. Cancelling leaves the selection intact.
-- E. Keep one in-memory receipt across navigation. Retry only unconfirmed rows. Undo uses confirmed server snapshots and restores Done, which changes updated_at. Starting another operation replaces the receipt. Reload discards it. After ambiguous responses refresh to reconcile. The read before each PUT checks identity, timestamps and editable fields. It cannot eliminate concurrent writes between GET and PUT. Batches are not atomic.
+- E. Keep one in-memory receipt across navigation. Retry only unconfirmed rows. Undo uses confirmed server snapshots and restores Done, which changes updated_at. Starting another operation replaces the receipt. Reload discards it. After ambiguous responses refresh to reconcile. The read before each PUT checks identity, timestamps and editable fields. Revision checks catch intervening changes on guarded writes. Batches are not atomic.
 - F. Exercise dates, selection, cancellation, partial failure, stale data and retry in Vitest. Playwright checks mobile confirmation, persistence, keyboard access and preserved deadlines against a disposable database.
 
 Review the six steps together on PR #14. No schema, endpoint or dependency changes.
@@ -640,7 +642,7 @@ preserves the draft. There is no account badge, demo data or time-of-day field.
 - Up to 42rem, use Menu or the safe-area dock. Above 42rem through 69rem
   use the icon rail. Full labels and counts remain in the accessibility tree.
 - Ctrl+K, Command+K and Alt+K open the command palette. Alt+N creates a task.
-  Shortcuts defer to dialogs and disabled triggers. Search across titles,
+  Alt shortcuts defer to editable fields and AltGraph. Shortcuts defer to dialogs and disabled triggers. Search across titles,
   actions and views. Arrow keys wrap, Enter runs one action and Escape closes.
   Suppress native Enter submission when a command mounts the editor.
 - Escape in the editor and Cancel confirm changed drafts. Save errors keep
@@ -654,9 +656,8 @@ The latest successful single-task toggle retains its previous status and
 the returned task in memory. Replacing the row invalidates this affordance.
 Undo reads the current task and compares identifiers, timestamps and all
 editable fields before sending the previous status. A mismatch stops the
-write. A failed request permits a fresh check. The read and PUT are separate
-requests, so a concurrent edit after the check can still race the PUT.
-Atomic protection requires server support. Batch reopen and planning keep
+write. A failed request permits a fresh check. The PUT includes the revision from the read.
+The server compares it inside the write transaction. Batch reopen and planning keep
 their independent recovery mechanisms.
 
 ### Joint verification
