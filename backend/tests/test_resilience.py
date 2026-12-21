@@ -37,7 +37,7 @@ def test_asgi_application_startup(monkeypatch, tmp_path):
     app = namespace["app"]
 
     assert app.title == "TaskFlow API"
-    assert app.version == "0.1.1"
+    assert app.version == "0.2.0"
 
     with TestClient(app) as client:
         response = client.get("/health")

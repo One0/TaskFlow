@@ -3,7 +3,7 @@
 | Version | Scope | State |
 | --- | --- | --- |
 | 0.1.0 | Personal task management, API, migrations, CI configuration | Implemented; see verification |
-| 0.2.0 | [Aurora V3 workspace](engineering/PRODUCTIVITY_ENGINE.md), date views, sorting, planner, board and keyboard navigation | In progress on PR #14 |
+| 0.2.0 | [Aurora V3 workspace](engineering/PRODUCTIVITY_ENGINE.md), date views, sorting, weekly planning and keyboard navigation | Implemented in PR #14, see [verification](VERIFICATION.md) |
 | 0.3.0 | Authentication, authorization, project separation, pagination | Planned |
 | 1.0.0 | Secure deployment, backup/restore drills, accessibility and performance testing | Planned |
 
@@ -11,9 +11,7 @@ This is a proposal, not a delivery commitment. Prioritize fixes and security bef
 
 ## Aurora V3 · Mission 012
 
-The design was accepted on 2026-12-19. Version 0.1.1 remains the application
-version until a separate release. The v0.2.0 target uses the existing API
-and MySQL schema. PR #13 remains independent.
+The design was accepted on 2026-12-19. Version metadata is maintained in a separate release PR. Aurora adds a response field and an optional [write precondition](API.md#conditional-writes). The MySQL schema is unchanged. PR #13 remains independent.
 
 | Delivery | User outcome | State |
 | --- | --- | --- |
@@ -61,13 +59,17 @@ and MySQL schema. PR #13 remains independent.
 | PROD-010C | Smoke test Firefox, mobile WebKit and Chromium touch | Verified on PR #14 at 4cfdcf6 |
 | PROD-010D | Run HTTP and browser checks on standalone builds | Verified on PR #14 at 4cfdcf6 |
 | PROD-010E | Check mutation evidence and revision propagation | Verified on PR #14 at 4cfdcf6 |
-| PROD-010F | Verify PR and merged main | PR checks passed at 4cfdcf6, merged main pending |
+| PROD-010F | Verify PR and merged main | Merged at bd52821, see release verification |
+
+## Design history
+
+The entries below capture earlier reviews and plans. For current delivery status, use the table above and the [release record](VERIFICATION.md).
 
 ### Aurora V4 · Adaptive Workspace
 
 Accepted 2026-12-20. All seven adaptive commits passed joint review at dfe7ebd.
 The expanded plan has 45 steps, with 44 verified through PROD-010E.
-Final acceptance awaits the keyboard and Smart balance follow-up checks, manual QA and merged main.
+PR #14 includes keyboard and Smart Balance follow-ups. See VERIFICATION.md for acceptance evidence.
 See [the integration gate](engineering/PROD-010.md) for the final seven.
 Keep the existing date-only API, local day, status model and planner.
 Use the system motion preference and a guarded single-status undo.
@@ -107,7 +109,7 @@ writes and recovery flow from PROD-004E.
 
 The prototype's sample data and fixed date are excluded. Capacity counts
 open tasks, not hours. A suggestion may move a deadline later and requires
-explicit approval. The API and database contract remain unchanged.
+explicit approval. Weekly planning uses the existing task endpoints and database schema.
 
 ### Deadlines V3
 

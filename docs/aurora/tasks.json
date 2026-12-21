@@ -1,0 +1,541 @@
+[
+  {
+    "title": "Model the task lifecycle",
+    "description": "Define the three allowed states, nullable deadline and priority values.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "Create the MySQL schema",
+    "description": "Apply the initial Alembic migration and check persistence after a restart.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "Implement the FastAPI endpoints",
+    "description": "Validate task payloads and check missing IDs against the API contract.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "Connect the Next.js dashboard",
+    "description": "Route requests through the same-origin proxy and surface failed saves.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "Prepare local development",
+    "description": "Document native MySQL and optional Compose setup with placeholder credentials.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "Harden CI",
+    "description": "Scan history for secrets and reject tracked credentials and generated artifacts.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "Verify v0.1.1",
+    "description": "Align package metadata, API version and regression assertions.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "Extract task selectors",
+    "description": "Check status and priority combinations with Vitest.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "Measure frontend coverage",
+    "description": "Track missed branches and enforce per-file thresholds.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "Exercise browser workflows",
+    "description": "Verify persistence, cancellation and deletion with Playwright.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "Protect international input",
+    "description": "Type Polish letters in search without triggering a command.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "Restore the balance preview",
+    "description": "Compare seven days of workload before applying a plan.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-001 · Modular dashboard with independently tested views and controller",
+    "description": "Separate editor, filters, list and summary. Exercise each module independently and verify that the controller still owns shared state.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-002 · Navigate six task views, check counts and filter by priority",
+    "description": "Switch views with an active priority filter. Compare sidebar counts against the matching tasks.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-003 · Sort the filtered list by five keys, in either direction",
+    "description": "Shuffle records with identical deadlines. Confirm stable ID ties and keep missing dates last in both directions.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-004 · See deadline badges, exact dates, days late and a consistent Overdue count",
+    "description": "Compare yesterday, today and tomorrow near local midnight. A completed task must leave the overdue count.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-004A · Due Now combines open overdue and due-today tasks",
+    "description": "Combine open tasks due today and in the past. Exclude completed items without hiding them from Today.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-004B · Reschedule one task with date shortcuts and load hints",
+    "description": "Compare tomorrow with a busy day before saving a new date. Reload and verify persistence.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-004C · Review overdue tasks together and preview a draft",
+    "description": "Select two overdue tasks. Cancel the review and check that neither original deadline changed.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-004D · Suggest dates deterministically and respect manual choices",
+    "description": "Choose a destination manually and regenerate the remaining suggestions. Preserve the explicit choice.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-004E · Compare seven-day capacity, apply a plan and undo successful changes",
+    "description": "Compare all seven workload totals, apply a subset and restore only the successful moves.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-005 · See daily progress, filter by status and create tasks due today",
+    "description": "Complete a task due today. Check the progress denominator and the date on a newly created task.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-006 · Upcoming Timeline with open future dates and per-day creation",
+    "description": "Group future work by local date. Verify that a task created from a group inherits its day.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-006A · Weekly workload, daily limit and overload indicators",
+    "description": "Lower the daily limit from six to four and inspect which days cross capacity.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-006B · Interactive Week view and shared date navigation",
+    "description": "Switch between Week and Timeline. Advance seven days and return to the initial window.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-006C · Drag to reschedule with confirmation and a keyboard alternative",
+    "description": "Drop a task on another date, cancel, then repeat using keyboard controls. Compare persisted dates.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-006D · Smart Balance suggestions with deterministic capacity checks",
+    "description": "Overload Tuesday with six tasks. Keep high priority and in-progress work fixed while redistributing flexible work.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-006E · Preview selected moves, apply, retry and undo",
+    "description": "Deselect a move in the preview and recalculate totals. Apply the selection and test Undo.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-006F · Accessibility and regression checks across both Upcoming views",
+    "description": "Navigate both Upcoming modes without a mouse. Check the focus target after a cancelled move.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-007 · Completed history, filters, individual reopen and empty states",
+    "description": "Filter completed tasks by priority and reopen one. Confirm the empty state when the last match disappears.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-007A · Workspace progress ring using all tasks",
+    "description": "Compare the workspace completion fraction with and without a search filter.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-007B · Interactive seven-day chart of last updates to done tasks",
+    "description": "Update a completed task and inspect its last-update day. Avoid treating the chart as a completion ledger.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-007C · Completed priority distribution across all dates",
+    "description": "Count completed items by priority and reconcile the sum with the total.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-007D · Visible selection and confirmed batch reopen",
+    "description": "Select visible items, narrow the list and check the confirmation count before reopening.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-007E · Undo confirmed changes and recover partial failures",
+    "description": "Simulate a partial failure and preserve successful changes for undo. Keep failed items available for retry.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-007F · Keyboard, mobile, accessibility and regression checks",
+    "description": "Check batch actions at phone width. Verify keyboard activation and announced selection counts.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-008 · Analytics dashboard, global metrics and read-only charts",
+    "description": "Compare chart totals with the original task list. Inspect empty and fully completed datasets.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-008A · Connect Overview and Today to the shared weekly planner and date-specific creation",
+    "description": "Start a task from Today and a specific planner date. Compare the dates prefilled by each entry point.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-008B · Open the matching task list from KPI cards",
+    "description": "Open each summary metric and reconcile the resulting list with the displayed count.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-008C · Navigate weeks, adjust capacity and inspect individual days",
+    "description": "Adjust capacity and move one week forward. Inspect an overloaded day and return to today.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-008D · Interactive status breakdown, priority distribution and undated tasks",
+    "description": "Select each distribution segment and confirm that tasks without deadlines remain discoverable.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-008E · Smart Balance preview, apply and undo from Analytics",
+    "description": "Preview a balance plan from Analytics. Verify the same updated task dates in Upcoming after applying it.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-008F · Accessibility, mobile and cross-view regression checks",
+    "description": "Move between charts and list views on a narrow screen. Check accessible names and focus restoration.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-009 · Aurora V4 contrast and focus visibility",
+    "description": "Inspect text and focus rings on dark cards. Repeat at increased browser zoom.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-009A · Editor focus return and draft protection",
+    "description": "Close the editor with Escape and verify the initiating control regains focus. Protect unsaved input.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-009B · Responsive navigation and tablet rail",
+    "description": "Resize across tablet breakpoints. Confirm that navigation remains reachable when labels collapse.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-009C · Skip link and searchable command palette",
+    "description": "Skip repeated navigation and search for a command. Close the palette and verify focus returns.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-009D · Mobile navigation and touch targets",
+    "description": "Open each mobile destination and check that the bottom bar does not cover the last interactive control.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-009E · Status undo, feedback and reduced motion",
+    "description": "Change status with reduced motion enabled. Confirm the feedback remains readable and Undo restores state.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-009F · Keyboard and responsive regression suite",
+    "description": "Repeat the main navigation flow using Tab, Shift+Tab and Escape at desktop and mobile widths.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-010 · Guard updates and deletion against stale revisions",
+    "description": "Edit a task in another tab. Reject a stale update and deletion without losing the local draft.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-010A · Exercise conflicts across clients",
+    "description": "Use independent clients to reproduce a revision mismatch and verify the current record remains intact.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-010B · Check accessible command names and keyboard focus",
+    "description": "Match visible command labels to accessible names and test activation from the keyboard.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-010C · Smoke test Firefox, mobile WebKit and Chromium touch",
+    "description": "Exercise a touch workflow in WebKit and Chromium and repeat the critical path in Firefox.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "PROD-010D · Run HTTP and browser checks on standalone builds",
+    "description": "Launch the standalone server with static assets and check both the proxy response and the rendered page.",
+    "offset": -5,
+    "status": "done",
+    "priority": "medium"
+  },
+  {
+    "title": "PROD-010E · Check mutation evidence and revision propagation",
+    "description": "Inspect surviving mutations in the configured scope. Trace a revision from the API to a guarded write.",
+    "offset": -5,
+    "status": "done",
+    "priority": "low"
+  },
+  {
+    "title": "PROD-010F · Verify PR and merged main",
+    "description": "Compare the merged tree with the reviewed branch and link CI evidence to the exact commit.",
+    "offset": -5,
+    "status": "done",
+    "priority": "high"
+  },
+  {
+    "title": "Review stale edits",
+    "description": "Use two browser tabs to edit one task and check draft recovery.",
+    "offset": -2,
+    "status": "in_progress",
+    "priority": "medium"
+  },
+  {
+    "title": "Audit focus return",
+    "description": "Dismiss the editor with Escape and locate the original trigger.",
+    "offset": -1,
+    "status": "todo",
+    "priority": "low"
+  },
+  {
+    "title": "Check Safari layouts",
+    "description": "Inspect the phone layout at 390 px and increase text size.",
+    "offset": 0,
+    "status": "in_progress",
+    "priority": "high"
+  },
+  {
+    "title": "Review release scope",
+    "description": "Compare shipped views with the changelog.",
+    "offset": 0,
+    "status": "todo",
+    "priority": "medium"
+  },
+  {
+    "title": "Verify migration path",
+    "description": "Upgrade a disposable database and confirm existing rows remain intact.",
+    "offset": 0,
+    "status": "todo",
+    "priority": "low"
+  },
+  {
+    "title": "Polish empty states",
+    "description": "Check the copy in Today and Completed with no matching tasks.",
+    "offset": 1,
+    "status": "todo",
+    "priority": "low"
+  },
+  {
+    "title": "Test keyboard shortcuts",
+    "description": "Try the command palette with Polish input enabled.",
+    "offset": 1,
+    "status": "todo",
+    "priority": "low"
+  },
+  {
+    "title": "Check mobile navigation",
+    "description": "Rotate the phone and verify the selected view.",
+    "offset": 1,
+    "status": "todo",
+    "priority": "high"
+  },
+  {
+    "title": "Inspect API revisions",
+    "description": "Confirm a stale update leaves the original record intact.",
+    "offset": 1,
+    "status": "in_progress",
+    "priority": "high"
+  },
+  {
+    "title": "Review dependency pins",
+    "description": "Inspect both lockfiles for unexpected changes.",
+    "offset": 1,
+    "status": "todo",
+    "priority": "high"
+  },
+  {
+    "title": "Validate the release build",
+    "description": "Run the standalone server and confirm assets load.",
+    "offset": 1,
+    "status": "todo",
+    "priority": "high"
+  },
+  {
+    "title": "Record the product tour",
+    "description": "Show how two flexible tasks leave an overloaded Tuesday.",
+    "offset": 2,
+    "status": "todo",
+    "priority": "high"
+  },
+  {
+    "title": "Check contrast",
+    "description": "Inspect muted labels against the dark background.",
+    "offset": 2,
+    "status": "todo",
+    "priority": "medium"
+  },
+  {
+    "title": "Review contributor guide",
+    "description": "Follow setup instructions from a clean checkout.",
+    "offset": 3,
+    "status": "todo",
+    "priority": "low"
+  },
+  {
+    "title": "Capture analytics",
+    "description": "Include the workload distribution and the date range.",
+    "offset": 3,
+    "status": "todo",
+    "priority": "high"
+  },
+  {
+    "title": "Check undo",
+    "description": "Move a flexible task and restore its previous date.",
+    "offset": 3,
+    "status": "todo",
+    "priority": "medium"
+  },
+  {
+    "title": "Prepare release notes",
+    "description": "Summarize the planning workflow and its limitations.",
+    "offset": 4,
+    "status": "todo",
+    "priority": "low"
+  },
+  {
+    "title": "Verify source archives",
+    "description": "Extract the downloaded archives into empty directories.",
+    "offset": 4,
+    "status": "todo",
+    "priority": "high"
+  },
+  {
+    "title": "Check release links",
+    "description": "Open the changelog and verification links from GitHub.",
+    "offset": 5,
+    "status": "todo",
+    "priority": "medium"
+  },
+  {
+    "title": "Review next milestones",
+    "description": "Separate authentication work from the current release.",
+    "offset": 6,
+    "status": "todo",
+    "priority": "low"
+  }
+]

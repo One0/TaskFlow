@@ -1,6 +1,36 @@
 # Verification Report
 
-## Release Candidate
+## v0.2.0 · Aurora
+
+[PR #14](https://github.com/One0/TaskFlow/pull/14) merged as bd5282141352bfaef7ae3f3fc0ef598441579e2c.
+
+### Acceptance record
+
+The following checks cover the release candidate on 2026-12-21, before this documentation update.
+The tested Git tree was `a1c443cb9eb7e31d06e3f8ee085bfd0e96d3d8f8`.
+
+| Evidence | Result |
+| --- | --- |
+| Maintainer on macOS | QA-001 through QA-012 and MySQL persistence reported passed |
+| Local backend | Python 3.13.18, locked sync, Ruff and 28 pytest tests passed |
+| Local frontend | ESLint, TypeScript, 255 Vitest tests across 36 files and production build passed |
+| Frontend coverage | 100% statements, branches, functions and lines in the measured scope |
+| Repository | Tracked-file policy, 5 policy tests and whitespace checks passed |
+| Dependency review | Local uv and npm audits reported no known vulnerabilities |
+| Isolated production E2E | 49 Chromium cases and 1 emulated touch smoke test passed on disposable SQLite |
+
+An initial E2E run imported an older editable backend package. The rerun explicitly loaded this
+candidate's API. CI runs the complete browser matrix, MySQL integration and mutation checks.
+Local installation reported deprecated ESLint 9 and a blocked optional fsevents install script.
+The audit command in uv was marked experimental.
+
+See the [Aurora release](https://github.com/One0/TaskFlow/releases/tag/v0.2.0) for the release PR,
+exact merge commit, CI links, signature checks and release assets. The release page becomes
+available after publication. This application remains local and single-user.
+
+## Historical verification · v0.1.1
+
+The results below cover v0.1.1 only. For Aurora, see the [acceptance record](#acceptance-record).
 
 | Property | Value |
 |---|---|
@@ -14,7 +44,7 @@
 | Next.js | 16.5.3 |
 | CI platform | Linux |
 
-## Automated Verification
+### Automated Verification
 
 | Quality Gate | Result |
 |---|---|
@@ -38,13 +68,13 @@
 | Python dependency lockfile | Validated |
 | npm dependency lockfile | Validated |
 
-## Version Consistency
+### Version Consistency
 
 The backend, frontend, API, UI, version-dependent tests, product documentation and application lockfile metadata have been aligned with version 0.1.1.
 
 The version alignment was verified against the committed source files.
 
-## Manual Smoke Test Results
+### Manual Smoke Test Results
 
 The following scenarios were executed locally and reported as passed by the maintainer.
 
@@ -67,7 +97,7 @@ The following scenarios were executed locally and reported as passed by the main
 
 **Result: 14/14 manual smoke test scenarios passed.**
 
-## Repository Security
+### Repository Security
 
 - Protected main branch with signed commit requirements.
 - Full-SHA pinning of external GitHub Actions.
@@ -81,7 +111,7 @@ The following scenarios were executed locally and reported as passed by the main
 
 Final staged changes and repository security settings must be reviewed before publication.
 
-## CI Evidence
+### CI Evidence
 
 Release preparation baseline:
 

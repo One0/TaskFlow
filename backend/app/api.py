@@ -24,7 +24,7 @@ def create_app(url: str | URL) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="TaskFlow API", version="0.1.1", lifespan=lifespan)
+    app = FastAPI(title="TaskFlow API", version="0.2.0", lifespan=lifespan)
 
     def get_db() -> Iterator[Session]:
         with sessions() as session:
