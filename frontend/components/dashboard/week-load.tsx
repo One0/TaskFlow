@@ -24,14 +24,16 @@ export function WeekLoad({
   review: (button: HTMLButtonElement) => void;
   setLimit: (value: number) => void;
 }) {
-  const days = capacityWeek(tasks, [], start);
-  const count = balanceWeek(tasks, start, limit, true).moves.length;
+  const { moves } = balanceWeek(tasks, start, limit, true);
+  const days = capacityWeek(tasks, moves, start);
+  const count = moves.length;
   const max = Math.max(limit, ...days.map((d) => d.before));
   const over = days.filter((d) => d.before > limit);
   return (
+    <div className="balance-layout">
     <section
       aria-label="Weekly workload"
-      className="panel mt-5 bg-gradient-to-br from-teal-400/5 to-indigo-500/5 p-3 sm:p-5"
+      className="panel min-w-0 bg-gradient-to-br from-teal-400/5 to-indigo-500/5 p-3 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -110,28 +112,34 @@ export function WeekLoad({
           "All days within limit"
         )}
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-300/20 bg-violet-400/10 p-3">
-        <p className="text-sm text-violet-100" id="balance-summary">
-          {count
-            ? count +
-              " suggested " +
-              (count === 1 ? "move" : "moves") +
-              " · Weekdays only"
-            : over.length
-              ? "No weekday moves available. Review weekend options."
-              : "No changes needed."}
-        </p>
-        <button
-          type="button"
-          aria-describedby="balance-summary"
-          aria-haspopup="dialog"
-          className="min-h-11 rounded-xl bg-violet-200 px-4 text-sm font-semibold text-slate-950 hover:bg-violet-100"
-          disabled={disabled}
-          onClick={(event) => review(event.currentTarget)}
-        >
-          Smart Balance
-        </button>
-      </div>
     </section>
+    <aside className="balance-card" aria-labelledby="balance-heading">
+      <h2 id="balance-heading"><span className="balance-gem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 3Q9 12 1 12Q9 12 9 21Q9 12 17 12Q9 12 9 3ZM18 2v6m-3-3h6m-2 11v5m-2.5-2.5h5"/>
+        </svg>
+      </span>Smart balance</h2>
+      <div id="balance-summary">
+        <h3>{over.length === 1
+          ? new Date(over[0].date).toLocaleDateString("en", {weekday:"long", timeZone:"UTC"}) +
+            " is " + (over[0].before - limit) + " over limit"
+          : over.length ? over.length + " days over limit" : "Your week is balanced"}</h3>
+        <p>{count
+          ? "Move " + count + " flexible " + (count === 1 ? "task" : "tasks") +
+            " to nearby days. High priority and in-progress work stays put."
+          : over.length ? "No weekday moves available. Review weekend options." : "No changes needed."}</p>
+        <div className="balance-chips">
+          {days.filter(d => d.before > d.after).map(d =>
+            <span key={d.date}>{short.format(new Date(d.date))} {d.before} → {d.after}</span>)}
+          {[...new Set(moves.map(m => m.date))].map(date =>
+            <span key={date}>{short.format(new Date(date))} +{moves.filter(m => m.date === date).length}</span>)}
+        </div>
+      </div>
+      <button type="button" className="balance-primary" aria-describedby="balance-summary"
+        aria-haspopup="dialog" disabled={disabled} onClick={event => review(event.currentTarget)}>
+        Review suggestions <span aria-hidden="true">→</span>
+      </button>
+    </aside>
+    </div>
   );
 }

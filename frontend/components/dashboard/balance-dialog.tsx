@@ -2,7 +2,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { balanceWeek } from "@/lib/balance";
 import { capacityWeek, type DateChange } from "@/lib/date-plan";
 import type { Task } from "@/lib/tasks";
-import { CapacityWeek } from "./capacity-week";
+
+const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
+const stamp = new Intl.DateTimeFormat("en-US", {
+  weekday: "short", month: "short", day: "numeric", timeZone: "UTC",
+});
 
 type Props = {
   tasks: readonly Task[];
@@ -33,7 +37,10 @@ export function BalanceDialog({
     date: edits.get(task.id) ?? date,
   }));
   const changes = rows.filter(({ task }) => !excluded.has(task.id));
-  const blocked = capacityWeek(tasks, changes, start).some(
+  const days = capacityWeek(tasks, changes, start);
+  const peak = Math.max(1, ...days.flatMap(d => [d.before, d.after]));
+  const over = days.filter(d => d.after > limit).length;
+  const blocked = days.some(
     (d) => d.after > Math.max(limit, d.before),
   );
   useLayoutEffect(() => {
@@ -50,17 +57,36 @@ export function BalanceDialog({
         e.preventDefault();
         close();
       }}
-      className="panel m-auto w-[min(42rem,95vw)] max-h-[94dvh] overflow-y-auto p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/75 backdrop:backdrop-blur-sm"
+      className="balance-modal"
     >
-      <div className="p-4 sm:p-6">
-        <h2 id="balance-title" className="text-xl font-semibold">
-          Balance your week
-        </h2>
-        <p id="balance-help" className="mt-2 text-sm text-slate-300">
-          Includes filtered tasks. Only low and medium priority tasks marked To
-          do can move. Check later deadlines before applying.
-        </p>
-        <label className="mt-2 flex min-h-11 items-center gap-2 text-sm">
+      <header>
+        <h2 id="balance-title"><span className="balance-gem" aria-hidden="true">✧</span>Balance your week</h2>
+        <button className="balance-close" aria-label="Close preview" onClick={close}>×</button>
+      </header>
+      <p id="balance-help">
+        Only unstarted, medium- or low-priority tasks can move. Suggestions use nearby days
+        with space, starting with low priority. A move can shift a deadline later.
+        <span className="sr-only"> Includes filtered tasks. Limit {limit} per day.</span>
+      </p>
+      <div className="balance-line">
+        <h3>Before → After</h3>
+        <span>{over ? "Days over limit: " + over : "All days within limit"}</span>
+      </div>
+      <section aria-label="Seven-day capacity" className="balance-chart">
+        {days.map(({date, before, after}) => (
+          <div key={date}>
+            <div className="balance-bars" aria-hidden="true">
+              <i style={{height: 100 * before / peak + "%"}} />
+              <i style={{height: 100 * after / peak + "%"}} />
+            </div>
+            <time dateTime={date}>{weekday.format(new Date(date))}</time>
+            <strong data-changed={before !== after}>{before} → {after}</strong>
+          </div>
+        ))}
+      </section>
+      <div className="balance-line">
+        <h3>Suggested moves</h3>
+        <label title="Changing weekend availability resets choices">
           <input
             type="checkbox"
             className="size-5 accent-teal-300"
@@ -71,21 +97,16 @@ export function BalanceDialog({
               setExcluded(new Set());
             }}
           />
-          Skip weekend destinations · resets choices
+          Skip weekends<span className="sr-only"> · resets choices</span>
         </label>
-        <CapacityWeek
-          tasks={tasks}
-          changes={changes}
-          today={start}
-          limit={limit}
-        />
+      </div>
         {!rows.length && (
           <p>No feasible moves. Check capacity and weekend settings.</p>
         )}
         {rows.map(({ task, date }) => (
           <div
             key={task.id}
-            className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"
+            className="balance-move"
           >
             <label className="flex min-h-11 min-w-0 flex-1 basis-52 items-center gap-3">
               <input
@@ -100,10 +121,10 @@ export function BalanceDialog({
                   setExcluded(next);
                 }}
               />
-              <span className="[overflow-wrap:anywhere]">
+              <span className="min-w-0 font-bold [overflow-wrap:anywhere]">
                 {task.title}
-                <span className="block text-xs text-slate-300">
-                  {task.priority} · {task.due_date}
+                <span className="block text-xs font-medium text-slate-300 mt-1">
+                  {task.priority === "low" ? "Low" : "Medium"} priority · {stamp.format(new Date(task.due_date!))} → {edits.has(task.id) ? "manual date" : "nearest open slot"}
                 </span>
               </span>
             </label>
@@ -118,7 +139,7 @@ export function BalanceDialog({
             >
               {destinations.map((d) => (
                 <option key={d} value={d}>
-                  {d} · {d > task.due_date! ? "Later" : "Earlier"}
+                  {stamp.format(new Date(d))} · {days.find(day => day.date === d)!.before}/{limit}
                 </option>
               ))}
             </select>
@@ -129,9 +150,8 @@ export function BalanceDialog({
             Applying replaces the previous report, retry list and undo.
           </p>
         )}
-      </div>
-      <div className="sticky bottom-0 border-t border-slate-700 bg-slate-950 p-4">
-        <p role="status" className="mb-2 text-sm text-amber-200">
+      <footer>
+        <p role="status" className={expired || blocked ? "text-sm text-amber-200" : "sr-only"}>
           {expired
             ? "Day changed. Close and review again."
             : blocked
@@ -141,19 +161,19 @@ export function BalanceDialog({
                 changes.filter((c) => c.date > c.task.due_date!).length +
                 " later"}
         </p>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-between gap-2">
           <button className="secondary min-h-11" onClick={close}>
             Cancel
           </button>
           <button
-            className="action min-h-11"
+            className="balance-primary"
             disabled={expired || blocked || !changes.length}
             onClick={() => apply(changes)}
           >
             Apply {changes.length} {changes.length === 1 ? "change" : "changes"}
           </button>
         </div>
-      </div>
+      </footer>
     </dialog>
   );
 }

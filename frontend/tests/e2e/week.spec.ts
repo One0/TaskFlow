@@ -55,7 +55,7 @@ test("Mobile capacity includes hidden work, previews later dates and restores pe
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
-  await button("Smart Balance").click();
+  await button("Review suggestions").click();
   const dialog = page.getByRole("dialog", { name: "Balance your week" });
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
@@ -65,8 +65,8 @@ test("Mobile capacity includes hidden work, previews later dates and restores pe
     "2027-01-04",
   );
   await page.keyboard.press("Escape");
-  await expect(button("Smart Balance")).toBeFocused();
-  await button("Smart Balance").click();
+  await expect(button("Review suggestions")).toBeFocused();
+  await button("Review suggestions").click();
   await button("Apply 1 change").click();
   await expect(page.getByText("Plan · 1 of 1 updated")).toBeFocused();
   const dates = async () =>
@@ -96,4 +96,35 @@ test("keyboard jumps keep calendar dates across the Warsaw spring clock change",
   await expect(page.getByLabel("Due date", { exact: true })).toHaveValue(
     "2027-03-28",
   );
+});
+
+test("Smart balance previews seven days and preserves edits without writing on cancel", async ({ page, request }) => {
+  await page.clock.setFixedTime(new Date("2026-12-20T12:00:00Z"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const counts = [3, 6, 2, 4, 1, 0, 3];
+  for (const [i, count] of counts.entries()) {
+    for (let j = 0; j < count; j++) {
+      await seedTask(request, {
+        title: i === 1 && j < 2 ? ["Polish empty states", "Test keyboard shortcuts"][j] : "Work " + i + "-" + j,
+        priority: j < 2 ? "low" : "high",
+        due_date: "2026-12-" + (21 + i),
+      });
+    }
+  }
+  const before = await listTasks(request);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Upcoming 19" }).click();
+  await expect(page.getByText("Tuesday is 2 over limit")).toBeVisible();
+  const review = page.getByRole("button", { name: "Review suggestions" });
+  await review.click();
+  const dialog = page.getByRole("dialog", { name: "Balance your week" });
+  await expect(dialog.getByRole("button", { name: "Close preview" })).toBeFocused();
+  await expect(dialog.locator("strong")).toHaveText(["3 → 4", "6 → 4", "2 → 3", "4 → 4", "1 → 1", "0 → 0", "3 → 3"]);
+  await page.setViewportSize({ width: 320, height: 680 });
+  await expect.poll(() => dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.getByLabel("Include Polish empty states").uncheck();
+  await expect(dialog.getByText("6 → 5")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(review).toBeFocused();
+  expect(await listTasks(request)).toEqual(before);
 });

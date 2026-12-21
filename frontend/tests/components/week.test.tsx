@@ -99,13 +99,13 @@ it("requires confirmation for an internal drop and restores keyboard focus", asy
 });
 it("checks overrides, opts out, cancels and invalidates a preview at midnight", async () => {
   const user = await start([a, b, { ...a, id: 3, title: "Ship" }]);
-  await user.click(button("Smart Balance"));
+  await user.click(button("Review suggestions"));
   expect(screen.getByText(/No feasible moves/)).toBeVisible();
   fireEvent(screen.getByRole("dialog"), new Event("cancel"));
-  expect(button("Smart Balance")).toHaveFocus();
+  expect(button("Review suggestions")).toHaveFocus();
   await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
   await user.click(button("High 1"));
-  await user.click(button("Smart Balance"));
+  await user.click(button("Review suggestions"));
   expect(screen.getByLabelText("Destination for Write")).toHaveValue(
     "2027-01-04",
   );
@@ -131,7 +131,7 @@ it("checks overrides, opts out, cancels and invalidates a preview at midnight", 
 it("applies a selected proposal, retries unconfirmed work and undoes both", async () => {
   const user = await start([a, b, { ...a, id: 3, title: "Ship" }]);
   await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
-  await user.click(button("Smart Balance"));
+  await user.click(button("Review suggestions"));
   const saved = { ...a, due_date: "2027-01-04" };
   const ship = { ...a, id: 3, title: "Ship" };
   const sent = { ...ship, due_date: "2027-01-05" };
@@ -144,7 +144,7 @@ it("applies a selected proposal, retries unconfirmed work and undoes both", asyn
   reply(sent);
   await user.click(button("Retry unconfirmed"));
   expect(await screen.findByText("Plan · 2 of 2 updated")).toBeVisible();
-  await user.click(button("Smart Balance"));
+  await user.click(button("Review suggestions"));
   expect(screen.getByText(/Applying replaces/)).toBeVisible();
   await user.click(button("Cancel"));
   vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -164,7 +164,7 @@ it("shows earlier destinations and applies only the included override", async ()
     { ...row, id: 3, title: "Skip" },
   ]);
   await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
-  await user.click(button("Smart Balance"));
+  await user.click(button("Review suggestions"));
   await user.click(screen.getByLabelText("Include Skip"));
   await user.selectOptions(
     screen.getByLabelText("Destination for Write"),
@@ -200,7 +200,31 @@ it("offers weekend review when weekday capacity is exhausted", async () => {
     ...[4, 5, 6, 7].map((id) => task({ id, due_date: "2027-01-0" + id })),
   ]);
   await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
-  expect(button("Smart Balance")).toHaveAccessibleDescription(
+  expect(button("Review suggestions")).toHaveAccessibleDescription(
     /Review weekend options/,
   );
+});
+
+it("previews overload and revises the chart when a suggestion is deselected", async () => {
+  const user = await start([a,b]);
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  expect(screen.getByText("Friday is 1 over limit")).toBeVisible();
+  expect(screen.getByText("Mon +1")).toBeVisible();
+  await user.click(button("Review suggestions"));
+  const preview = within(screen.getByRole("dialog"));
+  expect(preview.getByText("2 → 1")).toBeVisible();
+  await user.click(screen.getByLabelText("Include Write"));
+  expect(preview.getByText("2 → 2")).toBeVisible();
+  expect(preview.getByText("Days over limit: 1")).toBeVisible();
+  await user.click(button("Close preview"));
+  expect(button("Review suggestions")).toHaveFocus();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("summarizes multiple overloaded days and medium-priority moves", async () => {
+  const user = await start([a,b,task({id:3,due_date:second}),task({id:4,due_date:second})]);
+  await user.selectOptions(screen.getByLabelText("Daily task limit"), "1");
+  expect(screen.getByText("2 days over limit")).toBeVisible();
+  await user.click(button("Review suggestions"));
+  expect(screen.getByText(/Medium priority · Sat/)).toBeVisible();
 });

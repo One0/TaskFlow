@@ -53,7 +53,7 @@ test("groups future open work at 320px and persists edits and day-specific creat
   await page.reload();
   await button("Menu").click();
   await button("Upcoming 3").click();
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(2);
+  await expect(page.locator('section[aria-labelledby^="day-"]').getByRole("heading", { level: 3 })).toHaveCount(2);
   await expect(titles.last()).toHaveText("Zulu");
   expect(
     (await listTasks(request)).find((t) => t.title === "Alpha"),
@@ -77,7 +77,7 @@ test("changes tomorrow at local midnight without rewriting the open draft", asyn
   await expect(page.getByRole("listitem").getByRole("heading")).toHaveText([
     "March",
   ]);
-  await expect(page.getByRole("heading", { level: 3 })).toContainText(
+  await expect(page.locator('section[aria-labelledby^="day-"]').getByRole("heading", { level: 3 })).toContainText(
     "Tomorrow",
   );
   await expect(date).toHaveValue("2028-02-29");

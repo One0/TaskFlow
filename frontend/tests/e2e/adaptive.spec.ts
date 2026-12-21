@@ -72,3 +72,17 @@ test("Undo rechecks the server and restores the original task status", async ({
   await expect(page.getByText("Status restored.")).toBeVisible();
   expect((await listTasks(request))[0].status).toBe("in_progress");
 });
+
+test("international character shortcuts never open the editor during search", async ({ page }) => {
+  await page.goto("/");
+  const field = page.getByLabel("Search tasks");
+  await field.fill("dzie");
+  const allowed = await field.evaluate(el => el.dispatchEvent(new KeyboardEvent("keydown", {
+    key: "ń", code: "KeyN", altKey: true, cancelable: true, bubbles: true,
+  })));
+  expect(allowed).toBe(true);
+  await page.keyboard.insertText("ń");
+  await expect(field).toHaveValue("dzień");
+  await expect(field).toBeFocused();
+  await expect(page.getByRole("region", { name: "Create task" })).toHaveCount(0);
+});
