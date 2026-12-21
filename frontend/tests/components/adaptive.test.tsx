@@ -180,3 +180,21 @@ it("opens a dated task or the matching Week lane from the Today outlook", async 
   );
   expect(screen.getByRole("region", { name: "2027-01-01" })).toHaveFocus();
 });
+
+it("leaves international text input alone and keeps Ctrl+K available", async () => {
+  const user = await setup();
+  const field = screen.getByLabelText("Search tasks");
+  await user.type(field, "dzie");
+  for (const [code, key] of [["KeyN", "ń"], ["KeyK", "ķ"]]) {
+    expect(fireEvent.keyDown(field, { code, key, altKey: true })).toBe(true);
+    expect(field).toHaveFocus();
+  }
+  expect(fireEvent.keyDown(document, { code: "KeyN", key: "ń", ctrlKey: true, altKey: true })).toBe(true);
+  const event = new KeyboardEvent("keydown", { key: "n", altKey: true, cancelable: true });
+  vi.spyOn(event, "getModifierState").mockReturnValue(true);
+  expect(fireEvent(document, event)).toBe(true);
+  await user.keyboard("ń");
+  expect(field).toHaveValue("dzień");
+  await user.keyboard("{Control>}k{/Control}");
+  expect(input()).toHaveFocus();
+});

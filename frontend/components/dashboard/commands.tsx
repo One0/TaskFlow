@@ -25,6 +25,10 @@ export function Commands(props: Props) {
         e.defaultPrevented ||
         e.isComposing ||
         e.repeat ||
+        e.getModifierState("AltGraph") ||
+        (e.altKey && e.target instanceof Element &&
+          e.target.closest('input, textarea, select, [contenteditable], [role="textbox"]')) ||
+        (e.altKey && (e.ctrlKey || e.metaKey)) ||
         e.shiftKey ||
         document.querySelector("dialog[open]")
       )
