@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Release highlights
+
+- Plan work across Today and Upcoming, preview Smart Balance suggestions and undo changes.
+- Explore the [sample workspace](docs/aurora/README.md) and review activity in Completed and Analytics.
+
 ### Fixed
 
 - Preserve international text entry in workspace search and respect AltGraph.
@@ -115,7 +122,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Ten dashboard regression tests for failed operations, pending states, retries,
   nullable fields, stale requests and cancellation.
 - Three app-shell tests covering the home page and root layout.
-- Playwright Chromium end-to-end suite with fourteen browser and HTTP cases.
+- Introduced the initial 14 Chromium browser and HTTP cases, then added workspace regressions and cross-browser smoke tests.
 - Disposable SQLite backend launcher using the existing FastAPI app and Alembic migrations.
 - HTML and JUnit E2E reports, with failure traces, screenshots and videos.
 - StrykerJS mutation testing of task libraries and the API proxy, with terminal,
@@ -151,6 +158,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Enforced 95% global frontend coverage, 90% per library file, 95% dashboard
   and 100% per API proxy route file; retained the 98% mutation and 80% backend gates.
 - Reject generated reports and mutation sandboxes even when force-added.
+- Documented the optional revision header for updates and deletes in the [API reference](docs/API.md#conditional-writes).
 - Recorded the eighth signed commit's verified CI and reported macOS tests.
 
 ## [0.1.1] - 2026-12-17
@@ -242,6 +250,7 @@ Historical initial project tag, created before CI stabilization and hardening. N
 - Frontend build, MySQL integration and Docker runtime await verification in a dependency-enabled environment.
 - Initial dependency lockfiles must be generated before a reproducible release.
 
-[Unreleased]: https://github.com/One0/TaskFlow/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/One0/TaskFlow/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/One0/TaskFlow/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/One0/TaskFlow/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/One0/TaskFlow/tree/v0.1.0

@@ -30,7 +30,7 @@ The database stores timestamps as naive UTC and the API serializes them with an 
 - ADR-003: Native MySQL by default; Compose is optional and uses an isolated volume.
 - ADR-004: Client-side filtering for a small personal task collection. Add pagination and server filtering before scaling.
 - ADR-005: Local-only, single-user scope. No public deployment until authentication/authorization exist.
-- ADR-006: Full PUT rather than partial PATCH for a small editable resource; concurrent editors use last-write-wins semantics.
+- ADR-006 — PUT replaces all editable fields. The dashboard sends the snapshot’s `revision` as `X-Task-Revision` on PUT and DELETE. A stale revision returns HTTP 409 and a missing task returns HTTP 404. Clients that omit the header still write unconditionally. See [conditional writes](API.md#conditional-writes).
 
 ## Migration workflow
 

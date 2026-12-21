@@ -1,8 +1,10 @@
-<p align="center"><img src="frontend/public/logo.svg" width="72" alt="TaskFlow logo" /></p>
+![TaskFlow Aurora — Plan your day. Balance your week.](docs/aurora/Aurora.png)
 
-<h1 align="center">TaskFlow</h1>
-<p align="center"><strong>Make progress visible.</strong></p>
-<p align="center">A minimal full-stack personal task manager built with Next.js, React, Tailwind CSS, FastAPI and MySQL.</p>
+# TaskFlow
+
+A local, single-user task manager built with Next.js, React, Tailwind CSS, FastAPI and MySQL. See which days are overloaded, preview changes to deadlines and undo a plan.
+
+[Try the 77-task demo](docs/aurora/README.md) · [Explore the architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
 
 <p align="center">
 <a href="https://github.com/One0/taskflow/actions/workflows/ci.yml">
@@ -20,6 +22,10 @@
 
 ## Features
 
+- Plan daily work in Today, review overdue tasks and reschedule with capacity previews.
+- Compare seven days in Upcoming, drag tasks or use keyboard controls, and preview Smart Balance suggestions.
+- Reopen completed tasks in batches, explore Analytics and navigate with the command palette.
+- Detect stale writes with task revisions and keep drafts available after a conflict.
 - Create, read, edit and delete tasks, with title, description, priority and due date.
 - Three task states, searchable list, status and priority filters, completion dashboard.
 - Responsive dark interface, accessible controls, empty/loading/error states.
@@ -86,7 +92,7 @@ npm ci --strict-peer-deps --engine-strict
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open http://localhost:3000. Create your first task and reload the page to verify persistence. The Next.js server forwards `/api/tasks` to the Python API; no CORS configuration is needed for this topology.
+Open http://127.0.0.1:3000. Create your first task and reload the page to verify persistence. The Next.js server forwards `/api/tasks` to the Python API; no CORS configuration is needed for this topology.
 
 ## Dependency Management
 
@@ -259,7 +265,7 @@ Official release tags are cryptographically signed.
 
 ## Security and scope
 
-TaskFlow v0.1.1 is a **single-user, local-development application with no authentication**. Anyone able to reach it can manage its tasks. Keep it on loopback or a trusted isolated network; do not expose it directly to the internet. This release has no authorization, multi-user isolation, rate limiting, or production backup automation. See [SECURITY.md](SECURITY.md).
+TaskFlow v0.2.0 is a **single-user, local-development application with no authentication**. Anyone able to reach it can manage its tasks. Keep it on loopback or a trusted isolated network; do not expose it directly to the internet. This release has no authorization, multi-user isolation, rate limiting, or production backup automation. See [SECURITY.md](SECURITY.md).
 
 ## Contributing and license
 

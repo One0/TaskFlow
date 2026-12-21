@@ -6,8 +6,7 @@ Base commit `18f426285578e8efc4ac2a256d4efc36a8eb2450` is the merge of PR #12.
 PR #13 was open at `11655a4cfb43255789be4bb0a5d8dbd5445a9fa8` during review.
 Keep its contracts and backend work separate. Check for overlap in the
 changelog and frontend before integrating a newer main. If the base
-changes, regenerate or review the patch and repeat the gates. The version
-stays at 0.1.1 until release.
+changes, regenerate or review the patch and repeat the gates. The feature branch retained 0.1.1 until release preparation.
 
 The planned ARC-005 UI split and ARC-006 controller extraction overlap this
 work. Use one implementation after review. Reconcile any remaining typed
