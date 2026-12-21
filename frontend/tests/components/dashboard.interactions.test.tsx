@@ -55,12 +55,8 @@ describe("Dashboard user interactions", () => {
     const { user, fetchMock } = await renderDashboard();
 
     await user.tab();
-
-    expect(
-      screen.getByRole("button", { name: /new task/i }),
-    ).toHaveFocus();
-
-    await user.keyboard("{Enter}");
+    expect(screen.getByRole("link", { name: "Skip to main content" })).toHaveFocus();
+    await user.keyboard("{Alt>}n{/Alt}");
 
     const editor = getEditor("Create task");
 
@@ -92,6 +88,7 @@ describe("Dashboard user interactions", () => {
     );
 
     const editor = getEditor("Create task");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
 
     await user.type(
       editor.getByRole("textbox", { name: "Title" }),

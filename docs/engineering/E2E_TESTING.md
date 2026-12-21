@@ -3,7 +3,7 @@
 ## Purpose
 
 Verify user-visible behavior and HTTP boundaries using the real Next.js
-development server, the real FastAPI application and an isolated SQLite
+server, the real FastAPI application and an isolated SQLite
 database initialized by the existing Alembic migrations. This complements
 Vitest/Testing Library, direct route-handler tests and MySQL integration tests.
 
@@ -11,7 +11,7 @@ Vitest/Testing Library, direct route-handler tests and MySQL integration tests.
 
 ```mermaid
 flowchart LR
-  Browser[Chromium / Playwright] --> Next[Next.js on 127.0.0.1:3037]
+  Browser[Playwright] --> Next[Next.js on 127.0.0.1:3037]
   Next --> API[FastAPI on 127.0.0.1:8037]
   API --> ORM[SQLAlchemy]
   ORM --> DB[(Temporary SQLite database)]
@@ -42,12 +42,12 @@ From the repository root:
 ```bash
 cd frontend
 npm ci --strict-peer-deps --engine-strict
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
 On a fresh Linux CI runner, install browser system dependencies with
-`npx playwright install --with-deps chromium` instead. The backend launcher uses
+`npx playwright install --with-deps chromium firefox webkit` instead. The backend launcher uses
 `uv run --locked --extra dev --python 3.13` to install the existing locked
 Python dependencies if necessary. Neither dependency installation nor the
 browser download is required for subsequent offline runs with populated caches.
@@ -61,8 +61,17 @@ npx playwright test --list
 npx playwright test --grep E2E-002
 ```
 
-The standard configuration uses Playwright-managed Chromium. The runner starts
-both development servers, executes the selected cases and stops the servers.
+Chromium runs the full suite. Firefox, WebKit with iPhone emulation and
+Chromium with Pixel touch emulation run the smoke test. Playwright starts
+and stops both servers. Local runs default to next dev. To match CI, run
+these commands from frontend after installing all three engines.
+
+```bash
+npm run build
+cp -R public .next/standalone/
+cp -R .next/static .next/standalone/.next/
+E2E_PRODUCTION=1 npm run test:e2e
+```
 
 ## Test matrix
 
@@ -93,24 +102,17 @@ Reports are generated in `frontend/playwright-report/` (HTML) and
 Generated outputs are ignored by Git, Docker build context, ESLint and TypeScript.
 The report and traces can contain test payloads; use synthetic data only.
 
-The suite is separate from the 94-case Vitest coverage gate. TEST-009 adds
-the `playwright` CI job: locked Node/Python dependencies, Chromium with OS
-dependencies, the existing Playwright configuration, and an attempt-scoped
-HTML/JUnit/failure artifact. The job must succeed for the aggregate quality
-gate to pass. No retries or alternate browsers are configured in CI.
-See [CI Testing Integration](CI_TESTING_INTEGRATION.md).
-
-The maintainer's standard macOS TEST-008 run passed all 14 cases in 9.7 s.
-The first managed Linux Chromium CI run remains pending until TEST-009
-is pushed.
+CI requires the standalone production suite with zero retries. Inspect
+HTML, JUnit and axe attachments, including checks requiring manual review.
+The matrix above covers the original cases. Use npx playwright test --list
+for current coverage, including Smart balance and keyboard input.
 
 ## Scope limits
 
-- Chromium desktop engine only; E2E-009 emulates a phone viewport, not a physical
-  phone or Mobile Safari. Keyboard coverage is not a full accessibility audit.
+- Emulation cannot replace Safari, VoiceOver or physical device checks.
 - SQLite verifies browser-to-database CRUD and migrations, not MySQL-specific
   behavior or compatibility. The existing MySQL integration job remains required.
-- The Next.js development server is used; `npm run build` is a separate gate.
+- CI exercises the Next.js standalone server.
   This does not verify a production container or deployment.
 - Explicit Fetch Metadata headers in APIRequestContext are contract tests, not
   a real cross-origin navigation/CSRF exploit simulation.

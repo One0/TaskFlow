@@ -170,7 +170,7 @@ From `frontend/`, with uv and Python 3.13 available:
 
 ```bash
 npm ci --strict-peer-deps --engine-strict
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 npm run test:e2e:report
 ```
@@ -197,7 +197,7 @@ survivor analysis and the reviewed development dependency overrides.
 ### Continuous integration
 
 The `CI` workflow runs backend SQLite tests, MySQL integration, frontend
-coverage/build, Chromium E2E and mutation testing on pull requests, pushes
+coverage/build, cross-browser E2E and mutation testing on pull requests, pushes
 to main and manual dispatch. The final `quality-gate` job requires all five
 jobs to succeed. Coverage, JUnit, Playwright and mutation reports are
 uploaded as run artifacts for 14 days. See
@@ -245,6 +245,8 @@ flowchart LR
 | GET | `/tasks/{id}` | Read task |
 | PUT | `/tasks/{id}` | Replace editable fields |
 | DELETE | `/tasks/{id}` | Delete task |
+
+Task responses include a revision. The dashboard supplies it as X-Task-Revision on PUT and DELETE. Stale writes return 409. Legacy requests without this header remain unconditional.
 
 See [API reference](docs/API.md), [architecture](docs/ARCHITECTURE.md) and [product scope](docs/PRODUCT.md).
 

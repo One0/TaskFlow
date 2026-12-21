@@ -229,6 +229,7 @@ describe("Dashboard regression paths", () => {
     await user.click(screen.getByRole("button", { name: `Edit ${task.title}` }));
     const form = editor("Edit task");
     const title = form.getByRole("textbox", { name: "Title" });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
     await user.clear(title);
     await user.type(title, "Discarded edit");
     await user.click(form.getByRole("button", { name: "Cancel" }));

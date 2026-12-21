@@ -35,7 +35,7 @@ CodeQL is separate from this workflow and must be checked separately.
 | backend | Tracked-file policy + 5 policy regression cases; uv locked audit/install, Ruff, pytest -W error, branch coverage ≥80% | 27/27, 100% |
 | mysql-integration | Disposable MySQL 8.4 service; locked Python install, pytest -W error | 27/27 (same suite on MySQL) |
 | frontend | Locked npm audit/install; lint, typecheck, coverage, production build | 94/94 |
-| playwright | Locked dependencies, managed Chromium + OS libraries, isolated FastAPI/Next.js/SQLite, no retries | 14/14 on macOS, 9.7 s |
+| playwright | Locked dependencies, Chromium, Firefox and WebKit + OS libraries, isolated FastAPI/Next.js/SQLite, no retries | 14/14 on macOS, 9.7 s |
 | mutation | Locked dependencies, Stryker per-test coverage; mutation score ≥98% | 162/163, 99.39% |
 | quality-gate | All five jobs must finish successfully | New in TEST-009 |
 
@@ -149,13 +149,13 @@ npm run typecheck
 npm run test:coverage
 npm run build
 npm run test:mutation
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 cd ..
 ```
 
-Linux CI additionally installs Chromium OS dependencies with the local
-Playwright CLI (`npm exec --no -- playwright install --with-deps chromium`).
+Linux CI additionally installs browser OS dependencies with the local
+Playwright CLI (`npm exec --no -- playwright install --with-deps chromium firefox webkit`).
 The canonical workflow is `.github/workflows/ci.yml`. Local tests and static
 validation cannot reproduce a hosted CI run or its artifact service.
 

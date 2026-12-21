@@ -65,3 +65,16 @@ def test_delete(client, task):
 ])
 def test_invalid_task(client, payload):
     assert client.post("/tasks", json=payload).status_code == 422
+
+
+def test_revision_guards_update_and_delete(client, task):
+    path = f"/tasks/{task['id']}"
+    old = {"X-Task-Revision": task["revision"]}
+    data = {"title": task["title"], "description": "External change"}
+    saved = client.put(path, json=data, headers=old).json()
+    assert saved["revision"] != task["revision"]
+    assert client.put(path, json={"title": "Stale"}, headers=old).status_code == 409
+    assert client.delete(path, headers=old).status_code == 409
+    assert client.get(path).json() == saved
+    fresh = {"X-Task-Revision": saved["revision"]}
+    assert client.delete(path, headers=fresh).status_code == 204

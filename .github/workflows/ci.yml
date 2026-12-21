@@ -237,10 +237,18 @@ jobs:
       - name: Install locked frontend dependencies
         run: npm ci --no-audit --strict-peer-deps --engine-strict
 
-      - name: Install Chromium and OS dependencies
-        run: npm exec --no -- playwright install --with-deps chromium
+      - name: Install Playwright engines and OS dependencies
+        run: npm exec --no -- playwright install --with-deps chromium firefox webkit
+
+      - name: Prepare standalone production server
+        run: |
+          npm run build
+          cp -R public .next/standalone/
+          cp -R .next/static .next/standalone/.next/
 
       - name: Run isolated browser and HTTP tests
+        env:
+          E2E_PRODUCTION: "1"
         run: npm run test:e2e
 
       - name: Verify Playwright reports
@@ -262,7 +270,7 @@ jobs:
 
   mutation:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     defaults:
       run:
@@ -289,6 +297,7 @@ jobs:
         run: |
           test -s reports/mutation/index.html
           test -s reports/mutation/mutation.json
+          node mutation-review.mjs
 
       - name: Upload mutation reports
         if: ${{ !cancelled() }}

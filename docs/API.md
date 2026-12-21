@@ -24,6 +24,17 @@ curl -X PUT http://127.0.0.1:8000/tasks/1 \
 
 Replace `1` with an existing ID. PUT replaces all editable fields: omitted optional fields revert to defaults. GET returns all tasks ordered by creation time descending, then ID descending.
 
+## Conditional writes
+
+The dashboard passes the task response field `revision` in the
+`X-Task-Revision` header for PUT and DELETE through the Next.js proxy.
+Keep the token from the snapshot being edited. Do not send it as a body field.
+The server compares it under a row lock on MySQL or an immediate transaction
+on SQLite. A stale token returns 409. Preserve the draft, refresh and reconcile
+before retrying. Missing tasks return 404. The examples without headers are
+legacy unconditional writes. The token grants no access rights. Batch operations
+commit per task. Deploy the backend before the UI.
+
 ## Delete
 
 ```bash

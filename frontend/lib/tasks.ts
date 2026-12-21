@@ -5,14 +5,14 @@ export type Priority = (typeof priorities)[number];
 export type TaskInput = {
   title: string; description: string; status: Status; priority: Priority; due_date: string | null;
 };
-export type Task = TaskInput & { id: number; created_at: string; updated_at: string };
+export type Task = TaskInput & { revision?: string; id: number; created_at: string; updated_at: string };
 export const statusLabels: Record<Status, string> = { todo: "To do", in_progress: "In progress", done: "Done" };
 export const priorityLabels: Record<Priority, string> = { low: "Low", medium: "Medium", high: "High" };
 export const emptyTask: TaskInput = { title: "", description: "", status: "todo", priority: "medium", due_date: null };
 
-async function request<T>(path = "", method = "GET", body?: TaskInput): Promise<T> {
+async function request<T>(path = "", method = "GET", body?: TaskInput, revision?: string): Promise<T> {
   const response = await fetch(`/api/tasks${path}`, {
-    method, cache: "no-store", headers: { "Content-Type": "application/json" },
+    method, cache: "no-store", headers: { "Content-Type": "application/json", ...(revision ? { "X-Task-Revision": revision } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) {
@@ -23,9 +23,10 @@ async function request<T>(path = "", method = "GET", body?: TaskInput): Promise<
 }
 export const api = {
   list: () => request<Task[]>(),
+  get: (id: number) => request<Task>(`/${id}`),
   create: (body: TaskInput) => request<Task>("", "POST", body),
-  update: (id: number, body: TaskInput) => request<Task>(`/${id}`, "PUT", body),
-  remove: (id: number) => request<void>(`/${id}`, "DELETE"),
+  update: (id: number, body: TaskInput, revision?: string) => request<Task>(`/${id}`, "PUT", body, revision),
+  remove: (id: number, revision?: string) => request<void>(`/${id}`, "DELETE", undefined, revision),
 };
 export function toInput(task: Task): TaskInput {
   const { title, description, status, priority, due_date } = task;
